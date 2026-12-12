@@ -6,13 +6,13 @@
     "dossier_dessins_recadres": "data/ecole/vignettes-pokemon-eleves",
     "date_extraction": "2026-11-18",
     "statistiques": {
-      "total_photos": 13,
-      "total_pokemon_uniques": 12,
-      "pokemon_lies_lagon_ou_littoral": 7,
+      "total_photos": 15,
+      "total_pokemon_uniques": 13,
+      "pokemon_lies_lagon_ou_littoral": 8,
       "pokemon_imagination_libre": 5,
       "note_doublon_complementaire": "Le Bernard Crocmite apparaît sur 2 photos complémentaires : sa fiche Pokémon remplie (20.25.15 (1).jpeg) et son grand dessin détaillé sur feuille blanche (20.25.17.jpeg)."
     },
-    "note_auteurs": "Les 12 prénoms des élèves créateurs sont renseignés (Maxime x3, Candice x2, Talya, Caleb, Thyméo, Romain, Isaure, Inaya, Shaely) ; aucun nom de famille collecté."
+    "note_auteurs": "Les 13 créations des élèves sont signées par leur prénom (Maxime x3, Candice x2, Inaya x2, Talya, Caleb, Thyméo, Romain, Isaure, Shaely) ; aucun nom de famille collecté."
   },
   "cartes_pokemon": [
     {
@@ -464,6 +464,45 @@
       "description_visuelle_dessin": "Petit quadrupède blanc à taches marron doté d'une corne bleue et jaune sur le front, de deux ailes blanches sur le dos et d'une queue rayée bleu et jaune, soufflant un croissant arc-en-ciel.",
       "initiale_nom_eleve": null,
       "auteur_affiche": "Shaely"
+    },
+    {
+      "id": "coralya",
+      "numero_collection": "013",
+      "nom": "Coralya",
+      "prenom_eleve": "Inaya",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Tortue marine gardienne des coraux et des océans",
+      "photos_sources": [
+        "coralya-dessin-inaya.jpg",
+        "coralya-inspiration-inaya.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/coralya.webp",
+      "types": [
+        "Eau",
+        "Plante"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": null,
+      "poids": null,
+      "habitat": "Lagon et récifs coralliens",
+      "rarete_suggeree": "Ultra-Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Petite héroïne des océans, courageuse, douce et déterminée. Ensemble, pour une mer plus propre !",
+      "attaques": [
+        {
+          "nom": "Nettoyer l'océan",
+          "degats_suggeres": 50,
+          "effet": "Pouvoir spécial : crée un tourbillon d'eau pure qui ramasse les déchets."
+        },
+        {
+          "nom": "Protéger la vie marine",
+          "degats_suggeres": 0,
+          "effet": "Mission : protège la mer, les coraux et toute la vie marine."
+        }
+      ],
+      "description_visuelle_dessin": "Jeune tortue marine turquoise aux écailles bleu-vert, grands yeux pétillants et sourire joyeux, ventre beige quadrillé, collier jaune tressé à pendentif goutte d'eau bleue renfermant une feuille verte, carapace ambrée et rosée coiffée de coraux branchus multicolores et de deux grandes fleurs d'hibiscus roses, entourée d'un tourbillon d'eau et de bulles capturant bouteilles et sachets en plastique.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Inaya"
     }
   ]
 }

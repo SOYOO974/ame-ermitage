@@ -4,8 +4,8 @@ import { POKEMON_CARDS } from './data.generated';
 import { isBankExhausted } from './questions';
 import type { Question } from './types';
 
-// Ordre de déblocage : d'abord les 7 créations liées au lagon / littoral,
-// puis les 5 créations d'imagination libre (chacune dans l'ordre de la collection).
+// Ordre de déblocage : d'abord les créations liées au lagon / littoral,
+// puis les créations d'imagination libre (chacune dans l'ordre de la collection).
 export const UNLOCK_ORDER: string[] = [...POKEMON_CARDS]
   .sort((a, b) => Number(b.lagoon) - Number(a.lagoon) || a.number.localeCompare(b.number))
   .map((c) => c.id);

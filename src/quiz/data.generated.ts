@@ -1359,5 +1359,36 @@ export const POKEMON_CARDS: PokemonCardData[] = [
     ],
     "art": "/images/pokemon-ia/flou-flou.webp",
     "original": "/images/pokemon-originaux/flou-flou.webp"
+  },
+  {
+    "id": "coralya",
+    "number": "013",
+    "name": "Coralya",
+    "firstName": "Inaya",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Tortue marine gardienne des coraux et des océans",
+    "types": [
+      "Eau",
+      "Plante"
+    ],
+    "habitat": "Lagon et récifs coralliens",
+    "rarity": "Ultra-Rare",
+    "hp": 100,
+    "description": "Petite héroïne des océans, courageuse, douce et déterminée. Ensemble, pour une mer plus propre !",
+    "attacks": [
+      {
+        "name": "Nettoyer l'océan",
+        "damage": 50,
+        "effect": "Pouvoir spécial : crée un tourbillon d'eau pure qui ramasse les déchets."
+      },
+      {
+        "name": "Protéger la vie marine",
+        "damage": 0,
+        "effect": "Mission : protège la mer, les coraux et toute la vie marine."
+      }
+    ],
+    "art": "/images/pokemon-ia/coralya.webp",
+    "original": "/images/pokemon-originaux/coralya.webp"
   }
 ];

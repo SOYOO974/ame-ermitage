@@ -40,7 +40,7 @@
 
 * **Outil de développement** : Conception assistée par IA via **Antigravity**.
 * **Site actuel (catalogue des projets + support d'atelier)** : SPA **Vite + React + TypeScript + Tailwind CSS**, dépôt GitHub `SOYOO974/ame-ermitage`, déploiement automatique à chaque push sur `main`, **par une GitHub Action** depuis le 22/11/2026 (`.github/workflows/publier.yml` : `npm ci`, `npm run build`, puis appel du deploy hook Vercel du projet rangé dans le secret GitHub `VERCEL_DEPLOY_HOOK` ; `vercel.json` coupe le déploiement Git direct de `main` avec `git.deploymentEnabled`). Raison : Nicolas (`nicolascot97435`, droits d'écriture GitHub) publie directement sur `main` sans être membre de l'équipe Vercel, qui lui ouvrirait tous les projets privés de Julien (les rôles limités à un projet sont réservés à l'offre Enterprise). Un build qui échoue ne publie rien et se lit dans l'onglet Actions de GitHub ; relancer à la main : Actions → « Publier en production » → Run workflow. Si le lien du deploy hook fuit, il permet seulement de relancer un déploiement de ce projet : le recréer avec `npx vercel deploy-hooks create github-actions-main --git-branch main` et remettre le secret (`gh secret set VERCEL_DEPLOY_HOOK`). Les branches autres que `main` gardent leurs prévisualisations Vercel (protégées) (projet Vercel `ame-ermitage`, équipe « SOYOO's projects » `soyoos-projects-cc06e085` ; dossier local lié par `npx vercel link --yes --project ame-ermitage --scope soyoos-projects-cc06e085`). Depuis le 22/11/2026, plus seulement un site statique : des fonctions Vercel dans `api/` (format Web `export async function GET(request: Request)`, imports entre fichiers avec l'extension `.js`, fichiers `_*.ts` non exposés) parlent à la base Neon. `vercel.json` réécrit toutes les adresses vers la page du jeu **sauf `/api/`**.
-  * `/` : jeu **Les Gardiens du Lagon** (`src/quiz/`) : quiz à 3 mécaniques + collection des 12 cartes Pokémon de la classe, progression en `localStorage` (clé `ame_gardiens_lagon_v1`), Mode Démo Enseignant en pied de page (protégé par le mot de passe `soyoo`). Données générées depuis `data/ecole/*.json` par `node scripts/build-quiz-data.mjs` (à relancer après toute correction des JSON, ex. prénoms des élèves).
+  * `/` : jeu **Les Gardiens du Lagon** (`src/quiz/`) : quiz à 3 mécaniques + collection des 13 cartes Pokémon de la classe, progression en `localStorage` (clé `ame_gardiens_lagon_v1`), Mode Démo Enseignant en pied de page (protégé par le mot de passe `soyoo`). Données générées depuis `data/ecole/*.json` par `node scripts/build-quiz-data.mjs` (à relancer après toute correction des JSON, ex. prénoms des élèves).
   * `/projets` : catalogue des 5 projets (données dans `src/data/ideas.ts`, rédigées pour l'enseignante) + décompte des votes.
   * `/admin` : back-office des gestionnaires (questions + statistiques, voir plus bas).
   * `/presentation` : diaporama 16/9 de l'atelier (`src/presentation/Presentation.tsx`, textes réécrits pour les CM2).
@@ -99,10 +99,10 @@ Suite au travail avec Mme Pavion, l'application combine **le Quiz des Gardiens d
    * **30 sujets d'origine (`origine: "carte_classe"`)** extraits des 60 photos des cartes de l'année précédente (dossier brut `data/ecole/cartes-reef-check/` exclu de Git car 147,5 Mo) : 4 plantes du Jardin de l'AME (2 niveaux chacune), 13 substrats Reef Check (fiche + devinette 3 indices) et 13 animaux bio-indicateurs du lagon (poissons, raies, tortues).
    * **41 photos naturalistes HD (`1200×900`, `.webp`)** dans `public/images/reef-check/*.webp` couvrant 100 % des sujets : 26 vignettes d'origine (`data/ecole/vignettes-reef-check/*.webp`) restaurées en Image-to-Image avec verrou scientifique Reef Check + 15 espèces complémentaires générées à partir de vraies photos taxonomiques de référence (Wikimedia Commons / INPN).
    * **11 compléments clés (`origine: "complement_ame"`)** : *Veloutier bord de mer*, *Filao*, *Pourpier bord de mer*, *Herbier marin*, 5 invertébrés Reef Check (*Holothurie*, *Oursin diadème*, *Bénitier*, *Couronne d'épines Acanthaster*, *Bernard-l'ermite*) et 2 poissons phares (*Poisson-clown de Maurice*, *Baliste Picasso*), + la devinette manquante du *Grégoire*.
-2. **`data/ecole/cartes-pokemon-eleves.json`** *(12 créations uniques extraites des 13 photos WhatsApp)* :
-   * 7 Pokémon liés au lagon/littoral (*Le Pérrocrasaure*, *L'Assourdine*, *Le Bernard Crocmite*, *Luffy*, *Pêche-heure*, *Bulubul*, *Torti*) et 5 Pokémon d'imagination libre (*Aéroflamme*, *Chauveflamme*, *Flamemèche*, *Cat Lover*, *Flou-flou*).
-   * **12 dessins originaux redressés et recadrés** dans `data/ecole/vignettes-pokemon-eleves/*.webp` (310 Ko au total).
-   * Cartouche auteur renseigné sur les 12 cartes (`Prénom`, + `1re lettre du nom` si besoin en cas d'homonyme).
+2. **`data/ecole/cartes-pokemon-eleves.json`** *(13 créations uniques)* :
+   * 8 Pokémon liés au lagon/littoral (*Le Pérrocrasaure*, *L'Assourdine*, *Le Bernard Crocmite*, *Luffy*, *Pêche-heure*, *Bulubul*, *Torti*, *Coralya*) et 5 Pokémon d'imagination libre (*Aéroflamme*, *Chauveflamme*, *Flamemèche*, *Cat Lover*, *Flou-flou*).
+   * **13 dessins originaux redressés et recadrés** dans `data/ecole/vignettes-pokemon-eleves/*.webp`.
+   * Cartouche auteur renseigné sur les 13 cartes (`Prénom`, + `1re lettre du nom` si besoin en cas d'homonyme).
 
 ### Périmètre V1 (Démo enseignant) vs Feuille de route V2
 * **V1 (Démo immédiate sur `/`)** :
@@ -199,7 +199,7 @@ Redraw this exact child's creature drawing as a vibrant, luminous official tradi
 
 ## 8. Méthode de modélisation 3D des personnages de cartes (pilotes de la course)
 
-Appliquée le 19/11/2026 aux 12 cartes de la collection (2,8 Mo de modèles au total). Une nouvelle carte sans modèle reste jouable : elle roule avec sa pastille illustrée dans une bulle.
+Appliquée aux 13 cartes de la collection (3,1 Mo de modèles au total). Une nouvelle carte sans modèle reste jouable : elle roule avec sa pastille illustrée dans une bulle.
 
 1. **Figurine de référence (Magnific, Image-to-Image)** : envoyer `public/images/pokemon-ia/<id>.webp`, puis `images_generate` avec `mode: "imagen-nano-banana-2"`, `aspectRatio: "1:1"`, cette image en `references`. Gabarit de prompt (seule la description change, reprise de `description_visuelle_dessin`) :
 

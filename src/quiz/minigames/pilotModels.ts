@@ -18,6 +18,7 @@ export const PILOT_MODELS: Record<string, number> = {
   flamemeche: SIDE,
   'cat-lover': SIDE,
   'flou-flou': 0,
+  coralya: SIDE,
 };
 
 export const pilotModel = (id: string) => (id in PILOT_MODELS ? { model: `/models/pilotes/${id}.glb`, modelYaw: PILOT_MODELS[id] } : { model: null, modelYaw: 0 });

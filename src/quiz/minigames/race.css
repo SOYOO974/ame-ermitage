@@ -571,6 +571,19 @@ button.rg-circuit:hover {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.45rem;
 }
+/* Au-delà de 12 pilotes (4e ligne sur téléphone), vignettes plus basses pour garder l'écran sans défilement. */
+@media (max-width: 639px) {
+  .rg-pilots:has(> :nth-child(13)) {
+    gap: 0.35rem;
+  }
+  .rg-pilots:has(> :nth-child(13)) .rg-pilot img {
+    aspect-ratio: 16 / 9;
+  }
+  .rg-pilots:has(> :nth-child(13)) .rg-pilot b {
+    padding: 0.16rem 0.25rem 0.24rem;
+    font-size: 0.74rem;
+  }
+}
 .rg-pilot {
   overflow: hidden;
   border-radius: 0.8rem;
