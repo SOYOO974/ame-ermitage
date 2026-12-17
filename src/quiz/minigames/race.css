@@ -584,6 +584,18 @@ button.rg-circuit:hover {
     font-size: 0.74rem;
   }
 }
+/* Au-delà de 16 pilotes (ex. 28 cartes en Mode Démo) : défilement interne propre et 5 colonnes sur grand écran. */
+.rg-pilots:has(> :nth-child(17)) {
+  max-height: min(44dvh, 19.5rem);
+  overflow-y: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+@media (min-width: 640px) {
+  .rg-pilots:has(> :nth-child(17)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 .rg-pilot {
   overflow: hidden;
   border-radius: 0.8rem;

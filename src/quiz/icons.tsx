@@ -38,6 +38,24 @@ const GLYPH: Record<string, ReactNode> = {
       <circle cx="12" cy="12" r="2.600" />
     </>
   ),
+  Glace: (
+    <>
+      <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
+      <path d="M10 5l2 2 2-2M10 19l2-2 2 2" />
+    </>
+  ),
+  Dragon: (
+    <>
+      <path d="M4 18c1.5-6.5 6-11.5 15-13-2.5 4-3 7.5-1.5 11-3.5-1.5-6.5-1-9.5 2z" />
+      <path d="M9 10.5L6.5 7" />
+    </>
+  ),
+  Insecte: (
+    <>
+      <ellipse cx="12" cy="13.5" rx="5" ry="6" />
+      <path d="M12 7.5v12M7.2 12h9.6M9.5 7.8L7 4.5M14.5 7.8L17 4.5" />
+    </>
+  ),
 };
 
 export function TypeIcon({ type, size = '1.25rem' }: { type: string; size?: string }) {

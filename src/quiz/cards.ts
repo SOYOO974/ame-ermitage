@@ -1,7 +1,7 @@
 import { POKEMON_CARDS } from './data.generated';
 import type { PokemonCardData } from './types';
 
-/** Taille de la collection au format du numéro de carte (« 012 ») : suit l'ajout de nouveaux dessins. */
+/** Taille de la collection au format du numéro de carte (« 028 ») : suit l'ajout de nouveaux dessins. */
 export const COLLECTION_SIZE = String(POKEMON_CARDS.length).padStart(3, '0');
 
 export const CARD_BY_ID: Record<string, PokemonCardData> = Object.fromEntries(POKEMON_CARDS.map((c) => [c.id, c]));
@@ -35,4 +35,7 @@ export const TYPE_THEME: Record<string, { color: string; deep: string }> = {
   Vol: { color: '#6fa9dc', deep: '#3f77ad' },
   Électrik: { color: '#e5b10b', deep: '#a87c00' },
   Psy: { color: '#d9558f', deep: '#a02f66' },
+  Glace: { color: '#2eb5e0', deep: '#0b729c' },
+  Dragon: { color: '#6359d8', deep: '#372d96' },
+  Insecte: { color: '#7ab82e', deep: '#497810' },
 };

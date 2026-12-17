@@ -11,9 +11,13 @@
 - [x] Jeu **Les Gardiens du Lagon** (`/`) : quiz 3 mécaniques, collection cartes Pokémon de la classe (12 premières cartes + Coralya), mode démo enseignant et flyer QR code cahier (`gardiensdulagon.re`)
 - [x] Mini-jeux jouables : Tortue, **La Grande Course du Lagon** (3D Three.js, 2 circuits, dérapage turbo, tactile tablette) et prototype **La Crue de la Ravine** (2D)
 - [x] Back-office `/admin`, base Postgres **Neon**, photos **Vercel Blob** et déploiement sécurisé via GitHub Actions (`.github/workflows/publier.yml`)
+- [x] Lot du 17/12/2026 : 15 nouvelles cartes Pokémon élèves (`#014` à `#028`, total 28 cartes), 3 nouveaux types (`Glace`, `Dragon`, `Insecte`), 14 nouvelles questions CM2 dans Neon (159 questions au total), courbe XP 28 cartes et déblocage de *La Grande Course du Lagon* et *La Crue de la Ravine*
 
 ### Lot en cours & prochaines actions
-- [ ] **Intégration continue des nouvelles cartes élèves** : sublimer les nouveaux dessins transmis par la classe selon le protocole strict `CONTEXT.md` §7, modéliser les pilotes 3D (§8) et relancer `node scripts/build-quiz-data.mjs`
+- [ ] **Modèles 3D `.glb` des 15 nouvelles cartes (`#014–#028`)** : lancer la génération `tripo-p1` depuis les 15 figurines 1:1 déjà prêtes (`scratch/lot_dec17_state.json`), optimiser via `gltf-transform` et étalonner les rotations dans `pilotModels.ts`
+- [ ] **Compléter les prénoms manquants** sur les 7 cartes non signées du 17/12/2026 (*Papiglace, Bébitope, Mécatopes, Nocturae, Sharko, Baleinator, Fleur Planteau*) et faire valider le nom *Mécaflamme* à Candice
+- [ ] **Ouverture à toute l'école (Cycle 2 / Cycle 3)** : sélecteur de niveau à l'entrée (CP-CE1-CE2 avec lecture audio TTS + questions courtes illustrées / CM1-CM2 complet) et flyer cahier adapté à l'école entière
+- [ ] **Page publique `/projet`** : présentation de l'AME de l'Ermitage et de l'application pour les organismes partenaires et financeurs (zéro visage/nom de famille)
 - [ ] **Nouveaux circuits par lots de 20 questions** (décision du 21/11/2026) : débloquer de nouveaux tracés dans `circuits.ts` à chaque nouveau lot de 20 questions rédigées par la classe (pistes : *Le platier à marée basse*, *La plage sous les filaos*)
 - [ ] **Validation scientifique RNMR (La Crue de la Ravine)** : faire confirmer par la Réserve Naturelle Marine les solutions écologiques avancées avant intégration dans le jeu (résurgences/fosses septiques, traitement poussé des stations, pépinières de coraux résistants à la chaleur)
 - [ ] **Finalisation & QA aperçus vidéo** : vérifier les boucles d'aperçu (`apercu-<jeu>.webp` / `.mp4`) et les contrôles tactiles tablettes à chaque évolution de mini-jeu
@@ -24,4 +28,6 @@
 
 - [ ] **Évolutions « La Crue de la Ravine »** : canicule marine à la vague 3 (blanchissement), carte piège « tuyau géant vers le large », niveau « le récif d'aujourd'hui » démarrant déjà abîmé
 - [ ] **Évolutions « La Grande Course du Lagon » (uniquement sur demande)** : musique de fond, récompenses cosmétiques à débloquer (couleurs de bolide), investigation éventuelle du signalement clavier flèches sur ordinateur
+- [ ] **Comptes légers élèves (`code classe + pseudo + PIN 4 chiffres`)** : sauvegarde multi-appareils dans Neon sans e-mail ni donnée personnelle + suivi par classe
+- [ ] **Mode Encyclopédie** : articles courts issus des fiches Reef Check (+50 XP par fiche maîtrisée, `XP_ARTICLE_MASTERED` déjà prêt)
 - [ ] **Renouvellement annuel domaine `gardiensdulagon.re`** : anticiper le renouvellement avant novembre 2027 (QR codes imprimés dans les cahiers)

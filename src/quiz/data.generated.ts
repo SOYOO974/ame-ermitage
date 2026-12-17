@@ -1390,5 +1390,430 @@ export const POKEMON_CARDS: PokemonCardData[] = [
     ],
     "art": "/images/pokemon-ia/coralya.webp",
     "original": "/images/pokemon-originaux/coralya.webp"
+  },
+  {
+    "id": "coraly",
+    "number": "014",
+    "name": "Coraly",
+    "firstName": "Talya",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Esprit gardien des coraux et des algues du récif",
+    "types": [
+      "Eau",
+      "Plante"
+    ],
+    "habitat": "Récif corallien du lagon",
+    "rarity": "Ultra-Rare",
+    "hp": 100,
+    "description": "Peut vivre jusqu’à 1 000 ans et adore les caresses ! Quand quelqu’un l’embête, elle l’attrape avec ses algues et le transforme en algue pendant 1 heure pour qu’il comprenne ses actes.",
+    "attacks": [
+      {
+        "name": "Soin des Coraux",
+        "damage": 0,
+        "effect": "Soigne les coraux cassés ou en mauvaise santé."
+      },
+      {
+        "name": "Piège d'Algues",
+        "damage": 50,
+        "effect": "Attrape celui qui abîme le récif avec ses algues pendant une heure."
+      }
+    ],
+    "art": "/images/pokemon-ia/coraly.webp",
+    "original": "/images/pokemon-originaux/coraly.webp"
+  },
+  {
+    "id": "murenopointe",
+    "number": "015",
+    "name": "Murénopointe",
+    "firstName": "Nohlan",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Murène du récif corallien",
+    "types": [
+      "Eau",
+      "Acier"
+    ],
+    "habitat": "Cavités rocheuses du récif",
+    "rarity": "Rare",
+    "hp": 90,
+    "description": "Elle a une pointe tout au bout de sa queue et des marques sur son corps. Largeur : 5 cm.",
+    "attacks": [
+      {
+        "name": "Ventouse et Pique",
+        "damage": 60,
+        "effect": "Elle se colle avec sa bouche qui sert de ventouse et pique avec la pointe de sa queue."
+      }
+    ],
+    "art": "/images/pokemon-ia/murenopointe.webp",
+    "original": "/images/pokemon-originaux/murenopointe.webp"
+  },
+  {
+    "id": "dauphinotaure",
+    "number": "016",
+    "name": "Dauphinotaure",
+    "firstName": "Antoine",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Dauphin puissant de l'océan Indien",
+    "types": [
+      "Eau"
+    ],
+    "habitat": "Grand océan au large du récif",
+    "rarity": "Ultra-Rare",
+    "hp": 110,
+    "description": "Pouvoir : il est le plus fort de tout l’océan !",
+    "attacks": [
+      {
+        "name": "Coup de nageoire fouetté",
+        "damage": 80,
+        "effect": "Frappe son adversaire d’un puissant revers de nageoire."
+      },
+      {
+        "name": "Attaque surprise",
+        "damage": 30,
+        "effect": "Surgit à toute vitesse depuis les vagues."
+      }
+    ],
+    "art": "/images/pokemon-ia/dauphinotaure.webp",
+    "original": "/images/pokemon-originaux/dauphinotaure.webp"
+  },
+  {
+    "id": "narvalogon",
+    "number": "017",
+    "name": "Narvalogon",
+    "firstName": "Antoine",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Narval marin à corne brise-glace",
+    "types": [
+      "Eau",
+      "Glace"
+    ],
+    "habitat": "Océan profond et courants froids",
+    "rarity": "Rare",
+    "hp": 100,
+    "description": "Pouvoir : avec sa corne, il peut tout casser !",
+    "attacks": [
+      {
+        "name": "Coup de nageoire fouetté",
+        "damage": 60,
+        "effect": "Balaye l’adversaire d’un grand coup de nageoire."
+      },
+      {
+        "name": "Attaque retournée",
+        "damage": 40,
+        "effect": "Pivote brusquement dans l’eau pour charger avec sa corne."
+      }
+    ],
+    "art": "/images/pokemon-ia/narvalogon.webp",
+    "original": "/images/pokemon-originaux/narvalogon.webp"
+  },
+  {
+    "id": "sharko",
+    "number": "018",
+    "name": "Sharko",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Requin-marteau et mante religieuse des côtes réunionnaises",
+    "types": [
+      "Eau",
+      "Insecte"
+    ],
+    "habitat": "Côtes rocheuses et falaises marines",
+    "rarity": "Rare",
+    "hp": 100,
+    "description": "Colosse marin mi-requin-marteau mi-insecte qui veille face aux falaises verdoyantes où volent les pailles-en-queue.",
+    "attacks": [
+      {
+        "name": "Faux Aquatiques",
+        "damage": 70,
+        "effect": "Tranche les courants marins avec ses deux avant-bras dentelés de mante."
+      }
+    ],
+    "art": "/images/pokemon-ia/sharko.webp",
+    "original": "/images/pokemon-originaux/sharko.webp"
+  },
+  {
+    "id": "baleinator",
+    "number": "019",
+    "name": "Baleinator",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Grande baleine des océans bordée d'algues",
+    "types": [
+      "Eau",
+      "Psy"
+    ],
+    "habitat": "Grand large au-delà de la barrière de corail",
+    "rarity": "Rare",
+    "hp": 100,
+    "description": "Grande baleine violette et verte capable de déclencher des vagues géantes et un nuage protecteur.",
+    "attacks": [
+      {
+        "name": "Geyser toxique",
+        "damage": 80,
+        "effect": "Dès que la baleine s’approche, un gaz toxique sort de sa bouche."
+      },
+      {
+        "name": "Tsunami",
+        "damage": 30,
+        "effect": "Une vague énorme s’abat sur le Pokémon adverse."
+      }
+    ],
+    "art": "/images/pokemon-ia/baleinator.webp",
+    "original": "/images/pokemon-originaux/baleinator.webp"
+  },
+  {
+    "id": "fleur-planteau",
+    "number": "020",
+    "name": "Fleur Planteau",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Poisson-fleur ailé des jardins aquatiques",
+    "types": [
+      "Plante",
+      "Eau",
+      "Vol"
+    ],
+    "habitat": "Eaux claires et plantes du bord de mer",
+    "rarity": "Rare",
+    "hp": 90,
+    "description": "Créature mi-poisson mi-fleur capable de nager et de planer avec ses grandes ailes végétales.",
+    "attacks": [
+      {
+        "name": "Frappe Florale",
+        "damage": 50,
+        "effect": "Il peut frapper très fort avec ses grandes nageoires-feuilles."
+      },
+      {
+        "name": "Lianes Capturantes",
+        "damage": 40,
+        "effect": "Elle peut attraper son adversaire avec ses tiges fleuries."
+      }
+    ],
+    "art": "/images/pokemon-ia/fleur-planteau.webp",
+    "original": "/images/pokemon-originaux/fleur-planteau.webp"
+  },
+  {
+    "id": "caimasable",
+    "number": "021",
+    "name": "Caïmasable",
+    "firstName": "Caleb",
+    "lastInitial": null,
+    "lagoon": true,
+    "inspiredBy": "Reptile fouisseur des bancs de sable",
+    "types": [
+      "Roche",
+      "Eau"
+    ],
+    "habitat": "Dunes et bancs de sable chaud",
+    "rarity": "Rare",
+    "hp": 110,
+    "description": "Grand caïman des sables de 3 mètres et 3 tonnes capable de disparaître sous le sable avant de bondir.",
+    "attacks": [
+      {
+        "name": "Croc Sable",
+        "damage": 40,
+        "effect": "Mord sa cible dans un tourbillon de sable."
+      },
+      {
+        "name": "Enfouissement",
+        "damage": 20,
+        "effect": "S’enfouit sous le sable pour surprendre l’adversaire."
+      }
+    ],
+    "art": "/images/pokemon-ia/caimasable.webp",
+    "original": "/images/pokemon-originaux/caimasable.webp"
+  },
+  {
+    "id": "nocturae",
+    "number": "022",
+    "name": "Nocturae",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Dragon abyssal psychique",
+    "types": [
+      "Psy",
+      "Dragon",
+      "Eau"
+    ],
+    "habitat": "Abysses océaniques et tempêtes nocturnes",
+    "rarity": "Rareté incroyable",
+    "hp": 120,
+    "description": "Dragon géant de 8 mètres et 5 tonnes qui concentre une sphère d’énergie tourbillonnante au-dessus de lui.",
+    "attacks": [
+      {
+        "name": "Vortex Abyssal",
+        "damage": 80,
+        "effect": "Projette un tourbillon d’énergie psychique et d’eau entouré d’éclairs violets."
+      }
+    ],
+    "art": "/images/pokemon-ia/nocturae.webp",
+    "original": "/images/pokemon-originaux/nocturae.webp"
+  },
+  {
+    "id": "papiglace",
+    "number": "023",
+    "name": "Papiglace",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Papillon givré des sommets",
+    "types": [
+      "Glace",
+      "Vol"
+    ],
+    "habitat": "Sommets frais et nuages glacés",
+    "rarity": "Peu commune",
+    "hp": 100,
+    "description": "Pouvoir : quand il bat des ailes, il envoie de la glace !",
+    "attacks": [
+      {
+        "name": "Battement Glacé",
+        "damage": 50,
+        "effect": "Quand il bat des ailes, il projette une rafale de cristaux de glace."
+      }
+    ],
+    "art": "/images/pokemon-ia/papiglace.webp",
+    "original": "/images/pokemon-originaux/papiglace.webp"
+  },
+  {
+    "id": "bebitope",
+    "number": "024",
+    "name": "Bébitope",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Petite taupe bourgeonnante",
+    "types": [
+      "Roche",
+      "Plante"
+    ],
+    "habitat": "Galeries souterraines et jardins",
+    "rarity": "Peu commune",
+    "hp": 60,
+    "description": "Petite taupe curieuse coiffée d’une jeune pousse verte qui sort tout juste de sa galerie.",
+    "attacks": [
+      {
+        "name": "Pousse-Terre",
+        "damage": 30,
+        "effect": "Surgit de la terre fraîche en agitant ses trois brins d’herbe."
+      }
+    ],
+    "art": "/images/pokemon-ia/bebitope.webp",
+    "original": "/images/pokemon-originaux/bebitope.webp"
+  },
+  {
+    "id": "mecatopes",
+    "number": "025",
+    "name": "Mécatopes",
+    "firstName": null,
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Trio de taupes mécaniques (évolution de Bébitope)",
+    "types": [
+      "Roche",
+      "Acier"
+    ],
+    "habitat": "Collines ensoleillées et tunnels profonds",
+    "rarity": "Ultra-Rare",
+    "hp": 120,
+    "description": "Trio inséparable issu de Bébitope qui creuse à trois sous les collines ensoleillées.",
+    "attacks": [
+      {
+        "name": "Triple Tunnel",
+        "damage": 70,
+        "effect": "Les trois têtes surgissent ensemble en faisant trembler le sol."
+      }
+    ],
+    "art": "/images/pokemon-ia/mecatopes.webp",
+    "original": "/images/pokemon-originaux/mecatopes.webp"
+  },
+  {
+    "id": "speedy-energie",
+    "number": "026",
+    "name": "Speedy Énergie",
+    "firstName": "Romain",
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Boule d'éclair supersonique",
+    "types": [
+      "Électrik"
+    ],
+    "habitat": "Orages et plaines électriques",
+    "rarity": "Rare",
+    "hp": 90,
+    "description": "Il va à 120 km/h, et quand il court il laisse une traînée d’éclairs derrière lui !",
+    "attacks": [
+      {
+        "name": "Vitesse Infinie",
+        "damage": 60,
+        "effect": "Fonce à 120 km/h en semant des éclairs foudroyants derrière lui."
+      },
+      {
+        "name": "Éclair Mortel",
+        "damage": 70,
+        "effect": "Quand il est en colère, il jette des éclairs et une boule d’orage."
+      }
+    ],
+    "art": "/images/pokemon-ia/speedy-energie.webp",
+    "original": "/images/pokemon-originaux/speedy-energie.webp"
+  },
+  {
+    "id": "mecaflamme",
+    "number": "027",
+    "name": "Mécaflamme",
+    "firstName": "Candice",
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Robot géant piloté sous dôme de verre",
+    "types": [
+      "Feu",
+      "Acier"
+    ],
+    "habitat": "Dans une grande ville",
+    "rarity": "Rare",
+    "hp": 110,
+    "description": "C’est un robot de type Feu qui mesure 3,33 m pour 333,33 kg. Il vit dans une ville et fait tout trembler quand il marche !",
+    "attacks": [
+      {
+        "name": "Pas Géant",
+        "damage": 70,
+        "effect": "Avance à grands pas lourds qui font vibrer tout le terrain."
+      }
+    ],
+    "art": "/images/pokemon-ia/mecaflamme.webp",
+    "original": "/images/pokemon-originaux/mecaflamme.webp"
+  },
+  {
+    "id": "squelettefeu",
+    "number": "028",
+    "name": "Squelettefeu",
+    "firstName": "Caleb",
+    "lastInitial": null,
+    "lagoon": false,
+    "inspiredBy": "Squelette ardent des volcans",
+    "types": [
+      "Feu",
+      "Roche"
+    ],
+    "habitat": "Terres volcaniques",
+    "rarity": "Rare",
+    "hp": 100,
+    "description": "Grand squelette de 2 mètres dont le crâne et le poing brûlent d’une flamme ardente.",
+    "attacks": [
+      {
+        "name": "Poing Ardent",
+        "damage": 60,
+        "effect": "Frappe avec sa main osseuse enveloppée d’une boule de feu orange."
+      }
+    ],
+    "art": "/images/pokemon-ia/squelettefeu.webp",
+    "original": "/images/pokemon-originaux/squelettefeu.webp"
   }
 ];

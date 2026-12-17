@@ -56,7 +56,7 @@ export interface VisualQuestion extends QuestionBase {
 
 export type Question = WhoAmIQuestion | DiagnosticQuestion | VisualQuestion;
 
-export type PokemonType = 'Eau' | 'Roche' | 'Acier' | 'Plante' | 'Feu' | 'Vol' | 'Électrik' | 'Psy';
+export type PokemonType = 'Eau' | 'Roche' | 'Acier' | 'Plante' | 'Feu' | 'Vol' | 'Électrik' | 'Psy' | 'Glace' | 'Dragon' | 'Insecte';
 
 export interface PokemonCardData {
   id: string;

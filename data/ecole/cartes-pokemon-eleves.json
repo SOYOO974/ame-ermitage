@@ -6,11 +6,11 @@
     "dossier_dessins_recadres": "data/ecole/vignettes-pokemon-eleves",
     "date_extraction": "2026-11-18",
     "statistiques": {
-      "total_photos": 15,
-      "total_pokemon_uniques": 13,
-      "pokemon_lies_lagon_ou_littoral": 8,
-      "pokemon_imagination_libre": 5,
-      "note_doublon_complementaire": "Le Bernard Crocmite apparaît sur 2 photos complémentaires : sa fiche Pokémon remplie (20.25.15 (1).jpeg) et son grand dessin détaillé sur feuille blanche (20.25.17.jpeg)."
+      "total_photos": 32,
+      "total_pokemon_uniques": 28,
+      "pokemon_lies_lagon_ou_littoral": 16,
+      "pokemon_imagination_libre": 12,
+      "note_doublon_complementaire": "Le Bernard Crocmite apparaît sur 2 photos complémentaires : sa fiche Pokémon remplie (20.25.15 (1).jpeg) et son grand dessin détaillé sur feuille blanche (20.25.17.jpeg). Lot du 17/12/2026 : Mécaflamme photographié en double (203006 et 203008) ; Baleinator en recto/verso (203225 et 203229)."
     },
     "note_auteurs": "Les 13 créations des élèves sont signées par leur prénom (Maxime x3, Candice x2, Inaya x2, Talya, Caleb, Thyméo, Romain, Isaure, Shaely) ; aucun nom de famille collecté."
   },
@@ -503,6 +503,563 @@
       "description_visuelle_dessin": "Jeune tortue marine turquoise aux écailles bleu-vert, grands yeux pétillants et sourire joyeux, ventre beige quadrillé, collier jaune tressé à pendentif goutte d'eau bleue renfermant une feuille verte, carapace ambrée et rosée coiffée de coraux branchus multicolores et de deux grandes fleurs d'hibiscus roses, entourée d'un tourbillon d'eau et de bulles capturant bouteilles et sachets en plastique.",
       "initiale_nom_eleve": null,
       "auteur_affiche": "Inaya"
+    },
+    {
+      "id": "coraly",
+      "numero_collection": "014",
+      "nom": "Coraly",
+      "prenom_eleve": "Talya",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Esprit gardien des coraux et des algues du récif",
+      "photos_sources": [
+        "IMG_20261217_203141.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/coraly.webp",
+      "types": [
+        "Eau",
+        "Plante"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": "1,20 m",
+      "poids": "5 kg",
+      "habitat": "Récif corallien du lagon",
+      "rarete_suggeree": "Ultra-Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Peut vivre jusqu’à 1 000 ans et adore les caresses ! Quand quelqu’un l’embête, elle l’attrape avec ses algues et le transforme en algue pendant 1 heure pour qu’il comprenne ses actes.",
+      "attaques": [
+        {
+          "nom": "Soin des Coraux",
+          "degats_suggeres": 0,
+          "effet": "Soigne les coraux cassés ou en mauvaise santé."
+        },
+        {
+          "nom": "Piège d'Algues",
+          "degats_suggeres": 50,
+          "effet": "Attrape celui qui abîme le récif avec ses algues pendant une heure."
+        }
+      ],
+      "description_visuelle_dessin": "Petite créature ronde couleur crème au sourire doux, grands yeux bleus pétillants à cils rouges et joues rosées, dotée de deux petits bras jaunes sur les côtés, de deux petits pieds jaunes en bas, et coiffée sur la tête d'un bandeau vert d'algues d'où s'élève une grande chevelure dressée de coraux et d'algues multicolores roses, jaunes, bleus, verts, orange et violets.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Talya"
+    },
+    {
+      "id": "murenopointe",
+      "numero_collection": "015",
+      "nom": "Murénopointe",
+      "prenom_eleve": "Nohlan",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Murène du récif corallien",
+      "photos_sources": [
+        "IMG_20261217_203303.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/murenopointe.webp",
+      "types": [
+        "Eau",
+        "Acier"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": "56,4 cm",
+      "poids": null,
+      "habitat": "Cavités rocheuses du récif",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 90,
+      "description_eleve": "Elle a une pointe tout au bout de sa queue et des marques sur son corps. Largeur : 5 cm.",
+      "attaques": [
+        {
+          "nom": "Ventouse et Pique",
+          "degats_suggeres": 60,
+          "effet": "Elle se colle avec sa bouche qui sert de ventouse et pique avec la pointe de sa queue."
+        }
+      ],
+      "description_visuelle_dessin": "Longue murène blanche et argentée très effilée sortant d'un trou rocheux sombre, tête plate à bouche-ventouse, petit œil rond, cinq fentes de branchies verticales derrière la tête, marques en croix le long du corps et queue fine terminée par une pointe barbelée en harpon.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Nohlan"
+    },
+    {
+      "id": "dauphinotaure",
+      "numero_collection": "016",
+      "nom": "Dauphinotaure",
+      "prenom_eleve": "Antoine",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Dauphin puissant de l'océan Indien",
+      "photos_sources": [
+        "IMG_20261217_203248.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/dauphinotaure.webp",
+      "types": [
+        "Eau"
+      ],
+      "types_inscrits_eleve": [
+        "Eau"
+      ],
+      "taille": "2 m",
+      "poids": "200 kg",
+      "habitat": "Grand océan au large du récif",
+      "rarete_suggeree": "Ultra-Rare",
+      "pv_suggeres": 110,
+      "description_eleve": "Pouvoir : il est le plus fort de tout l’océan !",
+      "attaques": [
+        {
+          "nom": "Coup de nageoire fouetté",
+          "degats_suggeres": 80,
+          "effet": "Frappe son adversaire d’un puissant revers de nageoire."
+        },
+        {
+          "nom": "Attaque surprise",
+          "degats_suggeres": 30,
+          "effet": "Surgit à toute vitesse depuis les vagues."
+        }
+      ],
+      "description_visuelle_dessin": "Dauphin gris acier musclé nageant de profil, museau arrondi souriant, petit œil vif, deux nageoires pectorales triangulaires, queue fourchue et corps recouvert d'un quadrillage noir de plaques cuirassées.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Antoine"
+    },
+    {
+      "id": "narvalogon",
+      "numero_collection": "017",
+      "nom": "Narvalogon",
+      "prenom_eleve": "Antoine",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Narval marin à corne brise-glace",
+      "photos_sources": [
+        "IMG_20261217_203254.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/narvalogon.webp",
+      "types": [
+        "Eau",
+        "Glace"
+      ],
+      "types_inscrits_eleve": [
+        "Eau",
+        "Glace"
+      ],
+      "taille": "3,20 m",
+      "poids": "300 kg",
+      "habitat": "Océan profond et courants froids",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Pouvoir : avec sa corne, il peut tout casser !",
+      "attaques": [
+        {
+          "nom": "Coup de nageoire fouetté",
+          "degats_suggeres": 60,
+          "effet": "Balaye l’adversaire d’un grand coup de nageoire."
+        },
+        {
+          "nom": "Attaque retournée",
+          "degats_suggeres": 40,
+          "effet": "Pivote brusquement dans l’eau pour charger avec sa corne."
+        }
+      ],
+      "description_visuelle_dessin": "Créature marine bleu roi inspirée du narval, armée d'une longue corne noire pointue sur le front, bouche souriante, quatre longues nageoires-pattes bleues sous le ventre, queue effilée et arrière du corps quadrillé de lignes noires.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Antoine"
+    },
+    {
+      "id": "sharko",
+      "numero_collection": "018",
+      "nom": "Sharko",
+      "prenom_eleve": null,
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Requin-marteau et mante religieuse des côtes réunionnaises",
+      "photos_sources": [
+        "IMG_20261217_203127.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/sharko.webp",
+      "types": [
+        "Eau",
+        "Insecte"
+      ],
+      "types_inscrits_eleve": [
+        "Eau",
+        "Insecte"
+      ],
+      "taille": "2,40 m",
+      "poids": "208 kg",
+      "habitat": "Côtes rocheuses et falaises marines",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Colosse marin mi-requin-marteau mi-insecte qui veille face aux falaises verdoyantes où volent les pailles-en-queue.",
+      "attaques": [
+        {
+          "nom": "Faux Aquatiques",
+          "degats_suggeres": 70,
+          "effet": "Tranche les courants marins avec ses deux avant-bras dentelés de mante."
+        }
+      ],
+      "description_visuelle_dessin": "Guerrier humanoïde musclé à peau bleu clair de requin-marteau, large tête en T aux yeux rouges aux extrémités et mâchoire carrée garnie de dents pointues, deux avant-bras verts en faux dentelées de mante religieuse, ceinture brune ornée de trois sphères rouges et blanches, et pieds palmés.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "baleinator",
+      "numero_collection": "019",
+      "nom": "Baleinator",
+      "prenom_eleve": null,
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Grande baleine des océans bordée d'algues",
+      "photos_sources": [
+        "IMG_20261217_203225.jpg",
+        "IMG_20261217_203229.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/baleinator.webp",
+      "types": [
+        "Eau",
+        "Psy"
+      ],
+      "types_inscrits_eleve": [
+        "Psy",
+        "Eau"
+      ],
+      "taille": "5 m",
+      "poids": "2 t",
+      "habitat": "Grand large au-delà de la barrière de corail",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Grande baleine violette et verte capable de déclencher des vagues géantes et un nuage protecteur.",
+      "attaques": [
+        {
+          "nom": "Geyser toxique",
+          "degats_suggeres": 80,
+          "effet": "Dès que la baleine s’approche, un gaz toxique sort de sa bouche."
+        },
+        {
+          "nom": "Tsunami",
+          "degats_suggeres": 30,
+          "effet": "Une vague énorme s’abat sur le Pokémon adverse."
+        }
+      ],
+      "description_visuelle_dessin": "Baleine élancée au corps violet lavande traversé de lignes géométriques noires, œil bleu en amande, lèvres roses entourées d'un nuage de brume rose violacé, longues nageoires ondulées vert tendre comme des algues sur le dos et le ventre, et queue verte et violette.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "fleur-planteau",
+      "numero_collection": "020",
+      "nom": "Fleur Planteau",
+      "prenom_eleve": null,
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Poisson-fleur ailé des jardins aquatiques",
+      "photos_sources": [
+        "IMG_20261217_203237.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/fleur-planteau.webp",
+      "types": [
+        "Plante",
+        "Eau",
+        "Vol"
+      ],
+      "types_inscrits_eleve": [
+        "Plante",
+        "Eau",
+        "Vol"
+      ],
+      "taille": "1,20 m",
+      "poids": null,
+      "habitat": "Eaux claires et plantes du bord de mer",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 90,
+      "description_eleve": "Créature mi-poisson mi-fleur capable de nager et de planer avec ses grandes ailes végétales.",
+      "attaques": [
+        {
+          "nom": "Frappe Florale",
+          "degats_suggeres": 50,
+          "effet": "Il peut frapper très fort avec ses grandes nageoires-feuilles."
+        },
+        {
+          "nom": "Lianes Capturantes",
+          "degats_suggeres": 40,
+          "effet": "Elle peut attraper son adversaire avec ses tiges fleuries."
+        }
+      ],
+      "description_visuelle_dessin": "Poisson-fleur féerique à tête jaune vif et grands yeux noirs brillants, long corps rose pâle décoré de spirales noires, deux grandes ailes rondes festonnées vert feuille, nageoire caudale jaune et verte en forme de tulipe à volutes, vrilles vertes et tige portant une fleur rose à cœur jaune.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "caimasable",
+      "numero_collection": "021",
+      "nom": "Caïmasable",
+      "prenom_eleve": "Caleb",
+      "lien_ame_lagon": true,
+      "espece_inspiree": "Reptile fouisseur des bancs de sable",
+      "photos_sources": [
+        "IMG_20261217_203203.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/caimasable.webp",
+      "types": [
+        "Roche",
+        "Eau"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": "3 m",
+      "poids": "3 t",
+      "habitat": "Dunes et bancs de sable chaud",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 110,
+      "description_eleve": "Grand caïman des sables de 3 mètres et 3 tonnes capable de disparaître sous le sable avant de bondir.",
+      "attaques": [
+        {
+          "nom": "Croc Sable",
+          "degats_suggeres": 40,
+          "effet": "Mord sa cible dans un tourbillon de sable."
+        },
+        {
+          "nom": "Enfouissement",
+          "degats_suggeres": 20,
+          "effet": "S’enfouit sous le sable pour surprendre l’adversaire."
+        }
+      ],
+      "description_visuelle_dessin": "Grand caïman massif vu de dessus, flancs et quatre pattes griffues vert émeraude, large bande dorsale jaune vif mouchetée de noir et d'écailles vert foncé courant du museau jusqu'à la longue queue recourbée, yeux rouges obliques et crocs clairs dépassant sur les côtés de la mâchoire.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Caleb"
+    },
+    {
+      "id": "nocturae",
+      "numero_collection": "022",
+      "nom": "Nocturae",
+      "prenom_eleve": null,
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Dragon abyssal psychique",
+      "photos_sources": [
+        "IMG_20261217_203117.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/nocturae.webp",
+      "types": [
+        "Psy",
+        "Dragon",
+        "Eau"
+      ],
+      "types_inscrits_eleve": [
+        "Psy",
+        "Dragon",
+        "Eau"
+      ],
+      "taille": "8 m",
+      "poids": "5 t",
+      "habitat": "Abysses océaniques et tempêtes nocturnes",
+      "rarete_suggeree": "Rareté incroyable",
+      "pv_suggeres": 120,
+      "description_eleve": "Dragon géant de 8 mètres et 5 tonnes qui concentre une sphère d’énergie tourbillonnante au-dessus de lui.",
+      "attaques": [
+        {
+          "nom": "Vortex Abyssal",
+          "degats_suggeres": 80,
+          "effet": "Projette un tourbillon d’énergie psychique et d’eau entouré d’éclairs violets."
+        }
+      ],
+      "description_visuelle_dessin": "Grand dragon bipède bleu cyan à collerette hérissée violette, tête orange et bleu foncé, plastron violet sur le torse marqué de deux doubles flèches orange horizontales, bras griffus à pointes violettes, grande cape caudale dentelée indigo foncé en bas, encadré de deux grands croissants d'énergie violets crantés et chargeant au-dessus de sa tête une sphère tourbillonnante orange et violette.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "papiglace",
+      "numero_collection": "023",
+      "nom": "Papiglace",
+      "prenom_eleve": null,
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Papillon givré des sommets",
+      "photos_sources": [
+        "IMG_20261217_202729.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/papiglace.webp",
+      "types": [
+        "Glace",
+        "Vol"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": null,
+      "poids": null,
+      "habitat": "Sommets frais et nuages glacés",
+      "rarete_suggeree": "Peu commune",
+      "pv_suggeres": 100,
+      "description_eleve": "Pouvoir : quand il bat des ailes, il envoie de la glace !",
+      "attaques": [
+        {
+          "nom": "Battement Glacé",
+          "degats_suggeres": 50,
+          "effet": "Quand il bat des ailes, il projette une rafale de cristaux de glace."
+        }
+      ],
+      "description_visuelle_dessin": "Papillon au corps ovale brun moucheté à deux petits yeux noirs, deux antennes terminées par des losanges bleus, deux grandes ailes bleu glacier découpées à pointes bleu foncé vers le bas et motifs rectangulaires, accompagné en dessous de deux petites bottines bleu glacier flottantes à revers rayés bleu et mauve.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "bebitope",
+      "numero_collection": "024",
+      "nom": "Bébitope",
+      "prenom_eleve": null,
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Petite taupe bourgeonnante",
+      "photos_sources": [
+        "IMG_20261217_203212.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/bebitope.webp",
+      "types": [
+        "Roche",
+        "Plante"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": null,
+      "poids": null,
+      "habitat": "Galeries souterraines et jardins",
+      "rarete_suggeree": "Peu commune",
+      "pv_suggeres": 60,
+      "description_eleve": "Petite taupe curieuse coiffée d’une jeune pousse verte qui sort tout juste de sa galerie.",
+      "attaques": [
+        {
+          "nom": "Pousse-Terre",
+          "degats_suggeres": 30,
+          "effet": "Surgit de la terre fraîche en agitant ses trois brins d’herbe."
+        }
+      ],
+      "description_visuelle_dessin": "Petite créature-taupe brune en forme de dôme émergeant d'une base de terre brune, dotée de deux grands yeux verticaux rectangulaires bleu clair à pupilles noires, d'un museau ovale orange corail et d'une touffe de trois brins d'herbe verts au sommet de la tête.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "mecatopes",
+      "numero_collection": "025",
+      "nom": "Mécatopes",
+      "prenom_eleve": null,
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Trio de taupes mécaniques (évolution de Bébitope)",
+      "photos_sources": [
+        "IMG_20261217_202737.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/mecatopes.webp",
+      "types": [
+        "Roche",
+        "Acier"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": null,
+      "poids": null,
+      "habitat": "Collines ensoleillées et tunnels profonds",
+      "rarete_suggeree": "Ultra-Rare",
+      "pv_suggeres": 120,
+      "description_eleve": "Trio inséparable issu de Bébitope qui creuse à trois sous les collines ensoleillées.",
+      "attaques": [
+        {
+          "nom": "Triple Tunnel",
+          "degats_suggeres": 70,
+          "effet": "Les trois têtes surgissent ensemble en faisant trembler le sol."
+        }
+      ],
+      "description_visuelle_dessin": "Trio de trois créatures-taupes brunes en dôme alignées côte à côte au sommet d'une butte blanche bordée de terre brune (celle du milieu plus haute et coiffée de trois brins d'herbe verts, les deux sur les côtés plus petites), chacune ayant deux grands yeux verticaux bleu clair à pupilles noires et un museau rond orange corail.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Élève CM2"
+    },
+    {
+      "id": "speedy-energie",
+      "numero_collection": "026",
+      "nom": "Speedy Énergie",
+      "prenom_eleve": "Romain",
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Boule d'éclair supersonique",
+      "photos_sources": [
+        "IMG_20261217_202746.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/speedy-energie.webp",
+      "types": [
+        "Électrik"
+      ],
+      "types_inscrits_eleve": [
+        "Électrik"
+      ],
+      "taille": "60 cm",
+      "poids": "200 kg",
+      "habitat": "Orages et plaines électriques",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 90,
+      "description_eleve": "Il va à 120 km/h, et quand il court il laisse une traînée d’éclairs derrière lui !",
+      "attaques": [
+        {
+          "nom": "Vitesse Infinie",
+          "degats_suggeres": 60,
+          "effet": "Fonce à 120 km/h en semant des éclairs foudroyants derrière lui."
+        },
+        {
+          "nom": "Éclair Mortel",
+          "degats_suggeres": 70,
+          "effet": "Quand il est en colère, il jette des éclairs et une boule d’orage."
+        }
+      ],
+      "description_visuelle_dessin": "Créature ronde jaune électrique dotée d'un unique grand œil blanc central au regard déterminé barré d'une corne-éclair jaune striée, crinière et pattes en forme d'éclairs jaunes hérissés, concentrant devant elle une sphère tourbillonnante sombre d'énergie d'orage.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Romain"
+    },
+    {
+      "id": "mecaflamme",
+      "numero_collection": "027",
+      "nom": "Mécaflamme",
+      "nom_absent_sur_dessin": true,
+      "prenom_eleve": "Candice",
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Robot géant piloté sous dôme de verre",
+      "photos_sources": [
+        "IMG_20261217_203006.jpg",
+        "IMG_20261217_203008.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/mecaflamme.webp",
+      "types": [
+        "Feu",
+        "Acier"
+      ],
+      "types_inscrits_eleve": [
+        "Feu"
+      ],
+      "taille": "3,33 m",
+      "poids": "333,33 kg",
+      "habitat": "Dans une grande ville",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 110,
+      "description_eleve": "C’est un robot de type Feu qui mesure 3,33 m pour 333,33 kg. Il vit dans une ville et fait tout trembler quand il marche !",
+      "attaques": [
+        {
+          "nom": "Pas Géant",
+          "degats_suggeres": 70,
+          "effet": "Avance à grands pas lourds qui font vibrer tout le terrain."
+        }
+      ],
+      "description_visuelle_dessin": "Grand robot au corps souple orange vif marchant jambes croisées et bras écartés, surmonté en guise de tête d'un grand dôme de verre transparent coiffé d'un casque rouge à bord noir et d'une petite antenne jaune émettant des ondes, avec à l'intérieur du bocal un petit pilote jaune tenant deux manettes à boules rouges.",
+      "notes": "Aucun nom n'était inscrit sur la feuille de Candice : baptisé « Mécaflamme » d'après sa description (« Il est de type Feu. C'est un robot. »).",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Candice"
+    },
+    {
+      "id": "squelettefeu",
+      "numero_collection": "028",
+      "nom": "Squelettefeu",
+      "prenom_eleve": "Caleb",
+      "lien_ame_lagon": false,
+      "espece_inspiree": "Squelette ardent des volcans",
+      "photos_sources": [
+        "IMG_20261217_203151.jpg"
+      ],
+      "dessin_recadre": "data/ecole/vignettes-pokemon-eleves/squelettefeu.webp",
+      "types": [
+        "Feu",
+        "Roche"
+      ],
+      "types_inscrits_eleve": [],
+      "taille": "2 m",
+      "poids": null,
+      "habitat": "Terres volcaniques",
+      "rarete_suggeree": "Rare",
+      "pv_suggeres": 100,
+      "description_eleve": "Grand squelette de 2 mètres dont le crâne et le poing brûlent d’une flamme ardente.",
+      "attaques": [
+        {
+          "nom": "Poing Ardent",
+          "degats_suggeres": 60,
+          "effet": "Frappe avec sa main osseuse enveloppée d’une boule de feu orange."
+        }
+      ],
+      "description_visuelle_dessin": "Grand squelette blanc de 2 mètres debout de face (cage thoracique, colonne vertébrale, bassin, longs bras et jambes d'os), dont le crâne souriant est entouré d'une couronne hérissée de flammes orange vif, avec une boule de feu orange enveloppant sa main gauche (à droite sur l'image) et une petite flamme orange à la cheville droite.",
+      "initiale_nom_eleve": null,
+      "auteur_affiche": "Caleb"
     }
   ]
 }

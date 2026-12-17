@@ -13,11 +13,11 @@ export const XP_PER_GAME_STAR = 30;
 // Encyclopédie (à venir) : article maîtrisé = 3 questions liées réussies. Lire seul ne rapporte rien.
 export const XP_ARTICLE_MASTERED = 50;
 
-// XP cumulés pour la carte n° `index` + 1 : 50, 120, 200, 290… 1370 pour la 12e, 1550 pour une 13e. La 1re vient vite
-// (2 ou 3 bonnes réponses), puis chaque carte coûte 10 XP de plus que la précédente. La courbe se prolonge
-// toute seule si la classe ajoute des cartes. Contrainte : une question réussie ne revient plus, le quiz
-// (134 questions) plafonne vers 3 000 XP ; garder la dernière carte nettement en dessous.
-export const cardThreshold = (index: number): number => (index < 0 ? 0 : 50 + index * 60 + (5 * index * (index + 1)));
+// XP cumulés pour la carte n° `index` + 1 : 45, 95, 155, 210, 275… 905 pour la 13e, 2 655 pour la 28e.
+// Contrainte : une question réussie ne revient plus, le quiz (159 questions + 3 mini-jeux) plafonne vers 3 550 XP ;
+// garder la 28e carte nettement en dessous pour que chaque profil d'élève puisse finir la collection.
+export const cardThreshold = (index: number): number =>
+  index < 0 ? 0 : 45 + index * 50 + 5 * Math.floor((index * (index + 1)) / 3);
 
 // Nombre de questions récentes exclues du tirage (pas de répétition immédiate).
 export const RECENT_QUESTIONS_MEMORY = 30;
@@ -33,12 +33,12 @@ export const RACE_GAME_UNLOCK_AT_CARDS = 5;
 // questions pour le quiz. Tant que `RACE_GAME_WAITS_FOR_QUESTIONS` vaut true, « Jouer » affiche le défi au lieu
 // de lancer la course (l'enseignant passe avec `DEMO_PASSWORD`). Mettre false dès que les questions sont arrivées.
 export const QUESTIONS_PER_NEW_GAME = 20;
-export const RACE_GAME_WAITS_FOR_QUESTIONS = true;
+export const RACE_GAME_WAITS_FOR_QUESTIONS = false;
 
 // Mini-jeu « La Crue de la Ravine » (prototype du 22/11/2026) : débloqué à la 7e carte, et lui aussi derrière
 // le défi des 20 questions tant que `REEF_GAME_WAITS_FOR_QUESTIONS` vaut true.
 export const REEF_GAME_UNLOCK_AT_CARDS = 7;
-export const REEF_GAME_WAITS_FOR_QUESTIONS = true;
+export const REEF_GAME_WAITS_FOR_QUESTIONS = false;
 
 export const STORAGE_KEY = 'ame_gardiens_lagon_v1';
 

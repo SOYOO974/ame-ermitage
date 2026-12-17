@@ -906,5 +906,243 @@
     "explanation": "Les tortues marines pondent toujours sur la plage, la nuit. Après de longues années en mer, la femelle revient pondre près de la plage où elle est née. À La Réunion, de rares tortues vertes reviennent pondre sur les plages de l’ouest : les lumières allumées la nuit les font fuir.",
     "showImage": true,
     "image": null
+  },
+  {
+    "id": "q-e699c49535",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "decouverte",
+    "prompt": "Quelle est la nourriture préférée de la tortue verte adulte dans le lagon ?",
+    "clues": null,
+    "answer": "Les herbiers marins et les algues",
+    "wrong": [
+      "Les coraux durs",
+      "Les poissons du récif",
+      "Le sable du fond"
+    ],
+    "explanation": "Adulte, la tortue verte est surtout végétarienne : elle broute les herbiers marins (aussi appelés « herbe à tortue ») et les algues rouges du lagon.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-39931efe3c",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "decouverte",
+    "prompt": "À La Réunion, quelle est la seule tortue marine qui vient pondre sur nos plages ?",
+    "clues": null,
+    "answer": "La tortue verte",
+    "wrong": [
+      "La tortue imbriquée",
+      "La tortue luth",
+      "La tortue caouanne"
+    ],
+    "explanation": "Cinq espèces de tortues marines vivent dans le sud-ouest de l’océan Indien, mais seule la tortue verte vient pondre sur les plages de La Réunion.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-90a9162d24",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "decouverte",
+    "prompt": "Combien d’œufs une tortue verte pond-elle en moyenne en une seule fois dans son nid ?",
+    "clues": null,
+    "answer": "Environ 100 œufs",
+    "wrong": [
+      "Environ 20 œufs",
+      "Environ 450 œufs",
+      "Environ 1 000 œufs"
+    ],
+    "explanation": "Une femelle tortue verte dépose en moyenne une centaine d’œufs ronds, grands comme des balles de ping-pong, puis rebouche soigneusement son nid avec le sable.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-f6c85d9029",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-imbriquee",
+    "level": "explorateur",
+    "prompt": "Quelles sont les deux espèces de tortues marines que l’on peut observer dans le lagon à La Réunion ?",
+    "clues": null,
+    "answer": "La tortue verte et la tortue imbriquée",
+    "wrong": [
+      "La tortue luth et la tortue imbriquée",
+      "La tortue verte et la tortue luth",
+      "La tortue caouanne et la tortue luth"
+    ],
+    "explanation": "La tortue verte et la tortue imbriquée viennent se nourrir et se reposer sur les récifs et dans le lagon, tandis que l’immense tortue luth vit au grand large.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-f3c29fd4ef",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "explorateur",
+    "prompt": "En haut de la plage, à quel endroit la tortue verte préfère-t-elle creuser son nid ?",
+    "clues": null,
+    "answer": "Près des arbustes du bord de mer, dans le sable sec",
+    "wrong": [
+      "Au bord des vagues, dans le sable mouillé",
+      "Dans les jardins des maisons",
+      "Perchée dans les arbres"
+    ],
+    "explanation": "La tortue verte remonte en haut de la plage, à l’abri des vagues, là où les arbustes indigènes (comme le veloutier) retiennent le sable et coupent la lumière des lampadaires.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-edf3d96c7d",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "explorateur",
+    "prompt": "Vers quel âge une tortue marine devient-elle adulte et capable de se reproduire ?",
+    "clues": null,
+    "answer": "Vers 20 ans",
+    "wrong": [
+      "Dès sa première année",
+      "Vers 5 ans",
+      "Vers 10 ans"
+    ],
+    "explanation": "Les tortues marines grandissent lentement : il leur faut environ 15 à 25 ans avant de pouvoir se reproduire et revenir pondre près de la plage où elles sont nées.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-2a713d5bec",
+    "mechanic": "diagnostic",
+    "subjectId": "patate-a-durand",
+    "level": "decouverte",
+    "prompt": "Dans quelles conditions la Patate à Durand pousse-t-elle le plus facilement ?",
+    "clues": null,
+    "answer": "Dans un sol sableux sec, au soleil et exposé au vent",
+    "wrong": [
+      "Dans un sol très humide et toujours à l’ombre",
+      "Sous un épais tapis de feuilles mortes en forêt",
+      "Au fond de l’eau, sous les coraux"
+    ],
+    "explanation": "Plante pionnière du littoral, la Patate à Durand adore le plein soleil et résiste à la sécheresse, au sel et au vent du bord de mer.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-a1bcc928a2",
+    "mechanic": "diagnostic",
+    "subjectId": "filao",
+    "level": "explorateur",
+    "prompt": "À La Réunion, que veut dire qu’une plante est « exotique » (comme le Filao) ?",
+    "clues": null,
+    "answer": "Elle a été amenée sur l’île par l’être humain",
+    "wrong": [
+      "Elle est arrivée toute seule par le vent ou la mer",
+      "Elle est née à La Réunion et n’existe nulle part ailleurs",
+      "Elle ne pousse que sous l’eau du lagon"
+    ],
+    "explanation": "Une espèce exotique a été introduite par l’humain. Une espèce arrivée naturellement est dite « indigène », et si elle n’existe qu’à La Réunion, elle est « endémique ».",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-3a1df72a1b",
+    "mechanic": "diagnostic",
+    "subjectId": "patate-a-durand",
+    "level": "explorateur",
+    "prompt": "La Patate à Durand ne pousse-t-elle que sur le sable fin de la plage ?",
+    "clues": null,
+    "answer": "Non, elle pousse aussi en arrière-plage et sur les côtes rocheuses",
+    "wrong": [
+      "Oui, elle meurt dès qu’elle quitte le sable de la plage",
+      "Non, elle vit surtout tout en haut des montagnes",
+      "Oui, ses racines doivent tremper dans l’eau de mer"
+    ],
+    "explanation": "Même si c’est la championne des plages de sable, la Patate à Durand colonise aussi l’arrière-plage, les galets et les falaises rocheuses du littoral.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-8f15c3cc82",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-imbriquee",
+    "level": "decouverte",
+    "prompt": "Quelle tortue du lagon, au bec crochu, a longtemps été chassée pour ses écailles et est en danger critique de disparition ?",
+    "clues": null,
+    "answer": "La tortue imbriquée",
+    "wrong": [
+      "La tortue de Floride",
+      "La tortue terrestre radiée",
+      "La tortue d’eau douce"
+    ],
+    "explanation": "La tortue imbriquée est classée en danger critique d’extinction : elle est strictement protégée, comme toutes les tortues marines à La Réunion.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-93df58422b",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "decouverte",
+    "prompt": "Pourquoi la tortue marine pond-elle surtout la nuit, et qu’est-ce qui guide les bébés vers l’océan ?",
+    "clues": null,
+    "answer": "Il fait moins chaud et la clarté de la lune sur la mer les guide",
+    "wrong": [
+      "Pour admirer la lune tranquillement sur le sable",
+      "Parce que l’eau du lagon disparaît la journée",
+      "Pour suivre la lumière des lampadaires de la route"
+    ],
+    "explanation": "La fraîcheur de la nuit protège la tortue et les nouveau-nés du soleil brûlant. La clarté naturelle au-dessus de l’océan attire les petits : les lampadaires allumés près des plages les trompent.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-2d097fb095",
+    "mechanic": "diagnostic",
+    "subjectId": "demoiselle-bleue-verte",
+    "level": "decouverte",
+    "prompt": "De quoi se nourrissent surtout les tout petits bébés poissons du lagon ?",
+    "clues": null,
+    "answer": "De plancton",
+    "wrong": [
+      "De gros poissons",
+      "De branches de corail dur",
+      "De feuilles de filao"
+    ],
+    "explanation": "Le plancton regroupe des êtres vivants minuscules qui flottent dans l’eau : c’est la première nourriture des bébés poissons abrités dans les herbiers et les coraux.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-0efaa940ee",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "explorateur",
+    "prompt": "À Saint-Leu, qu’était Kélonia avant de devenir un observatoire et un centre de soins des tortues marines ?",
+    "clues": null,
+    "answer": "Une ferme d’élevage pour consommer les tortues",
+    "wrong": [
+      "Un parc d’attractions aquatique",
+      "Un port de pêche aux requins",
+      "Une usine de dessalement d’eau de mer"
+    ],
+    "explanation": "Autrefois appelée la ferme Corail, elle élevait des tortues vertes pour leur chair et leur écaille. Transformée en 2006, Kélonia soigne, étudie et protège désormais les tortues marines.",
+    "showImage": true,
+    "image": null
+  },
+  {
+    "id": "q-f6ae3f2390",
+    "mechanic": "diagnostic",
+    "subjectId": "tortue-verte",
+    "level": "explorateur",
+    "prompt": "Où se situent les poumons d’une tortue marine ?",
+    "clues": null,
+    "answer": "Dans le dos, juste sous le dessus de sa carapace",
+    "wrong": [
+      "Tout en bas, du côté du ventre",
+      "Tout au bout de sa queue",
+      "Dans ses nageoires avant"
+    ],
+    "explanation": "Ses poumons sont logés juste sous le haut de sa carapace : cela l’aide à flotter, mais un choc avec une coque ou une hélice de bateau à moteur la blesse très gravement.",
+    "showImage": true,
+    "image": null
   }
 ]
