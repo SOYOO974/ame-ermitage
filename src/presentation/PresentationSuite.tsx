@@ -66,8 +66,8 @@ const SplitSlide: React.FC<{
   kicker: string;
   title: string;
   pitch: string;
-  highlightTitle: string;
-  highlightText: string;
+  highlightTitle?: string;
+  highlightText?: string;
   question: string;
 }> = ({ left, kicker, title, pitch, highlightTitle, highlightText, question }) => (
   <div className="w-full h-full bg-[#fdfbf7] flex">
@@ -78,10 +78,12 @@ const SplitSlide: React.FC<{
       <Kicker>{kicker}</Kicker>
       <h2 className="text-[58px] leading-[1.06] font-extrabold tracking-tight text-slate-900 mt-5">{title}</h2>
       <p className="text-[31px] text-slate-700 mt-5 leading-snug font-medium">{pitch}</p>
-      <div className="mt-7 bg-teal-50 border-2 border-teal-200 rounded-[28px] px-7 py-5">
-        <div className="text-[21px] font-bold uppercase tracking-widest text-teal-700">{highlightTitle}</div>
-        <div className="text-[28px] text-slate-800 mt-1.5 leading-snug">{highlightText}</div>
-      </div>
+      {highlightTitle && highlightText && (
+        <div className="mt-7 bg-teal-50 border-2 border-teal-200 rounded-[28px] px-7 py-5">
+          <div className="text-[21px] font-bold uppercase tracking-widest text-teal-700">{highlightTitle}</div>
+          <div className="text-[28px] text-slate-800 mt-1.5 leading-snug">{highlightText}</div>
+        </div>
+      )}
       <div className="mt-auto flex items-start gap-5 bg-amber-100 border-2 border-amber-300 rounded-[28px] px-7 py-5">
         <MessageCircle className="w-11 h-11 text-amber-600 shrink-0 mt-1" strokeWidth={2.4} />
         <div>
@@ -249,8 +251,6 @@ const GrowQuizSlide: React.FC = () => (
     kicker="Piste 1 · Toute l'année"
     title="Faire grandir le quiz"
     pitch="À chaque nouvelle leçon ou sortie sur la plage, on ajoute vos nouvelles questions et vos nouveaux dessins."
-    highlightTitle="Dès aujourd'hui"
-    highlightText="On complète les 7 prénoms qui manquent sur les cartes, et Candice valide le nom de son robot."
     question="Sur quel sujet aimeriez-vous écrire les prochaines questions ?"
   />
 );
