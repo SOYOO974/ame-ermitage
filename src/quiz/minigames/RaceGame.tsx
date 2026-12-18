@@ -93,8 +93,8 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
   const stickRef = useRef<HTMLDivElement>(null);
   /** Le joueur a déjà glissé son doigt une fois : on n'affiche plus l'aide. */
   const [steered, setSteered] = useState(false);
-  /** Écran tactile (tablette, téléphone) : on pilote en glissant le doigt, le bolide avance tout seul. */
-  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
+  /** Écran tactile (tablette, téléphone, PC tactile) : détecté au démarrage puis activé au premier toucher. */
+  const [touch, setTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const engineRef = useRef<RaceEngine | null>(null);
   const finishRef = useRef(onFinish);
   const pilots = useMemo(() => unlocked.map((id) => CARD_BY_ID[id]).filter(Boolean), [unlocked]);
@@ -177,6 +177,20 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
   }, [muted]);
 
   useEffect(() => {
+    engineRef.current?.setTouchControls(touch);
+  }, [touch]);
+
+  // PC portables et Chromebooks à écran tactile : `pointer: coarse` vaut false, on bascule dès le premier toucher.
+  useEffect(() => {
+    if (touch) return;
+    const onFirstTouch = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') setTouch(true);
+    };
+    window.addEventListener('pointerdown', onFirstTouch, { passive: true });
+    return () => window.removeEventListener('pointerdown', onFirstTouch);
+  }, [touch]);
+
+  useEffect(() => {
     const onVisibility = () => document.hidden && setPhase((p) => (p === 'play' ? 'pause' : p));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPhase((p) => (p === 'play' ? 'pause' : p === 'pause' ? 'play' : p));
@@ -201,7 +215,7 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
     if (phase !== 'select' || !engine || !card) return;
     if (step === 1) engine.previewCircuit();
     else engine.preview(setupFromCard(card, VEHICLE_BY_ID[vehicleId]));
-    const wide = window.matchMedia('(min-width: 960px)');
+    const wide = window.matchMedia('(min-width: 960px), (orientation: landscape) and (max-height: 520px)');
     const frame = () => (wide.matches ? engine.setFraming(0.24, 0) : engine.setFraming(0, 0.3));
     frame();
     wide.addEventListener('change', frame);
@@ -354,14 +368,14 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
               {item && !rolling && <span className="rg-slot-name">{item.label}</span>}
             </div>
             <div className="rg-rank" aria-live="polite">
-              <p key={rankMove?.n ?? 0} className={`rg-place${rankMove ? (rankMove.up ? ' is-up' : ' is-down') : ''}`}>
+              <p key={`rank-${rankMove?.n ?? 0}`} className={`rg-place${rankMove ? (rankMove.up ? ' is-up' : ' is-down') : ''}`}>
                 {rankLabel(hud.rank)}
                 <span>/ {hud.total}</span>
               </p>
               <p className="rg-lap">
                 Tour {hud.lap} / {hud.laps}
               </p>
-              <p key={hud.pearls} className="rg-pearls" aria-label={`${hud.pearls} perles sur ${PEARL_MAX}`}>
+              <p key={`pearls-${hud.pearls}`} className="rg-pearls" aria-label={`${hud.pearls} perles sur ${PEARL_MAX}`}>
                 <i aria-hidden="true" />
                 {hud.pearls}
                 <span>/ {PEARL_MAX}</span>
@@ -369,6 +383,7 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
             </div>
           </div>
           <ul className="rg-keys" aria-label="Touches du clavier">
+            <li className="rg-keys-auto">Le bolide avance tout seul</li>
             <li>
               <kbd>
                 <ArrowLeft strokeWidth={2.4} />
@@ -399,11 +414,27 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
       )}
 
       <div className="absolute right-3 top-3 z-[3] flex gap-2 sm:right-4 sm:top-4">
-        <button type="button" onClick={() => setMuted((m) => !m)} className={iconBtn} aria-label={muted ? 'Activer le son' : 'Couper le son'}>
+        <button
+          type="button"
+          onClick={(e) => {
+            setMuted((m) => !m);
+            e.currentTarget.blur();
+          }}
+          className={iconBtn}
+          aria-label={muted ? 'Activer le son' : 'Couper le son'}
+        >
           {muted ? <VolumeX className="h-5 w-5" strokeWidth={2} /> : <Volume2 className="h-5 w-5" strokeWidth={2} />}
         </button>
         {inGame && (
-          <button type="button" onClick={() => setPhase(phase === 'play' ? 'pause' : 'play')} className={iconBtn} aria-label={phase === 'play' ? 'Pause' : 'Reprendre'}>
+          <button
+            type="button"
+            onClick={(e) => {
+              setPhase(phase === 'play' ? 'pause' : 'play');
+              e.currentTarget.blur();
+            }}
+            className={iconBtn}
+            aria-label={phase === 'play' ? 'Pause' : 'Reprendre'}
+          >
             {phase === 'play' ? <Pause className="h-5 w-5" strokeWidth={2} /> : <Play className="h-5 w-5" strokeWidth={2} />}
           </button>
         )}
@@ -418,7 +449,9 @@ export default function RaceGame({ best, unlocked, onFinish, onClose }: Props) {
         </p>
       )}
       {phase === 'play' && count && count.length === 1 && (
-        <p className="rg-tip">{touch ? 'Touche l’écran juste avant « Partez ! » pour un départ turbo' : 'Appuie sur Espace juste avant « Partez ! » pour un départ turbo'}</p>
+        <p className={`rg-tip${count === '1' ? ' is-now' : ''}`}>
+          {touch ? 'Touche l’écran au « 1 » pour un départ turbo !' : 'Appuie sur Espace au « 1 » pour un départ turbo !'}
+        </p>
       )}
       {/* Turbo : des traits de vitesse filent sur les bords de l'écran. */}
       {phase === 'play' && hud?.boost && <div className="rg-speed" aria-hidden="true" />}

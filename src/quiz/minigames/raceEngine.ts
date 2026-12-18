@@ -112,6 +112,8 @@ export interface Racer {
   /** Petit saut au début du dérapage (temps restant). */
   hop: number;
   item: ItemKind | null;
+  /** Délai de grâce après tirage (évite qu'un réflexe Flèche Haut gaspille l'objet aussitôt). */
+  itemGrace: number;
   /** Roulette d'objet en cours (temps restant). */
   rollT: number;
   useAt: number;
@@ -503,7 +505,7 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
 
   const fireItem = (r: Racer, behind = false) => {
     const kind = r.item;
-    if (!kind || r.spin > 0 || countdown > 0) return;
+    if (!kind || r.spin > 0 || countdown > 0 || (r.isPlayer && r.itemGrace > 0)) return;
     r.item = null;
     const fx = Math.cos(r.a);
     const fy = Math.sin(r.a);
@@ -670,6 +672,7 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
     charge: 0,
     hop: 0,
     item: null,
+    itemGrace: 0,
     rollT: 0,
     useAt: 0,
     waited: 0,
@@ -736,6 +739,7 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
     r.shield = Math.max(0, r.shield - dt);
     r.taxi = Math.max(0, r.taxi - dt);
     r.hop = Math.max(0, r.hop - dt);
+    r.itemGrace = Math.max(0, r.itemGrace - dt);
     // En tête-à-queue, le bolide répond encore (moins fort) : les flèches ne doivent jamais sembler mortes.
     if (r.spin > 0) steerIn *= 0.6;
     r.steer += (steerIn - r.steer) * Math.min(1, dt * 14);
@@ -862,6 +866,7 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
       }
       if (r.rollT <= 0) {
         r.item = rollItem(r);
+        r.itemGrace = r.isPlayer ? 0.35 : 0;
         r.useAt = t + rand(1, 3.5);
         r.waited = 0;
         if (r.isPlayer) sfx.pick();
@@ -883,10 +888,11 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
         cb.onCountdown(label);
         if (label === 'Partez !') {
           sfx.go();
-          // Départ turbo : un seul appui, juste avant le « Partez ! » (ni trop tôt, ni trop tard).
-          if (player && startPress >= 0 && startPress < (player.setup.perk === 'depart' ? 1.8 : 1.05)) {
-            player.boost = 1.3;
+          // Départ turbo : un appui pendant le « 1 » (fenêtre tolérante de 0,75 s ; appuyer trop tôt ne bloque plus).
+          if (player && startPress >= 0 && startPress <= 1.35) {
+            player.boost = 1.35;
             stats.turbos += 1;
+            sfx.boost();
             cb.onBanner('Départ turbo !');
           }
         } else sfx.tick();
@@ -1186,7 +1192,10 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
     else if (key === ' ' || key === 'shift' || key === 'x') {
       // La répétition automatique du clavier ne doit pas relancer un dérapage qu'on vient d'arrêter.
       if (!e.repeat) keys.drift = down;
-      if (down && !e.repeat && playing && countdown > 0 && startPress < 0) startPress = countdown;
+      if (down && !e.repeat && playing && countdown > 0.55 && countdown <= 1.35 && startPress < 0) {
+        startPress = countdown;
+        sfx.stage(2);
+      }
     } else if ((key === 'arrowup' || key === 'enter' || key === 'z' || key === 'w') && playing) {
       if (down && !e.repeat && player && !player.finished) fireItem(player, keys.brake);
     } else return;
@@ -1266,8 +1275,8 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
       void audio?.resume();
       const setups = [...rivals, playerSetup];
       racers = setups.map((setup, i) => {
-        // Du plus rapide (devant sur la grille) au plus tranquille.
-        const r = newRacer(setup, i === setups.length - 1, 1.0 - (i / Math.max(1, setups.length - 1)) * 0.09);
+        // Du plus rapide (devant sur la grille) au plus tranquille : podium accessible sans déraper, 1re place exigeante.
+        const r = newRacer(setup, i === setups.length - 1, 0.985 - (i / Math.max(1, setups.length - 1)) * 0.13);
         placeOnTrack(r, N - 4 - Math.floor(i / 2) * 4 - (i % 2) * 2, i % 2 ? 26 : -26);
         r.offset = r.lat;
         r.rank = i + 1;
@@ -1313,9 +1322,12 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
     setTouchControls(value: boolean) {
       touchMode = value;
     },
-    /** Un doigt vient de se poser : pendant le décompte, c'est l'appui du départ turbo. */
+    /** Un doigt vient de se poser : pendant le « 1 » du décompte, c'est l'appui du départ turbo. */
     touchDown() {
-      if (playing && countdown > 0 && startPress < 0) startPress = countdown;
+      if (playing && countdown > 0.55 && countdown <= 1.35 && startPress < 0) {
+        startPress = countdown;
+        sfx.stage(2);
+      }
     },
     /** Position du doigt par rapport à son point d'appui, de -1 (à fond à gauche) à 1 (à fond à droite). */
     setTouchSteer(value: number) {
@@ -1348,6 +1360,7 @@ export function createRaceEngine(canvas: HTMLCanvasElement, mapCanvas: HTMLCanva
     debugGive(kind: ItemKind) {
       if (player) {
         player.item = kind;
+        player.itemGrace = 0;
         player.rollT = 0;
       }
     },

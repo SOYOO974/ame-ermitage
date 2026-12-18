@@ -501,6 +501,7 @@ export default function QuizGame() {
   const closeGame = () => {
     if (openGame) track({ kind: 'session', game: openGame, seconds: elapsed(gameClock.current.openedAt), count: gameClock.current.finished });
     setOpenGame(null);
+    setXpToast(null);
     if (gameCards.length) {
       openCards(gameCards);
       setGameCards([]);

@@ -5,7 +5,7 @@ import { CloudRain, Droplets, Fence, Filter, Fish, HeartPulse, Leaf, Pause, Play
 import type { LucideIcon } from 'lucide-react';
 import './ravine.css';
 import { StarIcon } from '../icons';
-import { WAVES, createRavineEngine } from './ravineEngine';
+import { STAGE_THRESHOLDS, WAVES, createRavineEngine } from './ravineEngine';
 import type { CardId, RavineEngine, RavineResult } from './ravineEngine';
 
 type Phase = 'intro' | 'play' | 'pause' | 'choice' | 'end';
@@ -104,8 +104,10 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
   const reefTextRef = useRef<HTMLSpanElement>(null);
   const scoreRef = useRef<HTMLSpanElement>(null);
   const waveRef = useRef<HTMLSpanElement>(null);
+  const waveBarRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLSpanElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
+  const pickTimerRef = useRef<number | null>(null);
   const finishRef = useRef(onFinish);
   const [phase, setPhase] = useState<Phase>('intro');
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
@@ -120,12 +122,16 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
 
   useEffect(() => {
     const engine = createRavineEngine(canvasRef.current!, {
-      onHud: (reef, score, wave, stage, raining) => {
+      onHud: (reef, score, wave, stage, raining, waveProgress, eaten) => {
         if (reefRef.current) reefRef.current.style.transform = `scaleX(${Math.max(0, reef) / 100})`;
         if (reefTextRef.current) reefTextRef.current.textContent = `${Math.round(reef)} %`;
         if (scoreRef.current) scoreRef.current.textContent = score.toLocaleString('fr-FR');
         if (waveRef.current) waveRef.current.textContent = `Vague ${wave} / ${WAVES}`;
-        if (stageRef.current) stageRef.current.textContent = STAGE_NAMES[stage];
+        if (waveBarRef.current) waveBarRef.current.style.transform = `scaleX(${waveProgress})`;
+        if (stageRef.current) {
+          const nextAt = STAGE_THRESHOLDS[stage + 1];
+          stageRef.current.textContent = nextAt ? `${STAGE_NAMES[stage]} ${eaten}/${nextAt}` : STAGE_NAMES[stage];
+        }
         hudRef.current?.classList.toggle('is-danger', reef < 55);
         hudRef.current?.classList.toggle('is-rain', raining);
       },
@@ -138,8 +144,8 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
       onEnd: (r) => {
         setResult(r);
         setPhase('end');
+        finishRef.current(r.stars);
         if (r.won) {
-          finishRef.current(r.stars);
           confetti({ particleCount: 130, spread: 100, startVelocity: 46, origin: { y: 0.6 }, colors: ['#fbd679', '#5fd9d2', '#2fc6a0', '#ff8a73', '#ffffff'], zIndex: 90 });
         }
       },
@@ -148,6 +154,7 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
     if (import.meta.env.DEV) (window as unknown as { __ravine?: RavineEngine }).__ravine = engine;
     document.body.style.overflow = 'hidden';
     return () => {
+      if (pickTimerRef.current !== null) window.clearTimeout(pickTimerRef.current);
       engine.destroy();
       engineRef.current = null;
       document.body.style.overflow = '';
@@ -184,6 +191,10 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
   }, [phase]);
 
   const start = () => {
+    if (pickTimerRef.current !== null) {
+      window.clearTimeout(pickTimerRef.current);
+      pickTimerRef.current = null;
+    }
     setResult(null);
     setBanner(null);
     setChoice(null);
@@ -195,7 +206,8 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
     if (picked) return;
     setPicked(card);
     // Petit temps pour voir la carte choisie s'illuminer avant de reprendre.
-    window.setTimeout(() => {
+    pickTimerRef.current = window.setTimeout(() => {
+      pickTimerRef.current = null;
       engineRef.current?.choose(card);
       setChoice(null);
       setPhase('play');
@@ -223,11 +235,14 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
             </span>
           </div>
           <div className="rv-chips">
-            <span ref={waveRef} className="rv-chip">
-              Vague 1 / {WAVES}
+            <span className="rv-chip is-wave">
+              <span ref={waveRef}>Vague 1 / {WAVES}</span>
+              <span className="rv-wave-bar" aria-hidden="true">
+                <span ref={waveBarRef} />
+              </span>
             </span>
             <span ref={stageRef} className="rv-chip is-stage">
-              Demoiselles
+              Demoiselles 0/{STAGE_THRESHOLDS[1]}
             </span>
             <span className="rv-chip is-score">
               <span ref={scoreRef}>0</span> pts
@@ -237,11 +252,27 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
       )}
 
       <div className="absolute right-3 top-3 z-[3] flex gap-2 sm:right-4 sm:top-4">
-        <button type="button" onClick={() => setMuted((m) => !m)} className={iconBtn} aria-label={muted ? 'Activer le son' : 'Couper le son'}>
+        <button
+          type="button"
+          onClick={(e) => {
+            setMuted((m) => !m);
+            e.currentTarget.blur();
+          }}
+          className={iconBtn}
+          aria-label={muted ? 'Activer le son' : 'Couper le son'}
+        >
           {muted ? <VolumeX className="h-5 w-5" strokeWidth={2} /> : <Volume2 className="h-5 w-5" strokeWidth={2} />}
         </button>
         {(phase === 'play' || phase === 'pause') && (
-          <button type="button" onClick={() => setPhase(phase === 'play' ? 'pause' : 'play')} className={iconBtn} aria-label={phase === 'play' ? 'Pause' : 'Reprendre'}>
+          <button
+            type="button"
+            onClick={(e) => {
+              setPhase(phase === 'play' ? 'pause' : 'play');
+              e.currentTarget.blur();
+            }}
+            className={iconBtn}
+            aria-label={phase === 'play' ? 'Pause' : 'Reprendre'}
+          >
             {phase === 'play' ? <Pause className="h-5 w-5" strokeWidth={2} /> : <Play className="h-5 w-5" strokeWidth={2} />}
           </button>
         )}
@@ -257,7 +288,7 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
       )}
 
       {phase === 'intro' && (
-        <div className="tg-overlay">
+        <div className="tg-overlay rv-intro">
           <div className="tg-panel rise-in">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-turq-600 sm:text-sm">Mini-jeu du lagon</p>
             <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-ocean-900 sm:text-5xl">La Crue de la Ravine</h2>
@@ -348,7 +379,7 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
           <div className="tg-panel rise-in">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-turq-600 sm:text-sm">{result.won ? 'Récif sauvé' : 'Les algues ont gagné'}</p>
             <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-ocean-900 sm:text-4xl">
-              {result.won ? `${result.reef} % du corail est en bonne santé !` : 'Le récif est étouffé…'}
+              {result.won ? `${result.reef} % du corail est en bonne santé !` : `Le récif est étouffé (${result.reef} %)`}
             </h2>
             {result.won ? (
               <div className="mt-3 flex justify-center gap-2">
@@ -379,7 +410,17 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
               ))}
             </dl>
 
-            <div className="mt-4 text-left">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-xl bg-corail-500 px-6 py-3.5 font-display text-xl font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-corail-600">
+                <RotateCcw className="h-5 w-5" strokeWidth={2} />
+                Rejouer
+              </button>
+              <button type="button" onClick={onClose} className="rounded-xl px-5 py-3.5 text-lg font-bold text-ocean-800 ring-1 ring-ocean-900/25 transition hover:bg-sable">
+                Retour au quiz
+              </button>
+            </div>
+
+            <div className="mt-5 text-left">
               <h3 className="font-display text-xl font-semibold text-ocean-900">Ce que tu viens d’apprendre</h3>
               <ul className="mt-2 space-y-2 text-sm leading-snug text-ocean-800 sm:text-base">
                 {FACTS.map((fact) => (
@@ -389,16 +430,6 @@ export default function RavineGame({ best, onFinish, onClose }: Props) {
                   </li>
                 ))}
               </ul>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-xl bg-corail-500 px-6 py-3.5 font-display text-xl font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-corail-600">
-                <RotateCcw className="h-5 w-5" strokeWidth={2} />
-                Rejouer
-              </button>
-              <button type="button" onClick={onClose} className="rounded-xl px-5 py-3.5 text-lg font-bold text-ocean-800 ring-1 ring-ocean-900/25 transition hover:bg-sable">
-                Retour au quiz
-              </button>
             </div>
           </div>
         </div>

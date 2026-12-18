@@ -32,7 +32,7 @@ export interface RavineResult {
 }
 
 export interface RavineCallbacks {
-  onHud: (reef: number, score: number, wave: number, stage: number, raining: boolean) => void;
+  onHud: (reef: number, score: number, wave: number, stage: number, raining: boolean, waveProgress: number, eaten: number) => void;
   onBanner: (text: string) => void;
   /** Fin d'une vague : le jeu se met en pause et propose trois cartes. */
   onChoice: (cards: CardId[], wave: number) => void;
@@ -74,7 +74,7 @@ export const TUNE = {
   mudShareCrue: 0.55,
   /** Boue déposée par un nuage, perte de santé du corail enseveli, nettoyage naturel par les courants (par seconde). */
   mudDeposit: 0.7,
-  mudDamage: 0.07,
+  mudDamage: 0.06,
   mudClear: 0.025,
   /** L'herbier fixe la boue : elle y disparaît plus vite, mais trop de boue d'un coup l'ensevelit. */
   herbierClear: 0.12,
@@ -94,6 +94,7 @@ const STAGES = [
   { name: 'chirurgiens', at: 30, rate: 1.35, size: 9 },
   { name: 'perroquets', at: 90, rate: 1.8, size: 12 },
 ];
+export const STAGE_THRESHOLDS = STAGES.map((s) => s.at);
 
 const CORAL_COLORS = ['#ff8a73', '#f5b83d', '#b98cf0', '#ff6fa3', '#f29b4b', '#7fd3c7'];
 const PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
@@ -213,7 +214,9 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
   let t = 0;
   let wave = 0;
   let waveT = 0;
+  let crueWarned = false;
   let crued = false;
+  let isRaining = false;
   let emission = 1;
   let mudEmission = 1;
   let rateBonus = 1;
@@ -229,6 +232,8 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
   let flash = 0;
   let flashColor = '255,255,255';
   let munchT = 0;
+  let mudHoverT = 0;
+  let mudTellCd = 0;
   let tick = 0;
   let deadSay = 0;
   let reef = 100;
@@ -268,10 +273,12 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     },
     milestone: () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.16, 'triangle', 0.12, i * 0.07)),
     evolve: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, f * 1.01, 0.2, 'triangle', 0.13, i * 0.09)),
+    crueWarn: () => beep(150, 95, 0.35, 'triangle', 0.1),
     crue: () => {
       beep(110, 38, 1.1, 'sawtooth', 0.16);
       beep(70, 32, 1.3, 'square', 0.08, 0.1);
     },
+    mud: () => beep(135, 85, 0.12, 'sine', 0.08),
     dead: () => beep(160, 70, 0.3, 'sine', 0.13),
     card: () => [659, 880, 1319].forEach((f, i) => beep(f, f, 0.14, 'sine', 0.12, i * 0.08)),
     win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.22, 'triangle', 0.14, i * 0.13)),
@@ -326,7 +333,8 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     young = new Uint8Array(n);
     seeds = new Float32Array(n);
     const seed = Math.random() * 1000;
-    mouths = W > H ? [W * 0.3, W * 0.76] : [W * 0.36, W * 0.8];
+    // Paysage : 1re ravine décalée à 44 % pour ne jamais passer sous le HUD haut-gauche sur téléphone paysage.
+    mouths = W > H ? [W * 0.44, W * 0.78] : [W * 0.36, W * 0.76];
     coralCount = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -445,27 +453,40 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
   };
   const onPointer = (e: PointerEvent) => {
     if (!playing || paused || choosing) return;
+    if (e.type === 'pointerdown' && e.pointerType === 'touch') {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore si capture non disponible.
+      }
+    }
     const p = toWorld(e.clientX, e.clientY);
     // Au doigt, on vise un peu au-dessus pour que le banc ne soit pas caché sous le doigt.
-    const lift = e.pointerType === 'touch' ? 46 : 0;
+    const lift = e.pointerType === 'touch' ? 42 : 0;
     target.x = clamp(p.x, 10, W - 10);
     target.y = clamp(p.y - lift, BEACH + 6, H - CREST + 10);
   };
+  const releaseInputs = () => {
+    keys.up = false;
+    keys.down = false;
+    keys.left = false;
+    keys.right = false;
+  };
   const onKey = (down: boolean) => (e: KeyboardEvent) => {
-    const k = e.key;
-    if (k === 'ArrowUp' || k === 'z' || k === 'w') keys.up = down;
-    else if (k === 'ArrowDown' || k === 's') keys.down = down;
-    else if (k === 'ArrowLeft' || k === 'q' || k === 'a') keys.left = down;
-    else if (k === 'ArrowRight' || k === 'd') keys.right = down;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'z' || k === 'w') keys.up = down;
+    else if (k === 'arrowdown' || k === 's') keys.down = down;
+    else if (k === 'arrowleft' || k === 'q' || k === 'a') keys.left = down;
+    else if (k === 'arrowright' || k === 'd') keys.right = down;
     else return;
-    if (playing) e.preventDefault();
+    if (playing && !paused && !choosing && !ended) e.preventDefault();
   };
   const keyDown = onKey(true);
   const keyUp = onKey(false);
 
   // ------------------------------------------------------------ gameplay
   const say = (text: string, color: string, x: number, y: number, big = false) => {
-    texts.push({ x: clamp(x, 70, W - 70), y: clamp(y, BEACH + 20, H - 30), text, color, life: big ? 1.6 : 1.1, big });
+    texts.push({ x: clamp(x, 76, W - 76), y: clamp(y, BEACH + (big ? 90 : 28), H - 36), text, color, life: big ? 1.6 : 1.1, big });
   };
   const hint = (key: string, text: string) => {
     if (hints.has(key)) return;
@@ -524,6 +545,19 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
       sfx.munch();
       munchT = 0.12;
     }
+    // Retour immédiat si le joueur insiste sur de la boue sans algues : la mécanique explique la règle sans texte long.
+    if (!ate) {
+      const under = cellAt(leader.x, leader.y);
+      if (under >= 0 && mud[under] > 0.25 && algae[under] < 0.05) {
+        mudHoverT += dt;
+        if (mudHoverT > 0.75 && mudTellCd <= 0) {
+          mudHoverT = 0;
+          mudTellCd = 7;
+          sfx.mud();
+          say('Boue : les poissons ne la mangent pas !', '#ffd8a8', leader.x, leader.y - 34);
+        }
+      } else mudHoverT = 0;
+    } else mudHoverT = 0;
   };
 
   const cleaned = (c: number, r: number, i: number) => {
@@ -572,12 +606,21 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     const calm = wave === 1 ? 7 : 5;
     const rain = 24;
     const after = 9;
+    const total = calm + rain + after;
     waveT += dt;
     const raining = waveT > calm && waveT < calm + rain;
+    isRaining = waveT > calm && waveT < calm + rain + 2.5;
+    // Pondération par la taille du récif : difficulté équivalente en portrait téléphone et sur grand écran.
+    const areaFactor = clamp(coralCount / 145, 0.58, 1.05);
     if (raining) {
       hint(`pluie${wave}`, wave === 1 ? 'Il pleut ! La ravine emporte l’engrais des champs et des jardins vers le lagon.' : wave === 2 ? 'Vague 2 : nouvelle pluie, la ravine se remplit plus vite.' : 'Vague 3 : orage ! Une deuxième ravine se met à couler.');
+      if (!crueWarned && waveT >= calm + rain - 3) {
+        crueWarned = true;
+        sfx.crueWarn();
+        cb.onBanner('Attention : la crue arrive !');
+      }
       const ramp = clamp((waveT - calm) / rain, 0, 1);
-      const rate = (TUNE.emitBase + ramp * TUNE.emitRamp) * (1 + (wave - 1) * 0.35);
+      const rate = (TUNE.emitBase + ramp * TUNE.emitRamp) * (1 + (wave - 1) * 0.35) * areaFactor;
       const active = wave >= 3 ? mouths : mouths.slice(0, 1);
       for (const m of active) {
         if (Math.random() < rate * dt * emission) spawnPlume(m, 1, false);
@@ -593,18 +636,19 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
       cb.onBanner('La crue ! La ravine déborde : engrais et boue arrivent d’un coup.');
       const active = wave >= 3 ? mouths : mouths.slice(0, 1);
       for (const m of active) {
-        for (let k = 0; k < Math.round(34 * emission); k++) spawnPlume(m, 1.8, false);
-        for (let k = 0; k < Math.round(34 * TUNE.mudShareCrue * mudEmission); k++) spawnPlume(m, 1.8, true);
+        for (let k = 0; k < Math.round(34 * emission * areaFactor); k++) spawnPlume(m, 1.8, false);
+        for (let k = 0; k < Math.round(34 * TUNE.mudShareCrue * mudEmission * areaFactor); k++) spawnPlume(m, 1.8, true);
       }
     }
-    if (waveT >= calm + rain + after) {
+    if (waveT >= total) {
       if (wave >= WAVES) finish(true);
       else {
         choosing = true;
+        releaseInputs();
         cb.onChoice(drawCards(), wave);
       }
     }
-    return raining;
+    return { raining, progress: clamp(waveT / total, 0, 1) };
   };
 
   const spawnPlume = (mx: number, force: number, isMud: boolean) => {
@@ -952,12 +996,13 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     if (!playing || paused || choosing) return;
     t += dt;
     munchT -= dt;
+    mudTellCd = Math.max(0, mudTellCd - dt);
     deadSay -= dt;
     if (comboT > 0) {
       comboT -= dt;
       if (comboT <= 0) combo = 0;
     }
-    const raining = ravine(dt);
+    const { raining, progress } = ravine(dt);
     if (ended || choosing) return;
     updatePlumes(dt);
     grow(dt);
@@ -971,7 +1016,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     updateUrchins(dt);
     reef = reefPercent();
     if (reef < 70) hint('alerte', 'Attention : les algues gagnent ! Fonce sur les coraux qui pâlissent.');
-    cb.onHud(reef, score, wave, stage, raining);
+    cb.onHud(reef, score, wave, stage, raining, progress, eaten);
     if (reef < LOSE_AT) finish(false);
   };
 
@@ -1018,7 +1063,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
       ctx.fillStyle = '#5b4a33';
       ctx.font = `600 12px ${FONT}`;
       ctx.textAlign = 'center';
-      if (active) ctx.fillText('ravine', m + 58, BEACH - 14);
+      if (active) ctx.fillText('ravine', m > W * 0.6 ? m - 54 : m + 54, BEACH - 14);
     });
     // Bord de l'eau.
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
@@ -1213,12 +1258,15 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     if (!sandLayer) paintSand();
     ctx.drawImage(sandLayer!, 0, 0);
 
-    // Engrais déposé : un voile vert sur l'eau.
+    // Engrais déposé : nappes vertes organiques (pas de damier).
     for (let i = 0; i < kind.length; i++) {
       const n = nut[i];
       if (n < 0.04 || kind[i] === HERBIER) continue;
-      ctx.fillStyle = `rgba(150,170,40,${Math.min(0.32, n * 0.4)})`;
-      ctx.fillRect((i % cols) * CELL, BEACH + Math.floor(i / cols) * CELL, CELL, CELL);
+      const sd = seeds[i];
+      ctx.fillStyle = `rgba(140,168,38,${Math.min(0.32, n * 0.42)})`;
+      ctx.beginPath();
+      ctx.ellipse(cx(i % cols) + (sd - 0.5) * 6, cy(Math.floor(i / cols)) + (hash(sd * 5) - 0.5) * 6, CELL * 0.72, CELL * 0.64, sd * 3, 0, TAU);
+      ctx.fill();
     }
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
@@ -1302,7 +1350,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     drawBeach();
 
     // Pluie.
-    if (playing && plumes.length > 0 && !choosing) {
+    if (playing && isRaining && !choosing) {
       ctx.strokeStyle = 'rgba(220,240,255,0.35)';
       ctx.lineWidth = 1.2;
       for (let k = 0; k < 70; k++) {
@@ -1331,7 +1379,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     if (playing && combo >= 3) {
       const s = 1 + comboPop * 0.35;
       ctx.save();
-      ctx.translate(W / 2, BEACH + 34);
+      ctx.translate(W / 2, BEACH + 42);
       ctx.scale(s, s);
       ctx.font = `700 26px ${FONT}`;
       ctx.textAlign = 'center';
@@ -1363,13 +1411,16 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
 
   const onResize = () => fit();
   const onVisibility = () => {
+    releaseInputs();
     if (document.hidden) last = performance.now();
   };
   const reset = () => {
     t = 0;
     wave = 1;
     waveT = 0;
+    crueWarned = false;
     crued = false;
+    isRaining = false;
     emission = 1;
     mudEmission = 1;
     rateBonus = 1;
@@ -1382,7 +1433,10 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
     stage = 0;
     shake = 0;
     flash = 0;
+    mudHoverT = 0;
+    mudTellCd = 0;
     deadSay = 0;
+    releaseInputs();
     hints.clear();
     fish = [];
     plumes = [];
@@ -1403,6 +1457,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
+  window.addEventListener('blur', releaseInputs);
   canvas.addEventListener('pointerdown', onPointer);
   canvas.addEventListener('pointermove', onPointer);
   document.addEventListener('visibilitychange', onVisibility);
@@ -1422,22 +1477,26 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
       void audio?.resume();
       reset();
       playing = true;
-      cb.onHud(reef, 0, 1, 0, false);
+      cb.onHud(reef, 0, 1, 0, false, 0, 0);
       cb.onBanner('Guide ton banc de poissons sur les algues vertes : mange-les avant qu’elles étouffent le corail !');
     },
     /** Carte choisie entre deux vagues. */
     choose(card: CardId) {
       apply(card);
       choosing = false;
+      releaseInputs();
       combo = 0;
       comboT = 0;
       wave++;
       waveT = 0;
+      crueWarned = false;
       crued = false;
+      isRaining = false;
       last = performance.now();
     },
     setPaused(value: boolean) {
       paused = value;
+      if (value) releaseInputs();
       last = performance.now();
     },
     setMuted(value: boolean) {
@@ -1448,6 +1507,7 @@ export function createRavineEngine(canvas: HTMLCanvasElement, cb: RavineCallback
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
+      window.removeEventListener('blur', releaseInputs);
       canvas.removeEventListener('pointerdown', onPointer);
       canvas.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', onVisibility);

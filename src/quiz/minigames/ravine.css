@@ -62,7 +62,28 @@
   font-family: Fredoka, sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   backdrop-filter: blur(4px);
+}
+.rv-chip.is-wave {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0.34rem;
+}
+.rv-wave-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.rv-wave-bar > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fbd679;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.15s linear;
 }
 .rv-chip.is-stage {
   background: rgba(47, 198, 160, 0.85);
@@ -82,17 +103,120 @@
 
 /* ---------- Choix de carte entre deux vagues ---------- */
 .rv-choice {
-  background: rgba(6, 40, 60, 0.72);
+  background: rgba(6, 40, 60, 0.78);
 }
 .rv-cards {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
 }
 @media (min-width: 720px) {
   .rv-cards {
     grid-template-columns: repeat(3, 1fr);
     gap: 1.1rem;
+    margin-top: 1.25rem;
+  }
+}
+/* Portrait téléphone : les 3 cartes tiennent dans l'écran sans défilement. */
+@media (max-width: 719px) {
+  .rv-choice {
+    padding-top: 4.1rem;
+    padding-bottom: 0.75rem;
+  }
+  .rv-choice h2 {
+    font-size: 1.55rem;
+  }
+  .rv-card-art {
+    flex: 0 0 34%;
+    min-height: 6.2rem;
+  }
+  .rv-card-body {
+    padding: 0.55rem 0.75rem 0.6rem;
+    gap: 0.2rem;
+  }
+  .rv-card-body b {
+    font-size: 1.05rem;
+  }
+  .rv-card-effect {
+    font-size: 0.88rem;
+  }
+  .rv-card-fact {
+    font-size: 0.76rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+/* Téléphone en paysage : 3 cartes en colonnes compactes visibles d'un coup, sans troncature ni collision avec le minuteur. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .rv-choice {
+    padding: 3.2rem 0.9rem 0.55rem;
+  }
+  .rv-choice p {
+    display: none;
+  }
+  .rv-choice h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  .rv-cards {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.45rem;
+  }
+  .rv-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .rv-card-art {
+    flex: none;
+    aspect-ratio: 16 / 5.8;
+    min-height: 0;
+  }
+  .rv-card-icon {
+    left: 50%;
+    bottom: -0.9rem;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-width: 2px;
+    transform: translateX(-50%);
+  }
+  .rv-card-icon svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .rv-card-body {
+    align-items: center;
+    padding: 0.95rem 0.55rem 0.5rem;
+    gap: 0.15rem;
+  }
+  .rv-card-body b {
+    font-size: 0.94rem;
+  }
+  .rv-card-effect {
+    font-size: 0.78rem;
+  }
+  .rv-card-fact {
+    display: none;
+  }
+  .rv-intro {
+    padding: 0.65rem 0.9rem;
+  }
+  .rv-intro .tg-panel {
+    padding: 0.9rem 1.25rem;
+  }
+  .rv-intro h2 {
+    font-size: 1.7rem;
+  }
+  .rv-intro ul {
+    margin-top: 0.6rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+  }
+  .rv-intro .btn-play {
+    padding: 0.5rem 1.4rem;
+    font-size: 1.25rem;
   }
 }
 .rv-card {
