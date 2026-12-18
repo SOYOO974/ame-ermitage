@@ -12,9 +12,9 @@
 - [x] Mini-jeux jouables : Tortue, **La Grande Course du Lagon** (3D Three.js, 2 circuits, dérapage turbo, tactile tablette) et prototype **La Crue de la Ravine** (2D)
 - [x] Back-office `/admin`, base Postgres **Neon**, photos **Vercel Blob** et déploiement sécurisé via GitHub Actions (`.github/workflows/publier.yml`)
 - [x] Lot du 17/12/2026 : 15 nouvelles cartes Pokémon élèves (`#014` à `#028`, total 28 cartes), 3 nouveaux types (`Glace`, `Dragon`, `Insecte`), 14 nouvelles questions CM2 dans Neon (159 questions au total), courbe XP 28 cartes et déblocage de *La Grande Course du Lagon* et *La Crue de la Ravine*
+- [x] **Modèles 3D `.glb` des 15 nouvelles cartes (`#014–#028`, 18/12/2026)** : 15 modèles générés via `tripo-p1`, optimisés WebP + Meshopt (113 à 182 Ko chacun, 5,21 Mo pour 28/28 pilotes) et orientés dans `pilotModels.ts` (*La Grande Course du Lagon*)
 
 ### Lot en cours & prochaines actions
-- [ ] **Modèles 3D `.glb` des 15 nouvelles cartes (`#014–#028`)** : lancer la génération `tripo-p1` depuis les 15 figurines 1:1 déjà prêtes (`scratch/lot_dec17_state.json`), optimiser via `gltf-transform` et étalonner les rotations dans `pilotModels.ts`
 - [ ] **Compléter les prénoms manquants** sur les 7 cartes non signées du 17/12/2026 (*Papiglace, Bébitope, Mécatopes, Nocturae, Sharko, Baleinator, Fleur Planteau*) et faire valider le nom *Mécaflamme* à Candice
 - [ ] **Ouverture à toute l'école (Cycle 2 / Cycle 3)** : sélecteur de niveau à l'entrée (CP-CE1-CE2 avec lecture audio TTS + questions courtes illustrées / CM1-CM2 complet) et flyer cahier adapté à l'école entière
 - [ ] **Page publique `/projet`** : présentation de l'AME de l'Ermitage et de l'application pour les organismes partenaires et financeurs (zéro visage/nom de famille)

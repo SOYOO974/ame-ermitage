@@ -19,6 +19,21 @@ export const PILOT_MODELS: Record<string, number> = {
   'cat-lover': SIDE,
   'flou-flou': 0,
   coralya: SIDE,
+  coraly: SIDE,
+  murenopointe: 0,
+  dauphinotaure: SIDE,
+  narvalogon: SIDE,
+  sharko: SIDE,
+  baleinator: 0,
+  'fleur-planteau': 0,
+  caimasable: SIDE,
+  nocturae: SIDE,
+  papiglace: SIDE,
+  bebitope: SIDE,
+  mecatopes: SIDE,
+  'speedy-energie': SIDE,
+  mecaflamme: SIDE,
+  squelettefeu: SIDE,
 };
 
 export const pilotModel = (id: string) => (id in PILOT_MODELS ? { model: `/models/pilotes/${id}.glb`, modelYaw: PILOT_MODELS[id] } : { model: null, modelYaw: 0 });
