@@ -3,8 +3,8 @@ import confetti from 'canvas-confetti';
 import {
   ChevronLeft, ChevronRight, Maximize, Minimize, Minus, Plus, RotateCcw,
   Eye, EyeOff, MessageCircle, BookOpen, Gamepad2, Sparkles, School, Globe,
-  FileText, QrCode, Coins, CheckCircle2, Volume2, ShieldCheck, Layers,
-  Fish, Trash2, Grid2x2, Waves, Compass, Flag, HelpCircle, Users, Pencil
+  FileText, QrCode, Coins, Volume2, ShieldCheck, Layers,
+  Fish, Trash2, Grid2x2, Waves, Compass, Flag, HelpCircle, Users, Printer, MapPin
 } from 'lucide-react';
 import { LagoonEmblem } from '../quiz/icons';
 
@@ -26,34 +26,19 @@ const readVotes = (): Votes => {
 const noFocus = (e: React.MouseEvent) => e.preventDefault();
 
 /* ------------------------------------------------------------------ */
-/* Briques visuelles (même gabarit 1600x900 que /presentation)         */
+/* Briques visuelles — proportions exactes de /presentation            */
 /* ------------------------------------------------------------------ */
 
-const Kicker: React.FC<{ children: React.ReactNode; dark?: boolean; accent?: 'teal' | 'amber' | 'coral' }> = ({
-  children,
-  dark,
-  accent = 'teal',
-}) => {
-  const style = dark
-    ? accent === 'amber'
-      ? 'bg-amber-400/15 text-amber-200 border border-amber-300/30'
-      : accent === 'coral'
-        ? 'bg-rose-400/15 text-rose-200 border border-rose-300/30'
-        : 'bg-white/10 text-teal-200 border border-white/15'
-    : accent === 'amber'
-      ? 'bg-amber-100 text-amber-900'
-      : accent === 'coral'
-        ? 'bg-rose-100 text-rose-800'
-        : 'bg-teal-100 text-teal-800';
-  return (
-    <div className={`self-start inline-flex items-center gap-3 px-5 py-2 rounded-full text-[22px] font-bold uppercase tracking-[0.12em] ${style}`}>
-      {children}
-    </div>
-  );
-};
+const Kicker: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children, dark }) => (
+  <div className={`self-start inline-flex items-center gap-3 px-5 py-2 rounded-full text-[22px] font-bold uppercase tracking-[0.12em] ${
+    dark ? 'bg-white/10 text-teal-200 border border-white/15' : 'bg-teal-100 text-teal-800'
+  }`}>
+    {children}
+  </div>
+);
 
 const SlideTitle: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children, dark }) => (
-  <h2 className={`text-[64px] leading-[1.06] font-extrabold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>
+  <h2 className={`text-[68px] leading-[1.05] font-extrabold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>
     {children}
   </h2>
 );
@@ -66,281 +51,229 @@ const WaveDecor: React.FC = () => (
 );
 
 const LightSlide: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="w-full h-full bg-[#fdfbf7] px-[104px] py-[72px] flex flex-col">{children}</div>
+  <div className="w-full h-full bg-[#fdfbf7] px-[110px] py-[80px] flex flex-col">{children}</div>
 );
 
 const DarkSlide: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`w-full h-full bg-gradient-to-br from-slate-900 via-teal-950 to-cyan-950 text-white px-[104px] py-[72px] flex flex-col relative overflow-hidden ${className}`}>
+  <div className={`w-full h-full bg-gradient-to-br from-slate-900 via-teal-950 to-cyan-950 text-white px-[110px] py-[80px] flex flex-col relative overflow-hidden ${className}`}>
     <WaveDecor />
     <div className="relative flex flex-col h-full">{children}</div>
   </div>
 );
 
-const ClassQuestion: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({ children, dark }) => (
-  <div className={`mt-auto flex items-center gap-5 rounded-[26px] px-7 py-5 border-2 ${
-    dark
-      ? 'bg-amber-400/15 border-amber-300/40 text-amber-50'
-      : 'bg-amber-100 border-amber-300 text-amber-950'
-  }`}>
-    <MessageCircle className={`w-10 h-10 shrink-0 ${dark ? 'text-amber-300' : 'text-amber-600'}`} strokeWidth={2.4} />
-    <div>
-      <div className={`text-[19px] font-bold uppercase tracking-[0.14em] ${dark ? 'text-amber-300' : 'text-amber-700'}`}>
-        On en discute ensemble
+const SplitSlide: React.FC<{
+  left: React.ReactNode;
+  kicker: string;
+  title: string;
+  pitch: string;
+  highlightTitle: string;
+  highlightText: string;
+  question: string;
+}> = ({ left, kicker, title, pitch, highlightTitle, highlightText, question }) => (
+  <div className="w-full h-full bg-[#fdfbf7] flex">
+    <div className="relative w-[720px] h-full shrink-0 overflow-hidden bg-slate-900">
+      {left}
+    </div>
+    <div className="flex-1 px-[72px] py-[64px] flex flex-col">
+      <Kicker>{kicker}</Kicker>
+      <h2 className="text-[58px] leading-[1.06] font-extrabold tracking-tight text-slate-900 mt-5">{title}</h2>
+      <p className="text-[31px] text-slate-700 mt-5 leading-snug font-medium">{pitch}</p>
+      <div className="mt-7 bg-teal-50 border-2 border-teal-200 rounded-[28px] px-7 py-5">
+        <div className="text-[21px] font-bold uppercase tracking-widest text-teal-700">{highlightTitle}</div>
+        <div className="text-[28px] text-slate-800 mt-1.5 leading-snug">{highlightText}</div>
       </div>
-      <div className="text-[29px] font-extrabold leading-snug mt-0.5">{children}</div>
+      <div className="mt-auto flex items-start gap-5 bg-amber-100 border-2 border-amber-300 rounded-[28px] px-7 py-5">
+        <MessageCircle className="w-11 h-11 text-amber-600 shrink-0 mt-1" strokeWidth={2.4} />
+        <div>
+          <div className="text-[21px] font-bold uppercase tracking-widest text-amber-700">Question à la classe</div>
+          <div className="text-[30px] font-extrabold text-amber-950 leading-snug mt-1">{question}</div>
+        </div>
+      </div>
     </div>
   </div>
 );
 
 /* ------------------------------------------------------------------ */
-/* Diapositives                                                        */
+/* Diapositives (1 idée claire par écran, textes courts, gros corps)   */
 /* ------------------------------------------------------------------ */
 
-const TitleSlide: React.FC = () => {
-  const showcase = [
-    { src: '/images/pokemon-ia/perrocrasaure.webp', name: 'Le Pérrocrasaure', rotate: '-rotate-6' },
-    { src: '/images/pokemon-ia/coraly.webp', name: 'Coraly', rotate: '-rotate-2' },
-    { src: '/images/pokemon-ia/narvalogon.webp', name: 'Narvalogon', rotate: 'rotate-2' },
-    { src: '/images/pokemon-ia/dauphinotaure.webp', name: 'Dauphinotaure', rotate: 'rotate-6' },
-  ];
-  return (
-    <DarkSlide>
-      <div className="flex items-center gap-12 h-full">
-        <div className="flex-1 flex flex-col h-full justify-center">
-          <div className="flex items-center gap-5 mb-6">
-            <LagoonEmblem className="w-[88px] h-[88px] text-amber-300 shrink-0" />
-            <Kicker dark>Aire Marine Éducative de l'Ermitage</Kicker>
-          </div>
-          <h1 className="text-[98px] leading-[1.02] font-extrabold tracking-tight">
-            Les Gardiens<br />du Lagon
-          </h1>
-          <p className="text-[40px] font-bold text-teal-200 mt-6 leading-snug">
-            Chapitre 2 : et maintenant, jusqu'où on emmène notre projet ?
-          </p>
-          <p className="text-[28px] text-teal-100/80 mt-5 max-w-[760px] leading-snug">
-            On découvre les nouveautés, les surprises des vacances… et on décide ensemble de la suite !
-          </p>
-          <p className="text-[24px] text-teal-200/70 mt-auto">
-            Classe de CM2 de Madame Pavion · École de l'Ermitage-les-Bains · gardiensdulagon.re
-          </p>
-        </div>
+const TitleSlide: React.FC = () => (
+  <DarkSlide>
+    <div className="flex items-center gap-16 h-full">
+      <div className="flex-1 flex flex-col h-full justify-center">
+        <LagoonEmblem className="w-[104px] h-[104px] text-amber-300 mb-7" />
+        <Kicker dark>Aire Marine Éducative de l'Ermitage</Kicker>
+        <h1 className="text-[112px] leading-[1] font-extrabold tracking-tight mt-7">
+          Les Gardiens<br />du Lagon
+        </h1>
+        <p className="text-[40px] text-teal-100/90 mt-8 leading-snug max-w-[780px]">
+          Notre jeu est en ligne… et c'est vous qui décidez de la suite !
+        </p>
+        <p className="text-[26px] text-teal-200/70 mt-auto">
+          CM2 de Madame Pavion · École de l'Ermitage-les-Bains · gardiensdulagon.re
+        </p>
+      </div>
 
-        <div className="w-[540px] shrink-0 grid grid-cols-2 gap-5">
-          {showcase.map(c => (
-            <div key={c.name} className={`bg-white/10 border-2 border-white/20 rounded-[26px] p-3 backdrop-blur-sm shadow-2xl ${c.rotate}`}>
-              <img src={c.src} alt={c.name} className="w-full h-[200px] object-cover rounded-[18px]" />
-              <div className="text-center text-[22px] font-extrabold text-amber-200 mt-2.5">{c.name}</div>
-            </div>
-          ))}
+      {/* Éventail aéré de 3 vraies cartes de la classe */}
+      <div className="relative w-[520px] h-[590px] shrink-0">
+        <div className="absolute top-0 left-0 w-[250px] bg-white/10 border-2 border-white/25 rounded-[26px] p-3 -rotate-6 shadow-2xl">
+          <img src="/images/pokemon-ia/coraly.webp" alt="Coraly" className="w-full h-[185px] object-cover rounded-[18px]" />
+          <div className="text-center text-[22px] font-extrabold text-white mt-2">Coraly</div>
+        </div>
+        <div className="absolute top-6 right-0 w-[250px] bg-white/10 border-2 border-white/25 rounded-[26px] p-3 rotate-6 shadow-2xl">
+          <img src="/images/pokemon-ia/narvalogon.webp" alt="Narvalogon" className="w-full h-[185px] object-cover rounded-[18px]" />
+          <div className="text-center text-[22px] font-extrabold text-white mt-2">Narvalogon</div>
+        </div>
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[275px] bg-white/15 border-2 border-amber-300/80 rounded-[28px] p-3 shadow-2xl">
+          <img src="/images/pokemon-ia/perrocrasaure.webp" alt="Le Pérrocrasaure" className="w-full h-[205px] object-cover rounded-[20px]" />
+          <div className="text-center text-[24px] font-extrabold text-amber-200 mt-2">Le Pérrocrasaure</div>
         </div>
       </div>
-    </DarkSlide>
-  );
-};
+    </div>
+  </DarkSlide>
+);
 
 const ProgressSlide: React.FC = () => {
   const stats = [
-    { value: '28', label: 'cartes Pokémon', sub: 'dont 15 nouvelles aujourd\'hui !', Icon: Layers, color: 'bg-teal-600' },
-    { value: '159', label: 'questions de quiz', sub: 'dont 25 écrites par votre classe', Icon: HelpCircle, color: 'bg-sky-600' },
-    { value: '3', label: 'mini-jeux ouverts', sub: 'Tortue, Course 3D et Ravine', Icon: Gamepad2, color: 'bg-amber-500' },
-  ];
-  const games = [
-    { src: '/images/minigames/apercu-tortue.webp', title: 'La Traversée de la Tortue' },
-    { src: '/images/minigames/apercu-course.webp', title: 'La Grande Course du Lagon' },
-    { src: '/images/minigames/apercu-ravine.webp', title: 'La Crue de la Ravine' },
+    { Icon: Layers, color: 'bg-teal-500', value: '28', title: 'Cartes Pokémon', text: 'Dont 15 nouvelles aujourd’hui !' },
+    { Icon: HelpCircle, color: 'bg-sky-500', value: '159', title: 'Questions', text: 'Dont 25 écrites par la classe.' },
+    { Icon: Gamepad2, color: 'bg-amber-500', value: '3', title: 'Mini-jeux', text: 'Tortue, Course 3D et Ravine ouverts !' },
   ];
   return (
     <LightSlide>
-      <Kicker>Ce que vous avez déjà accompli</Kicker>
-      <div className="mt-5"><SlideTitle>Regardez tout ce qu'on a construit !</SlideTitle></div>
-
-      <div className="grid grid-cols-3 gap-6 mt-8">
-        {stats.map(({ value, label, sub, Icon, color }) => (
-          <div key={label} className="bg-white border-2 border-slate-200 rounded-[28px] p-6 flex items-center gap-5 shadow-sm">
-            <div className={`w-[78px] h-[78px] rounded-2xl ${color} text-white flex items-center justify-center shrink-0`}>
-              <Icon className="w-10 h-10" strokeWidth={2.2} />
+      <Kicker>Ce que vous avez déjà fabriqué</Kicker>
+      <div className="mt-6"><SlideTitle>Regardez le chemin parcouru !</SlideTitle></div>
+      <div className="grid grid-cols-3 gap-8 mt-14">
+        {stats.map(({ Icon, color, value, title, text }) => (
+          <div key={title} className="bg-white border-2 border-slate-200 rounded-[32px] p-10 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div className={`w-[96px] h-[96px] rounded-3xl ${color} flex items-center justify-center`}>
+                <Icon className="w-12 h-12 text-white" strokeWidth={2.4} />
+              </div>
+              <div className="text-[84px] font-extrabold text-slate-900 leading-none tabular-nums">{value}</div>
             </div>
-            <div>
-              <div className="text-[54px] font-extrabold leading-none text-slate-900 tabular-nums">{value}</div>
-              <div className="text-[26px] font-extrabold text-slate-800 mt-1 leading-tight">{label}</div>
-              <div className="text-[20px] font-medium text-slate-500 mt-0.5">{sub}</div>
-            </div>
+            <div className="text-[42px] font-extrabold text-slate-900 mt-8 leading-tight">{title}</div>
+            <div className="text-[30px] text-slate-600 mt-3 leading-snug">{text}</div>
           </div>
         ))}
       </div>
-
-      <div className="grid grid-cols-3 gap-6 mt-7">
-        {games.map(g => (
-          <div key={g.title} className="bg-white border-2 border-slate-200 rounded-[24px] overflow-hidden shadow-sm">
-            <img src={g.src} alt={g.title} className="w-full h-[185px] object-cover" />
-            <div className="px-5 py-3 text-[23px] font-extrabold text-slate-900 text-center">{g.title}</div>
-          </div>
-        ))}
+      <div className="mt-auto flex items-center gap-6 bg-slate-900 text-white rounded-[28px] px-10 py-7">
+        <Users className="w-12 h-12 text-teal-300 shrink-0" />
+        <div className="text-[32px] font-semibold">Tout est déjà en ligne sur gardiensdulagon.re !</div>
       </div>
-
-      <ClassQuestion>Qu'est-ce qui vous rend le plus fier dans l'application aujourd'hui ?</ClassQuestion>
     </LightSlide>
   );
 };
 
-// Diapo 3 : Annonce spéciale vacances (papa d'Inaya) en 2 étapes cliquables !
+// Diapo 3 : Annonce vacances du papa d'Inaya (2 révélations nettes et très lisibles)
 const VACANCES_STEPS = 2;
 
 const VacancesSlide: React.FC<{ step: number; onNext: () => void }> = ({ step, onNext }) => {
   useEffect(() => {
     if (step === 2) {
-      confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 }, colors: ['#fbd679', '#5fd9d2', '#f2674a', '#ffffff'] });
+      confetti({ particleCount: 110, spread: 85, origin: { y: 0.55 }, colors: ['#fbd679', '#5fd9d2', '#f2674a', '#ffffff'] });
     }
   }, [step]);
 
   return (
     <div className="w-full h-full cursor-pointer" onClick={onNext}>
       <DarkSlide>
-        <Kicker dark accent="amber">Bonne nouvelle pour les vacances</Kicker>
-        <div className="mt-5">
-          <SlideTitle dark>Le papa d'Inaya rejoint l'aventure !</SlideTitle>
-        </div>
-        <p className="text-[31px] text-teal-100/90 mt-4 max-w-[1250px] leading-snug">
-          Pendant les vacances, le papa d'Inaya va lui aussi coder sur notre application pour préparer deux belles nouveautés pour la rentrée :
+        <Kicker dark>Surprise des vacances</Kicker>
+        <div className="mt-6"><SlideTitle dark>Le papa d'Inaya rejoint l'équipe !</SlideTitle></div>
+        <p className="text-[32px] text-teal-100/85 mt-4 leading-snug">
+          Pendant les vacances, il va coder deux nouveautés pour la rentrée :
         </p>
 
-        <div className="grid grid-cols-2 gap-8 mt-9 flex-1 items-stretch">
-          {/* Carte 1 : Encyclopédie */}
-          <div className={`rounded-[32px] border-2 p-8 flex flex-col transition-all duration-500 ${
-            step >= 1
-              ? 'bg-white/[0.09] border-teal-300/60 shadow-2xl'
-              : 'bg-white/[0.03] border-dashed border-white/20 justify-center items-center'
+        <div className="grid grid-cols-2 gap-10 mt-10 flex-1">
+          <div className={`rounded-[32px] border-2 p-10 flex flex-col transition-all duration-500 ${
+            step >= 1 ? 'bg-white/[0.09] border-teal-300/60' : 'bg-white/[0.03] border-dashed border-white/20 items-center justify-center'
           }`}>
             {step >= 1 ? (
               <>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-teal-400 text-slate-900 text-[22px] font-extrabold">
-                    <BookOpen className="w-6 h-6" strokeWidth={2.4} /> Nouveauté 1
+                <div className="flex items-center justify-between">
+                  <div className="w-[88px] h-[88px] rounded-3xl bg-teal-400 text-slate-900 flex items-center justify-center">
+                    <BookOpen className="w-12 h-12" strokeWidth={2.4} />
                   </div>
-                  <span className="px-4 py-2 rounded-full bg-amber-400 text-slate-900 text-[24px] font-extrabold">+50 XP par fiche</span>
+                  <span className="px-6 py-2.5 rounded-full bg-amber-400 text-slate-900 text-[28px] font-extrabold">+50 XP</span>
                 </div>
-                <h3 className="text-[44px] font-extrabold text-white mt-5 leading-tight">L'Encyclopédie du Lagon</h3>
-                <p className="text-[26px] text-teal-100/90 mt-3 leading-snug">
-                  Des fiches illustrées sur les poissons, les coraux, les tortues et les plantes. Tu lis la fiche, tu réussis 3 questions liées… et tu gagnes plein d'XP !
-                </p>
-                <div className="grid grid-cols-3 gap-3 mt-auto pt-5">
-                  <img src="/images/reef-check/tortue-verte.webp" alt="Tortue verte" className="h-[110px] w-full object-cover rounded-2xl border border-white/20" />
-                  <img src="/images/reef-check/poisson-clown.webp" alt="Poisson-clown" className="h-[110px] w-full object-cover rounded-2xl border border-white/20" />
-                  <img src="/images/reef-check/corail-dur-acropora.webp" alt="Corail dur" className="h-[110px] w-full object-cover rounded-2xl border border-white/20" />
+                <div className="text-[46px] font-extrabold text-white mt-7 leading-tight">L'Encyclopédie</div>
+                <div className="text-[30px] text-teal-100/90 mt-3 leading-snug">
+                  Lis une fiche illustrée, réussis 3 questions et gagne des points d'XP !
                 </div>
               </>
             ) : (
-              <div className="text-center">
-                <div className="w-[100px] h-[100px] mx-auto rounded-3xl bg-white/10 flex items-center justify-center text-[56px] font-extrabold text-teal-300">1</div>
-                <div className="text-[32px] font-bold text-white/60 mt-5">Cliquer pour révéler la 1re nouveauté</div>
-              </div>
+              <div className="text-[110px] font-extrabold text-white/15">?</div>
             )}
           </div>
 
-          {/* Carte 2 : Mini-jeu surprise */}
-          <div className={`rounded-[32px] border-2 p-8 flex flex-col transition-all duration-500 ${
-            step >= 2
-              ? 'bg-gradient-to-br from-amber-400/20 via-orange-500/15 to-rose-500/20 border-amber-300 shadow-2xl'
-              : 'bg-white/[0.03] border-dashed border-white/20 justify-center items-center'
+          <div className={`rounded-[32px] border-2 p-10 flex flex-col transition-all duration-500 ${
+            step >= 2 ? 'bg-amber-400/15 border-amber-300' : 'bg-white/[0.03] border-dashed border-white/20 items-center justify-center'
           }`}>
             {step >= 2 ? (
               <>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-amber-400 text-slate-900 text-[22px] font-extrabold">
-                    <Sparkles className="w-6 h-6" strokeWidth={2.4} /> Nouveauté 2
+                <div className="flex items-center justify-between">
+                  <div className="w-[88px] h-[88px] rounded-3xl bg-amber-400 text-slate-900 flex items-center justify-center">
+                    <Sparkles className="w-12 h-12" strokeWidth={2.4} />
                   </div>
-                  <span className="px-4 py-2 rounded-full bg-white/15 text-amber-200 text-[22px] font-bold">Top secret</span>
+                  <span className="px-6 py-2.5 rounded-full bg-white/15 text-amber-200 text-[26px] font-bold">Top secret</span>
                 </div>
-                <h3 className="text-[44px] font-extrabold text-amber-200 mt-5 leading-tight">Un mini-jeu surprise !</h3>
-                <p className="text-[26px] text-white/90 mt-3 leading-snug">
-                  En plus de la Tortue, de la Course et de la Ravine, le papa d'Inaya prépare un tout nouveau mini-jeu en secret pendant les vacances !
-                </p>
-                <div className="mt-auto pt-5 flex items-center gap-5 bg-slate-900/50 border border-amber-300/40 rounded-2xl px-6 py-4">
-                  <div className="w-[74px] h-[74px] rounded-2xl bg-amber-400 text-slate-900 text-[48px] font-extrabold flex items-center justify-center shrink-0">?</div>
-                  <div className="text-[24px] font-bold text-amber-100 leading-snug">
-                    À votre avis, sur quel animal ou quelle mission du lagon pourrait porter ce mini-jeu ?
-                  </div>
+                <div className="text-[46px] font-extrabold text-amber-200 mt-7 leading-tight">Un mini-jeu surprise</div>
+                <div className="text-[30px] text-white/90 mt-3 leading-snug">
+                  Préparé en secret pendant les vacances… à découvrir à la rentrée !
                 </div>
               </>
             ) : (
-              <div className="text-center">
-                <div className="w-[100px] h-[100px] mx-auto rounded-3xl bg-white/10 flex items-center justify-center text-[56px] font-extrabold text-amber-300">2</div>
-                <div className="text-[32px] font-bold text-white/60 mt-5">Cliquer pour révéler la surprise</div>
-              </div>
+              <div className="text-[110px] font-extrabold text-white/15">?</div>
             )}
           </div>
         </div>
 
-        <div className="mt-5 text-[22px] text-teal-200/60">
-          {step < VACANCES_STEPS ? 'Cliquer ou appuyer sur flèche droite pour révéler la suite' : 'Merci au papa d\'Inaya !'}
+        <div className="mt-7 text-[24px] text-teal-100/55">
+          {step < VACANCES_STEPS ? 'Cliquez pour révéler la nouveauté suivante' : 'Merci au papa d’Inaya !'}
         </div>
       </DarkSlide>
     </div>
   );
 };
 
-const GrowQuizSlide: React.FC = () => {
-  const pillars = [
-    {
-      Icon: Pencil,
-      color: 'bg-teal-600',
-      title: 'Nouvelles questions après chaque sortie',
-      text: 'Dès que vous apprenez quelque chose de nouveau sur la plage, les coraux, les oiseaux ou les plantes, on l\'ajoute au quiz !',
-    },
-    {
-      Icon: Layers,
-      color: 'bg-amber-500',
-      title: 'Encore plus de cartes Pokémon',
-      text: 'Chaque élève qui veut dessiner une nouvelle créature du lagon peut l\'ajouter à la collection (et bientôt tous les pilotes en 3D !).',
-    },
-    {
-      Icon: CheckCircle2,
-      color: 'bg-sky-600',
-      title: 'Derniers petits détails à compléter',
-      text: '7 nouvelles cartes n\'ont pas encore le prénom de leur auteur, et Candice peut choisir le nom définitif de son robot !',
-    },
-  ];
-  return (
-    <LightSlide>
-      <Kicker>Piste 1 · Faire grandir le jeu ensemble</Kicker>
-      <div className="mt-5"><SlideTitle>Un quiz qui grandit avec vos découvertes</SlideTitle></div>
-
-      <div className="grid grid-cols-3 gap-7 mt-10">
-        {pillars.map(({ Icon, color, title, text }) => (
-          <div key={title} className="bg-white border-2 border-slate-200 rounded-[28px] p-8 flex flex-col shadow-sm">
-            <div className={`w-[84px] h-[84px] rounded-2xl ${color} text-white flex items-center justify-center`}>
-              <Icon className="w-11 h-11" strokeWidth={2.2} />
-            </div>
-            <h3 className="text-[32px] font-extrabold text-slate-900 mt-6 leading-tight">{title}</h3>
-            <p className="text-[25px] text-slate-600 mt-3 leading-snug">{text}</p>
-          </div>
-        ))}
+const GrowQuizSlide: React.FC = () => (
+  <SplitSlide
+    left={
+      <div className="grid grid-cols-2 grid-rows-2 w-full h-full">
+        <img src="/images/pokemon-ia/dauphinotaure.webp" alt="Dauphinotaure" className="w-full h-full object-cover" />
+        <img src="/images/pokemon-ia/coraly.webp" alt="Coraly" className="w-full h-full object-cover" />
+        <img src="/images/pokemon-ia/papiglace.webp" alt="Papiglace" className="w-full h-full object-cover" />
+        <img src="/images/pokemon-ia/mecaflamme.webp" alt="Mécaflamme" className="w-full h-full object-cover" />
       </div>
+    }
+    kicker="Piste 1 · Toute l'année"
+    title="Faire grandir le quiz"
+    pitch="À chaque nouvelle leçon ou sortie sur la plage, on ajoute vos nouvelles questions et vos nouveaux dessins."
+    highlightTitle="Dès aujourd'hui"
+    highlightText="On complète les 7 prénoms qui manquent sur les cartes, et Candice valide le nom de son robot."
+    question="Sur quel sujet aimeriez-vous écrire les prochaines questions ?"
+  />
+);
 
-      <ClassQuestion>Sur quel sujet aimeriez-vous écrire les prochaines questions après les vacances ?</ClassQuestion>
-    </LightSlide>
-  );
-};
-
-// Diapo 5 : Partager dans l'école (checklist interactive en 3 étapes !)
+// Diapo 5 : Partager à toute l'école (révélation en 3 étapes très aérées)
 const SCHOOL_ITEMS = [
   {
     Icon: Volume2,
     color: 'bg-amber-400 text-slate-900',
-    title: 'Séparer le jeu en 2 modes',
-    text: 'Un mode Apprenti (CP–CE2) avec des questions simples, des photos et un bouton qui lit à voix haute, et un mode Gardien (CM1–CM2) avec tout le quiz !',
+    title: 'Séparer en 2 modes',
+    text: 'Mode Apprenti (CP–CE2, avec lecture à voix haute) et Mode Gardien (CM1–CM2).',
   },
   {
     Icon: ShieldCheck,
     color: 'bg-teal-400 text-slate-900',
-    title: 'Vérifier chaque info scientifique',
-    text: 'Faire relire nos textes et les faits de fin de partie par la Réserve Marine (RNMR) pour n\'apprendre que des choses 100 % exactes aux petits.',
+    title: 'Faire relire par la Réserve Marine',
+    text: 'Vérifier chaque fait scientifique avant de le partager aux plus petits.',
   },
   {
     Icon: FileText,
     color: 'bg-sky-400 text-slate-900',
-    title: 'Préparer un mot pour les autres classes',
-    text: 'Expliquer aux autres élèves (et à leurs parents) comment jouer grâce au QR code à coller dans le cahier de texte.',
+    title: 'Distribuer un mot avec QR code',
+    text: 'Pour que toutes les classes de l’Ermitage puissent aussi jouer à la maison.',
   },
 ];
 const SCHOOL_STEPS = SCHOOL_ITEMS.length;
@@ -348,227 +281,198 @@ const SCHOOL_STEPS = SCHOOL_ITEMS.length;
 const ShareSchoolSlide: React.FC<{ step: number; onNext: () => void }> = ({ step, onNext }) => (
   <div className="w-full h-full cursor-pointer" onClick={onNext}>
     <DarkSlide>
-      <Kicker dark>Piste 2 · Toute l'école de l'Ermitage</Kicker>
-      <div className="mt-4"><SlideTitle dark>Partager le quiz avec toute l'école !</SlideTitle></div>
-      <p className="text-[28px] text-teal-100/90 mt-2.5 leading-snug">
-        Avant d'inviter les CP, CE1, CE2 et CM1 à jouer… à votre avis, que faut-il préparer ?
+      <Kicker dark>Piste 2 · Toute l'école</Kicker>
+      <div className="mt-6"><SlideTitle dark>Partager avec les CP, CE1, CE2 et CM1 ?</SlideTitle></div>
+      <p className="text-[32px] text-teal-100/85 mt-4 leading-snug">
+        À votre avis, que faut-il préparer avant de leur donner le jeu ?
       </p>
 
-      <div className="mt-5 space-y-3.5">
+      <div className="mt-10 space-y-6">
         {SCHOOL_ITEMS.map(({ Icon, color, title, text }, i) => {
           const shown = i < step;
           return (
             <div
               key={title}
-              className={`rounded-[24px] border-2 px-7 py-4 flex items-center gap-6 transition-all duration-500 ${
-                shown ? 'bg-white/[0.09] border-white/25' : 'bg-white/[0.03] border-dashed border-white/15'
+              className={`rounded-[28px] border-2 px-9 py-6 flex items-center gap-8 transition-all duration-500 ${
+                shown ? 'bg-white/[0.09] border-white/20' : 'bg-white/[0.03] border-dashed border-white/15'
               }`}
             >
-              <div className={`w-[66px] h-[66px] rounded-2xl flex items-center justify-center shrink-0 ${
-                shown ? color : 'bg-white/10 text-white/30'
+              <div className={`w-[84px] h-[84px] rounded-2xl flex items-center justify-center shrink-0 ${
+                shown ? color : 'bg-white/10 text-white/25'
               }`}>
-                {shown ? <Icon className="w-9 h-9" strokeWidth={2.4} /> : <span className="text-[36px] font-extrabold">{i + 1}</span>}
+                {shown ? <Icon className="w-11 h-11" strokeWidth={2.4} /> : <span className="text-[42px] font-extrabold">{i + 1}</span>}
               </div>
               {shown ? (
                 <div>
-                  <div className="text-[30px] font-extrabold text-white leading-tight">{title}</div>
-                  <div className="text-[22px] text-teal-100/85 mt-1 leading-snug">{text}</div>
+                  <div className="text-[36px] font-extrabold text-white leading-tight">{title}</div>
+                  <div className="text-[28px] text-teal-100/85 mt-1 leading-snug">{text}</div>
                 </div>
               ) : (
-                <div className="text-[26px] font-bold text-white/35">Idée n°{i + 1} à trouver ensemble… (cliquer pour révéler)</div>
+                <div className="text-[32px] font-bold text-white/30">Indice {i + 1}… (cliquer pour révéler)</div>
               )}
             </div>
           );
         })}
       </div>
-
-      <ClassQuestion dark>Pensez-vous qu'un élève de CP arrivera facilement à jouer ? Qu'est-ce qui pourrait l'aider ?</ClassQuestion>
     </DarkSlide>
   </div>
 );
 
 const OtherSchoolsSlide: React.FC = () => (
-  <LightSlide>
-    <Kicker>Piste 3 · Encore plus grand</Kicker>
-    <div className="mt-5"><SlideTitle>Et si on invitait d'autres écoles de La Réunion ?</SlideTitle></div>
-
-    <div className="grid grid-cols-2 gap-8 mt-9">
-      <div className="bg-white border-2 border-teal-200 rounded-[30px] p-8 flex flex-col shadow-sm">
-        <div className="inline-flex items-center gap-3 self-start px-4 py-2 rounded-full bg-teal-100 text-teal-800 text-[21px] font-bold">
-          <School className="w-6 h-6" strokeWidth={2.2} /> Un espace par classe
+  <SplitSlide
+    left={
+      <>
+        <img src="/images/reef-check/poisson-clown.webp" alt="Poisson-clown du lagon" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute top-[64px] left-[64px] inline-flex items-center gap-4 px-7 py-4 rounded-[24px] bg-slate-900/85 text-white shadow-2xl">
+          <School className="w-10 h-10 text-teal-300" strokeWidth={2.4} />
+          <span className="text-[30px] font-extrabold">Accès par classe</span>
         </div>
-        <h3 className="text-[38px] font-extrabold text-slate-900 mt-5 leading-tight">Un jeu coopératif entre écoles</h3>
-        <p className="text-[26px] text-slate-700 mt-3 leading-snug">
-          Chaque classe partenaire (Saint-Gilles, Saint-Leu, Saint-Pierre…) aurait son propre accès pour :
-        </p>
-        <ul className="mt-4 space-y-2.5 text-[25px] font-semibold text-slate-800">
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-7 h-7 text-teal-600 shrink-0" /> Ajouter ses propres questions sur sa plage ou son lagon</li>
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-7 h-7 text-teal-600 shrink-0" /> Créer ses propres cartes Pokémon de classe</li>
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-7 h-7 text-teal-600 shrink-0" /> Retrouver ses cartes sur tablette et à la maison (code classe)</li>
-        </ul>
-      </div>
-
-      <div className="bg-slate-900 text-white rounded-[30px] p-8 flex flex-col shadow-xl">
-        <div className="inline-flex items-center gap-3 self-start px-4 py-2 rounded-full bg-white/10 text-amber-300 text-[21px] font-bold">
-          <Globe className="w-6 h-6" strokeWidth={2.2} /> Pour se faire connaître
-        </div>
-        <h3 className="text-[38px] font-extrabold mt-5 leading-tight">2 outils à créer avant de partager</h3>
-        <div className="mt-5 space-y-4 flex-1">
-          <div className="bg-white/10 border border-white/15 rounded-2xl p-5">
-            <div className="text-[26px] font-extrabold text-teal-300">1. Une page publique « Le Projet »</div>
-            <div className="text-[22px] text-white/85 mt-1 leading-snug">
-              Raconte l'histoire de votre classe, montre vos dessins devenus cartes et vos mini-jeux (sans jamais montrer de visage ni de nom de famille).
-            </div>
-          </div>
-          <div className="bg-white/10 border border-white/15 rounded-2xl p-5">
-            <div className="text-[26px] font-extrabold text-amber-300">2. Un flyer spécial écoles et familles</div>
-            <div className="text-[22px] text-white/85 mt-1 leading-snug">
-              Une belle fiche avec QR code à donner aux autres enseignants et directeurs d'école.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <ClassQuestion>Aimeriez-vous collectionner les cartes Pokémon dessinées par d'autres classes de l'île ?</ClassQuestion>
-  </LightSlide>
+      </>
+    }
+    kicker="Piste 3 · D'autres écoles"
+    title="Inviter d'autres classes de l'île"
+    pitch="Ouvrir le jeu à d’autres écoles de La Réunion grâce à un accès coopératif par classe."
+    highlightTitle="Ce que chaque classe pourrait faire"
+    highlightText="Ajouter ses propres questions sur sa plage et créer ses propres cartes Pokémon dans une interface dédiée."
+    question="Aimeriez-vous découvrir les cartes Pokémon dessinées par d’autres écoles ?"
+  />
 );
 
-const TouristsFundingSlide: React.FC = () => (
-  <DarkSlide>
-    <Kicker dark accent="coral">Pistes 4 & 5 · Sur la plage et auprès des partenaires</Kicker>
-    <div className="mt-4">
-      <h2 className="text-[56px] leading-[1.06] font-extrabold tracking-tight text-white">
-        Sensibiliser les touristes et trouver des soutiens !
-      </h2>
-    </div>
-
-    <div className="grid grid-cols-2 gap-7 mt-6">
-      {/* QR codes sur la plage */}
-      <div className="bg-white/[0.08] border-2 border-teal-300/35 rounded-[28px] p-6 flex flex-col">
-        <div className="flex items-center gap-4">
-          <div className="w-[64px] h-[64px] rounded-2xl bg-teal-400 text-slate-900 flex items-center justify-center shrink-0">
-            <QrCode className="w-9 h-9" strokeWidth={2.4} />
-          </div>
-          <div>
-            <div className="text-[18px] font-bold uppercase tracking-widest text-teal-300">Piste 4 · Sur la plage</div>
-            <h3 className="text-[32px] font-extrabold leading-tight">Des QR codes pour les promeneurs</h3>
-          </div>
-        </div>
-        <p className="text-[23px] text-teal-50/90 mt-3.5 leading-snug">
-          Installer des panneaux près du Jardin de l'AME (devant Chez Go) : les touristes et les familles scannent, jouent au quiz et apprennent les bons gestes pour protéger les coraux !
-        </p>
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          <img src="/images/reef-check/patate-a-durand.webp" alt="Patate à Durand" className="h-[118px] w-full object-cover rounded-2xl border border-white/20" />
-          <img src="/images/reef-check/herbier-marin.webp" alt="Herbier marin" className="h-[118px] w-full object-cover rounded-2xl border border-white/20" />
-        </div>
-      </div>
-
-      {/* Financements */}
-      <div className="bg-white/[0.08] border-2 border-amber-300/35 rounded-[28px] p-6 flex flex-col">
-        <div className="flex items-center gap-4">
-          <div className="w-[64px] h-[64px] rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
-            <Coins className="w-9 h-9" strokeWidth={2.4} />
-          </div>
-          <div>
-            <div className="text-[18px] font-bold uppercase tracking-widest text-amber-300">Piste 5 · Partenaires</div>
-            <h3 className="text-[32px] font-extrabold leading-tight">Demander des financements</h3>
-          </div>
-        </div>
-        <p className="text-[23px] text-teal-50/90 mt-3.5 leading-snug">
-          Présenter notre page publique à la Ville de Saint-Paul, la Réserve Marine, l'OFB ou des entreprises locales pour aider à financer :
-        </p>
-        <ul className="mt-3.5 space-y-2 text-[22px] font-semibold text-amber-100">
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-amber-300 shrink-0" /> L'adresse du site gardiensdulagon.re chaque année</li>
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-amber-300 shrink-0" /> L'impression des flyers et des panneaux de plage</li>
-          <li className="flex items-center gap-3"><CheckCircle2 className="w-6 h-6 text-amber-300 shrink-0" /> De nouvelles cartes, modèles 3D et sorties pour l'AME</li>
-        </ul>
-      </div>
-    </div>
-
-    <ClassQuestion dark>Quel message court aimeriez-vous écrire sur le panneau pour un touriste qui arrive sur notre plage ?</ClassQuestion>
-  </DarkSlide>
-);
-
-const MiniGamesIdeasSlide: React.FC = () => {
-  const ideas = [
+const ShareToolsSlide: React.FC = () => {
+  const tools = [
     {
-      Icon: Trash2,
-      color: 'bg-rose-500',
-      title: 'La Plage aux Mégots',
-      text: 'Ramasser les déchets sur le sable avant la pluie en comptant les litres d\'eau sauvés (1 mégot = 500 L d\'eau !).',
-    },
-    {
-      Icon: Grid2x2,
-      color: 'bg-sky-500',
-      title: 'Le Memory du Lagon',
-      text: 'Retrouver les paires avec nos 41 vraies photos de poissons, de coraux et de plantes du récif.',
-    },
-    {
-      Icon: Fish,
-      color: 'bg-emerald-500',
-      title: 'La Chaîne Alimentaire',
-      text: 'On mange, on grandit et on évolue d\'une espèce du lagon à une autre !',
-    },
-    {
-      Icon: Waves,
-      color: 'bg-indigo-500',
-      title: 'La Raie et le Requin',
-      text: 'Se cacher vite dans l\'herbier marin dès que les grands prédateurs approchent.',
-    },
-    {
-      Icon: Compass,
+      Icon: Globe,
       color: 'bg-teal-600',
-      title: 'La Murène Étoilée',
-      text: 'Sortir de son trou de corail au bon moment pour attraper les poissons (ou comme obstacle dans la Ravine !).',
+      title: 'Une page « Le Projet »',
+      text: 'Raconte l’histoire de votre classe et montre vos cartes — sans jamais afficher de visage ni de nom de famille.',
     },
     {
-      Icon: Flag,
+      Icon: Printer,
       color: 'bg-amber-500',
-      title: 'Un 3e circuit de course 3D',
-      text: 'Nouveau tracé à choisir : « Le platier à marée basse » ou « La plage sous les filaos » !',
+      title: 'Un flyer à distribuer',
+      text: 'Une belle fiche illustrée avec QR code à partager aux autres enseignants et aux familles.',
     },
   ];
   return (
     <LightSlide>
-      <div className="flex items-center justify-between gap-4">
-        <Kicker>Piste 6 · Vos idées de mini-jeux</Kicker>
-        <span className="px-5 py-2 rounded-full bg-emerald-100 text-emerald-900 text-[20px] font-bold">
-          Déjà réalisée : « Soigner les coraux » est devenue La Crue de la Ravine
-        </span>
-      </div>
-      <div className="mt-4"><SlideTitle>Quel prochain mini-jeu voulez-vous inventer ?</SlideTitle></div>
-
-      <div className="grid grid-cols-3 gap-6 mt-8">
-        {ideas.map(({ Icon, color, title, text }) => (
-          <div key={title} className="bg-white border-2 border-slate-200 rounded-[26px] p-6 flex flex-col shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className={`w-[64px] h-[64px] rounded-2xl ${color} text-white flex items-center justify-center shrink-0`}>
-                <Icon className="w-8 h-8" strokeWidth={2.3} />
-              </div>
-              <h3 className="text-[28px] font-extrabold text-slate-900 leading-tight">{title}</h3>
+      <Kicker>Pour se faire connaître</Kicker>
+      <div className="mt-6"><SlideTitle>Deux outils à créer avant de partager</SlideTitle></div>
+      <div className="grid grid-cols-2 gap-10 mt-12">
+        {tools.map(({ Icon, color, title, text }) => (
+          <div key={title} className="bg-white border-2 border-slate-200 rounded-[32px] p-10 shadow-sm">
+            <div className={`w-[104px] h-[104px] rounded-3xl ${color} flex items-center justify-center`}>
+              <Icon className="w-14 h-14 text-white" strokeWidth={2.3} />
             </div>
-            <p className="text-[22px] text-slate-600 mt-3.5 leading-snug">{text}</p>
+            <div className="text-[46px] font-extrabold text-slate-900 mt-8 leading-tight">{title}</div>
+            <div className="text-[31px] text-slate-600 mt-4 leading-snug">{text}</div>
           </div>
         ))}
       </div>
-
-      <ClassQuestion>Parmi vos idées ci-dessus, laquelle apprend le mieux à protéger le lagon tout en étant super amusante ?</ClassQuestion>
+      <div className="mt-auto flex items-center gap-6 bg-amber-100 border-2 border-amber-300 rounded-[28px] px-9 py-6">
+        <MessageCircle className="w-11 h-11 text-amber-600 shrink-0" strokeWidth={2.4} />
+        <div className="text-[31px] font-extrabold text-amber-950">
+          Si on a 30 secondes pour expliquer notre projet, que faut-il montrer en premier ?
+        </div>
+      </div>
     </LightSlide>
   );
 };
 
+const BeachQrSlide: React.FC = () => (
+  <SplitSlide
+    left={
+      <>
+        <img src="/images/reef-check/patate-a-durand.webp" alt="Patate à Durand sur la plage" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute top-[64px] left-[64px] inline-flex items-center gap-4 px-7 py-4 rounded-[24px] bg-teal-600 text-white shadow-2xl">
+          <QrCode className="w-10 h-10" strokeWidth={2.4} />
+          <span className="text-[30px] font-extrabold">QR code plage</span>
+        </div>
+      </>
+    }
+    kicker="Piste 4 · Sur la plage"
+    title="Sensibiliser les touristes"
+    pitch="Poser des panneaux avec QR codes près du Jardin de l’AME, juste devant Chez Go."
+    highlightTitle="Pour les promeneurs"
+    highlightText="Ils scannent avec leur téléphone, font le quiz sur le sable et apprennent à ne pas abîmer les coraux."
+    question="Quel message court voulez-vous afficher à un touriste qui arrive sur la plage ?"
+  />
+);
+
+const FundingSlide: React.FC = () => {
+  const needs = [
+    { Icon: Globe, color: 'bg-sky-500', title: 'Le site en ligne', text: 'Renouveler gardiensdulagon.re chaque année.' },
+    { Icon: MapPin, color: 'bg-emerald-500', title: 'Sur le terrain', text: 'Imprimer les flyers et des panneaux durables.' },
+    { Icon: Coins, color: 'bg-amber-500', title: 'Nouvelles idées', text: 'Financer cartes, 3D et matériel pour l’AME.' },
+  ];
+  return (
+    <LightSlide>
+      <Kicker>Piste 5 · Partenaires</Kicker>
+      <div className="mt-6"><SlideTitle>Aller chercher des financements</SlideTitle></div>
+      <div className="grid grid-cols-3 gap-8 mt-14">
+        {needs.map(({ Icon, color, title, text }) => (
+          <div key={title} className="bg-white border-2 border-slate-200 rounded-[32px] p-10 shadow-sm">
+            <div className={`w-[104px] h-[104px] rounded-3xl ${color} flex items-center justify-center`}>
+              <Icon className="w-14 h-14 text-white" strokeWidth={2.3} />
+            </div>
+            <div className="text-[42px] font-extrabold text-slate-900 mt-8 leading-tight">{title}</div>
+            <div className="text-[30px] text-slate-600 mt-3 leading-snug">{text}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-auto flex items-center gap-6 bg-slate-900 text-white rounded-[28px] px-10 py-7">
+        <Users className="w-12 h-12 text-teal-300 shrink-0" />
+        <div className="text-[31px] font-semibold">
+          À présenter à la Ville de Saint-Paul, la Réserve Marine, l’OFB ou des partenaires locaux.
+        </div>
+      </div>
+    </LightSlide>
+  );
+};
+
+const MiniGamesIdeasSlide: React.FC = () => {
+  const ideas = [
+    { Icon: Trash2, color: 'bg-rose-500', title: 'La Plage aux Mégots', text: 'Ramasser les déchets avant la pluie.' },
+    { Icon: Grid2x2, color: 'bg-sky-500', title: 'Le Memory du Lagon', text: 'Nos 41 vraies photos à associer.' },
+    { Icon: Fish, color: 'bg-emerald-500', title: 'La Chaîne Alimentaire', text: 'Manger, grandir et évoluer.' },
+    { Icon: Waves, color: 'bg-indigo-500', title: 'La Raie et le Requin', text: 'Se cacher vite dans l’herbier.' },
+    { Icon: Compass, color: 'bg-teal-500', title: 'La Murène Étoilée', text: 'Sortir de son trou au bon moment.' },
+    { Icon: Flag, color: 'bg-amber-500', title: 'Un 3e circuit 3D', text: 'Le platier ou la plage sous les filaos.' },
+  ];
+  return (
+    <DarkSlide>
+      <Kicker dark>Piste 6 · Vos idées de mini-jeux</Kicker>
+      <div className="mt-6"><SlideTitle dark>Quel prochain mini-jeu ?</SlideTitle></div>
+      <div className="grid grid-cols-3 gap-6 mt-10">
+        {ideas.map(({ Icon, color, title, text }) => (
+          <div key={title} className="bg-white/[0.08] border border-white/15 rounded-[28px] p-7 flex flex-col">
+            <div className="flex items-center gap-5">
+              <div className={`w-[72px] h-[72px] rounded-2xl ${color} flex items-center justify-center shrink-0`}>
+                <Icon className="w-9 h-9 text-white" strokeWidth={2.4} />
+              </div>
+              <div className="text-[30px] font-extrabold leading-tight">{title}</div>
+            </div>
+            <div className="text-[26px] text-teal-100/85 mt-4 leading-snug">{text}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-auto text-[32px] font-bold text-teal-200">
+        Votre idée « Soigner les coraux » est déjà devenue La Crue de la Ravine !
+      </div>
+    </DarkSlide>
+  );
+};
+
 /* ------------------------------------------------------------------ */
-/* Vote interactif sur les priorités de la suite                       */
+/* Vote en direct — calqué sur le VoteSlide de /presentation           */
 /* ------------------------------------------------------------------ */
 
 const NEXT_PRIORITIES = [
-  { id: 'ecole', number: 1, title: 'Partager à toute l\'école (2 modes + lecture vocale)', color: 'bg-teal-500' },
-  { id: 'autres-ecoles', number: 2, title: 'Inviter d\'autres écoles (accès coopératif par classe)', color: 'bg-sky-500' },
-  { id: 'page-flyer', number: 3, title: 'Créer la page publique « Le Projet » et le flyer', color: 'bg-indigo-500' },
-  { id: 'qr-plage', number: 4, title: 'Mettre des QR codes sur la plage pour les touristes', color: 'bg-emerald-500' },
-  { id: 'financements', number: 5, title: 'Présenter le projet pour trouver des financements', color: 'bg-amber-500' },
-  { id: 'mini-jeux', number: 6, title: 'Créer un nouveau mini-jeu ou un 3e circuit de course', color: 'bg-rose-500' },
+  { id: 'ecole', number: 1, title: 'Partager à toute l’école (2 modes + lecture vocale)' },
+  { id: 'autres-ecoles', number: 2, title: 'Inviter d’autres écoles (accès par classe)' },
+  { id: 'page-flyer', number: 3, title: 'Créer la page « Le Projet » et le flyer' },
+  { id: 'qr-plage', number: 4, title: 'Poser des QR codes sur la plage' },
+  { id: 'financements', number: 5, title: 'Aller demander des financements' },
+  { id: 'mini-jeux', number: 6, title: 'Créer un nouveau mini-jeu ou un 3e circuit' },
 ];
 
 interface VoteSlideProps {
@@ -600,13 +504,13 @@ const VoteSuiteSlide: React.FC<VoteSlideProps> = ({
     <DarkSlide>
       <div className="flex items-end justify-between">
         <div>
-          <Kicker dark accent="amber">Le Conseil des Gardiens</Kicker>
-          <div className="mt-4"><SlideTitle dark>Par quoi on commence à la rentrée ?</SlideTitle></div>
+          <Kicker dark>Le vote</Kicker>
+          <div className="mt-5"><SlideTitle dark>Par quoi on commence ?</SlideTitle></div>
         </div>
-        <div className="flex items-end gap-7 pb-1">
+        <div className="flex items-end gap-8 pb-2">
           {masked && !revealing && (
-            <button onMouseDown={noFocus} onClick={onReveal} className="inline-flex items-center gap-3 px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-[26px] font-extrabold">
-              <Eye className="w-7 h-7" /> Révéler
+            <button onMouseDown={noFocus} onClick={onReveal} className="inline-flex items-center gap-3 px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-[28px] font-extrabold">
+              <Eye className="w-8 h-8" /> Révéler
             </button>
           )}
           {!masked && (
@@ -615,36 +519,36 @@ const VoteSuiteSlide: React.FC<VoteSlideProps> = ({
             </button>
           )}
           <div className="text-right">
-            <div className="text-[60px] font-extrabold leading-none tabular-nums">{total}</div>
-            <div className="text-[22px] text-teal-200/80 font-semibold">voix</div>
+            <div className="text-[64px] font-extrabold leading-none tabular-nums">{total}</div>
+            <div className="text-[24px] text-teal-200/80 font-semibold">voix</div>
           </div>
         </div>
       </div>
 
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-7 space-y-3">
         {NEXT_PRIORITIES.map(item => {
           const v = votes[item.id] || 0;
           const visible = isVisible(item.id);
           return (
             <div
               key={item.id}
-              className={`flex items-center gap-5 border rounded-[20px] px-4 py-2 transition-colors duration-500 ${
+              className={`flex items-center gap-5 border rounded-[24px] p-2.5 pr-5 transition-colors duration-500 ${
                 visible && masked ? 'bg-amber-300/15 border-amber-300/60' : 'bg-white/[0.07] border-white/15'
               }`}
             >
-              <div className={`w-[50px] h-[50px] rounded-2xl ${item.color} text-white text-[28px] font-extrabold flex items-center justify-center shrink-0`}>
+              <div className="w-[54px] h-[54px] rounded-2xl bg-teal-500 text-[30px] font-extrabold flex items-center justify-center shrink-0">
                 {item.number}
               </div>
-              <div className="w-[690px] shrink-0 text-[25px] font-bold leading-tight">{item.title}</div>
-              <div className="flex-1 h-[34px] bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-teal-400 to-amber-300 rounded-full transition-all duration-700" style={{ width: visible ? `${(v / max) * 100}%` : '0%' }} />
+              <div className="w-[670px] shrink-0 text-[28px] font-bold leading-tight">{item.title}</div>
+              <div className="flex-1 h-[40px] bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-teal-400 to-cyan-300 rounded-full transition-all duration-700" style={{ width: visible ? `${(v / max) * 100}%` : '0%' }} />
               </div>
-              <div className="w-[68px] text-right text-[36px] font-extrabold tabular-nums">{visible ? v : '?'}</div>
-              <button onMouseDown={noFocus} onClick={() => onRemove(item.id)} className="w-[48px] h-[48px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center" aria-label={`Retirer une voix à l'option ${item.number}`}>
-                <Minus className="w-6 h-6" />
+              <div className="w-[74px] text-right text-[42px] font-extrabold tabular-nums">{visible ? v : '?'}</div>
+              <button onMouseDown={noFocus} onClick={() => onRemove(item.id)} className="w-[52px] h-[52px] rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center" aria-label={`Retirer une voix à l'option ${item.number}`}>
+                <Minus className="w-7 h-7" />
               </button>
-              <button onMouseDown={noFocus} onClick={() => onAdd(item.id)} className="w-[54px] h-[54px] rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-900 flex items-center justify-center" aria-label={`Ajouter une voix à l'option ${item.number}`}>
-                <Plus className="w-7 h-7" strokeWidth={3} />
+              <button onMouseDown={noFocus} onClick={() => onAdd(item.id)} className="w-[60px] h-[60px] rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-900 flex items-center justify-center" aria-label={`Ajouter une voix à l'option ${item.number}`}>
+                <Plus className="w-8 h-8" strokeWidth={3} />
               </button>
             </div>
           );
@@ -664,21 +568,16 @@ const VoteSuiteSlide: React.FC<VoteSlideProps> = ({
 const ClosingSlide: React.FC = () => (
   <DarkSlide className="justify-center">
     <div className="flex flex-col items-center text-center h-full justify-center">
-      <LagoonEmblem className="w-[120px] h-[120px] text-amber-300" />
-      <div className="mt-6"><Kicker dark accent="amber">Rendez-vous à la rentrée</Kicker></div>
-      <h2 className="text-[82px] leading-[1.04] font-extrabold tracking-tight mt-6 max-w-[1200px]">
-        Bravo les Gardiens du Lagon !
+      <LagoonEmblem className="w-[128px] h-[128px] text-amber-300" />
+      <h2 className="text-[92px] leading-[1.03] font-extrabold tracking-tight mt-8">
+        Merci, Gardiens du Lagon !
       </h2>
-      <p className="text-[34px] text-teal-100/90 mt-6 max-w-[1100px] leading-snug">
-        Testez les 15 nouvelles cartes et les 2 mini-jeux débloqués dès aujourd'hui sur :
-      </p>
-      <div className="mt-7 px-12 py-5 rounded-[28px] bg-white text-slate-900 text-[52px] font-extrabold tracking-tight shadow-2xl">
+      <div className="mt-9 px-14 py-5 rounded-[30px] bg-white text-slate-900 text-[54px] font-extrabold tracking-tight shadow-2xl">
         gardiensdulagon.re
       </div>
-      <div className="mt-10 flex items-center gap-4 text-[26px] font-semibold text-teal-200">
-        <Users className="w-8 h-8 text-amber-300 shrink-0" />
-        <span>Pendant les vacances : l'Encyclopédie et le mini-jeu surprise du papa d'Inaya arrivent !</span>
-      </div>
+      <p className="text-[32px] font-semibold text-teal-200 mt-10">
+        Rendez-vous à la rentrée avec l’Encyclopédie et le mini-jeu surprise du papa d’Inaya !
+      </p>
     </div>
   </DarkSlide>
 );
@@ -699,7 +598,7 @@ export const PresentationSuite: React.FC = () => {
 
   const addVote = useCallback((id: string) => {
     setVotes(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
-    confetti({ particleCount: 25, spread: 45, origin: { y: 0.85 } });
+    confetti({ particleCount: 30, spread: 50, origin: { y: 0.85 } });
   }, []);
 
   const removeVote = useCallback((id: string) => {
@@ -745,17 +644,17 @@ export const PresentationSuite: React.FC = () => {
       const t = setTimeout(() => {
         setMasked(false);
         setRevealOrder([]);
-        confetti({ particleCount: 160, spread: 105, origin: { y: 0.5 } });
-      }, 500);
+        confetti({ particleCount: 180, spread: 110, origin: { y: 0.5 } });
+      }, 600);
       return () => clearTimeout(t);
     }
-    const delay = revealCount === 0 ? 350 : revealCount === revealOrder.length - 1 ? 2000 : 1100;
+    const delay = revealCount === 0 ? 400 : revealCount === revealOrder.length - 1 ? 2200 : 1200;
     const t = setTimeout(() => setRevealCount(c => c + 1), delay);
     return () => clearTimeout(t);
   }, [revealing, revealCount, revealOrder.length]);
 
   const resetVotes = useCallback(() => {
-    if (window.confirm('Remettre tous les votes de la suite à zéro ?')) {
+    if (window.confirm('Remettre tous les votes à zéro ?')) {
       setVotes({});
       mask();
     }
@@ -770,7 +669,9 @@ export const PresentationSuite: React.FC = () => {
     { key: 'nourrir-quiz', node: <GrowQuizSlide /> },
     { key: 'partage-ecole', node: <ShareSchoolSlide step={step} onNext={() => setStep(st => Math.min(st + 1, SCHOOL_STEPS))} />, steps: SCHOOL_STEPS },
     { key: 'autres-ecoles', node: <OtherSchoolsSlide /> },
-    { key: 'plage-financements', node: <TouristsFundingSlide /> },
+    { key: 'outils-partage', node: <ShareToolsSlide /> },
+    { key: 'qr-plage', node: <BeachQrSlide /> },
+    { key: 'financements', node: <FundingSlide /> },
     { key: 'mini-jeux', node: <MiniGamesIdeasSlide /> },
     {
       key: 'vote-suite',

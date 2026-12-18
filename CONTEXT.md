@@ -44,7 +44,7 @@
   * `/projets` : catalogue des 5 projets (données dans `src/data/ideas.ts`, rédigées pour l'enseignante) + décompte des votes.
   * `/admin` : back-office des gestionnaires (questions + statistiques, voir plus bas).
   * `/presentation` : diaporama 16/9 de l'atelier découverte d'octobre 2026 (`src/presentation/Presentation.tsx`, textes réécrits pour les CM2).
-  * `/suite` (alias `/presentation-2`, ajouté le 18/12/2026) : diaporama 16/9 interactif de bilan et de discussion sur la suite du projet (`src/presentation/PresentationSuite.tsx`, 10 diapositives : 28 cartes / 159 questions / 3 mini-jeux, contribution vacances du papa d'Inaya — Encyclopédie +50 XP & mini-jeu surprise — partage école 2 modes, accès coopératif autres écoles, page publique & flyer, QR codes plage, financements, liste des idées de mini-jeux et vote en direct `ame_suite_votes_v1`).
+  * `/suite` (alias `/presentation-2`, ajouté le 18/12/2026) : diaporama 16/9 interactif de bilan et de discussion sur la suite du projet (`src/presentation/PresentationSuite.tsx`, 12 diapositives calquées sur les proportions de `/presentation` : 28 cartes / 159 questions / 3 mini-jeux, contribution vacances du papa d'Inaya — Encyclopédie +50 XP & mini-jeu surprise — partage école 2 modes, accès coopératif autres écoles, page publique & flyer, QR codes plage, financements, liste des idées de mini-jeux et vote en direct `ame_suite_votes_v1`).
   * Votes stockés dans le `localStorage` du navigateur (clé `ame_classroom_votes`), partagés entre les deux pages : ils ne sont visibles que sur l'ordinateur où ils ont été saisis.
 * **Type d'application à produire (projet élu)** : **PWA (Progressive Web App)** réactive (React + Tailwind CSS).
 * **Hébergement & Domaines** :
