@@ -104,7 +104,7 @@ Suite au travail avec Mme Pavion, l'application combine **le Quiz des Gardiens d
    * 16 Pokémon liés au lagon/littoral (*Le Pérrocrasaure*, *L'Assourdine*, *Le Bernard Crocmite*, *Luffy*, *Pêche-heure*, *Bulubul*, *Torti*, *Coralya*, *Coraly*, *Murénopointe*, *Dauphinotaure*, *Narvalogon*, *Sharko*, *Baleinator*, *Fleur Planteau*, *Caïmasable*) et 12 Pokémon d'imagination libre (*Aéroflamme*, *Chauveflamme*, *Flamemèche*, *Cat Lover*, *Flou-flou*, *Nocturae*, *Papiglace*, *Bébitope*, *Mécatopes*, *Speedy Énergie*, *Mécaflamme*, *Squelettefeu*).
    * Nouveaux types élémentaires ajoutés le 17/12/2026 dans `src/quiz/types.ts`, `src/quiz/cards.ts` et `src/quiz/icons.tsx` : **Glace**, **Dragon**, **Insecte**.
    * **28 dessins originaux redressés et recadrés** dans `data/ecole/vignettes-pokemon-eleves/*.webp` et `public/images/pokemon-originaux/*.webp`.
-   * Cartouche auteur renseigné par prénom uniquement (`Prénom`, + `1re lettre du nom` si homonyme ; « Dessin : Élève CM2 » pour les 7 fiches non signées du lot du 17/12/2026).
+   * Cartouche auteur renseigné par prénom uniquement (`Prénom`, + `1re lettre du nom` si homonyme ; « Dessin : Élève CM2 » pour la seule fiche non signée restante : *Sharko*).
 
 ### Périmètre V1 (Démo enseignant) vs Feuille de route V2
 * **V1 (Démo immédiate sur `/`)** :
@@ -148,7 +148,7 @@ Suite au travail avec Mme Pavion, l'application combine **le Quiz des Gardiens d
   * Faits affichés en fin de partie (tortue : Kélonia, Ifremer et Direction de la mer Sud océan Indien ; course : bouturage du corail, croissance d'environ 1 cm par an d'un corail massif, encre du zourite, courant sortant d'une passe et interdiction de s'y baigner) : à faire relire par la RNMR avant diffusion large.
 * **V2 (Évolutions prévues)** :
   * Questions enrichies par celles que préparent les élèves de CM2 cette année.
-  * **Niveaux de difficulté associés à chaque question** pour ouvrir l'application à d'autres classes (choix du niveau scolaire à l'entrée).
+  * **Deux niveaux de difficulté (« Mode Apprenti » et « Mode Confirmé »)** *(arbitrage Mme Pavion, 18/12/2026)* : ne **jamais** parler des classes ni des cycles scolaires dans l'interface. Prévoir l'enregistrement des **voix des enfants** pour la lecture audio des questions (chantier reporté à un second temps vu la logistique d'enregistrement).
   * **Séries par thématiques** (ex. *Poissons du lagon*, *Coraux & fonds marins*, *Jardin de l'AME*, *Invertébrés*) avec déblocage d'1 carte Pokémon à la fin d'une série complète.
   * **Comptes légers (conformes RGPD scolaire : code classe / pseudo) & Hall of Fame** (classement des meilleurs scores, dans la même base Neon). Plan retenu le 22/11/2026 : l'enseignant crée la classe (code classe), l'élève choisit son pseudo et tape un code à 4 chiffres ; tables `classes`, `students`, `progress` (la sauvegarde actuelle du jeu telle quelle, en JSONB), `play_time` (limite de 30 min par élève et par jour). Sans compte, le jeu reste jouable comme aujourd'hui ; une fois connecté, la sauvegarde du serveur fait foi (reprise de la progression locale à la première connexion).
   * **Création de compte pour garder sa progression** (demande du 22/11/2026) : cartes, records et XP conservés d'un appareil à l'autre, au lieu du seul `localStorage`. Conformité protection des mineurs : pseudo sans nom ni prénom, aucune adresse e-mail ni photo de l'enfant, compte créé par l'enseignant (code classe) ou avec consentement parental pour un usage à la maison (RGPD : moins de 15 ans en France), données minimales hébergées dans l'UE, suppression du compte sur simple demande, aucune publicité ni messagerie entre joueurs.
@@ -170,7 +170,7 @@ Méthode validée sur les 12 premières cartes (18/11/2026) : les élèves ont r
 
 ### Étape 2 — Fiche de la carte dans `data/ecole/cartes-pokemon-eleves.json`
 Ajouter une entrée avec tous les champs existants (copier une carte voisine) :
-* `numero_collection` à la suite (`013`, `014`…), `lien_ame_lagon` (`true` = créature du lagon/littoral, débloquée en priorité ; `false` = imagination libre).
+* `numero_collection` à la suite (`013`, `014`…), `annee_scolaire` (`"2026-2027"`, puis `"2027-2028"` pour la promotion suivante — affiché en `©2026–2027 AME Ermitage` dans la bordure basse de la carte et en vue zoomée), `lien_ame_lagon` (`true` = créature du lagon/littoral, débloquée en priorité ; `false` = imagination libre).
 * `types` parmi **Eau, Roche, Acier, Plante, Feu, Vol, Électrik, Psy** (un nouveau type demande une couleur dans `TYPE_THEME` de `src/quiz/cards.ts` et une icône dans `src/quiz/icons.tsx`).
 * `rarete_suggeree` parmi **Peu commune, Rare, Ultra-Rare, Rareté incroyable, Légendaire du Lagon** (pilote le liseré, le reflet et le suspense d'ouverture). Garder l'équilibre : une seule Légendaire, majorité de Rare. `pv_suggeres` entre 80 et 120.
 * Textes de l'élève (`description_eleve`, `attaques`) recopiés **tels quels** en corrigeant seulement l'orthographe.
@@ -329,3 +329,18 @@ Jeu d'action 2D (canvas, comme la tortue), parties de 2 à 3 minutes, tactile au
 * Musique de fond (il n'y a que des bruitages).
 * Récompenses à débloquer en course (couleurs de bolide).
 * Bug clavier « les flèches ne répondent plus » sur ordinateur : cause non prouvée.
+
+---
+
+## 11. Bilan en classe & stratégie de diffusion (18/12/2026)
+
+* **Retour de la présentation en classe** : la nouvelle version (28 cartes Pokémon, 159 questions, pilotes 3D et support `/suite`) a été présentée à la classe de CM2 de Mme Pavion. Les élèves restent très motivés par le projet.
+* **Séquence de validation et de partage retenue** :
+  1. **Revue par la Réserve Naturelle Marine de La Réunion (RNMR)** *(prochaine étape immédiate)* : soumettre le jeu à la RNMR pour validation scientifique (questions, faits de fin de partie, *La Crue de la Ravine*) et, en parallèle, faire connaître le projet au sein de la Réserve.
+  2. **Demande au Rectorat et à l'Inspection** *(une fois la validation RNMR acquise)* : solliciter l'autorisation institutionnelle pour partager le jeu avec les autres classes de l'école de l'Ermitage-les-Bains.
+  3. **Partage au réseau des écoles AME (RNMR)** : avant d'envisager un déploiement vers toutes les écoles de La Réunion, ouvrir d'abord le jeu aux autres écoles engagées dans le dispositif Aire Marine Éducative accompagné par la Réserve Marine.
+  4. **Ouverture élargie aux autres écoles de La Réunion** : dans un dernier temps, après retour d'expérience du réseau AME.
+* **Arbitrage pédagogique sur les deux niveaux (Mme Pavion)** :
+  * Intérêt confirmé pour proposer **deux niveaux** afin d'adapter le jeu aux plus jeunes comme aux plus grands.
+  * **Intitulés imposés** : ne **pas** faire référence aux classes (éviter « CP-CE1-CE2 / CM1-CM2 » ou « Cycle 2 / Cycle 3 »), parler uniquement de **« Mode Apprenti »** et **« Mode Confirmé »**.
+  * **Audio par les élèves** : faire enregistrer les voix des enfants pour lire les questions à haute voix (notamment pour le Mode Apprenti). Comme l'enregistrement demande du temps d'organisation en classe, ce chantier est **volontairement planifié pour plus tard** (hors priorité immédiate).

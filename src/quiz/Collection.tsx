@@ -149,7 +149,7 @@ function CardZoom({ card, onClose, onPrev, onNext }: { card: PokemonCardData; on
 
         <div className="w-full max-w-md text-white">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-soleil-300">
-            #{card.number} · {card.rarity}
+            #{card.number} · {card.rarity} · <span className="whitespace-nowrap">{card.year}</span>
           </p>
           <h2 className="mt-1 font-display text-4xl font-semibold">{card.name}</h2>
           <p className="mt-1 text-lg font-semibold text-turq-300">{signature(card)}</p>

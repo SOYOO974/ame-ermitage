@@ -13,6 +13,7 @@
 4. **Conception de mini-jeux** : appliquer systématiquement les règles de `CONTEXT.md` §10 sans attendre de rappel : respect des dessins d'élèves, un choix par écran, commandes tactiles au doigt glissé, message écologique porté par la mécanique, boucle de récompense, cartes de choix illustrées, et équilibre mesuré en simulation (joueur inactif + pilote automatique) avant livraison.
 5. **Originalité & propriété intellectuelle** : univers, pistes, objets et personnages 100 % originaux (reprendre les mécaniques de genre, jamais les noms, circuits, objets, musiques ou UI d'un jeu existant).
 6. **Déploiement prod (`main` via GitHub Action)** : le déploiement Vercel sur `main` passe exclusivement par `.github/workflows/publier.yml` (`npm ci && npm run build` puis `VERCEL_DEPLOY_HOOK` ; déploiement Git direct coupé dans `vercel.json` pour isoler l'équipe Vercel). Fonctions serverless dans `api/` au format Web `Request` (imports relatifs en `.js`, fichiers `_*.ts` privés).
+7. **Niveaux de difficulté & séquence de diffusion (arbitrage Mme Pavion, 18/12/2026)** : pour les futurs niveaux du jeu, ne **jamais** afficher de noms de classes ni de cycles scolaires (`CP`, `CE1`, `CM2`, `Cycle 2/3`) — utiliser exclusivement **« Mode Apprenti »** et **« Mode Confirmé »**, avec lecture audio enregistrée par les voix des élèves (chantier reporté à un second temps). Diffusion hors CM2 selon l'ordre strict : **1. Revue RNMR** → **2. Autorisation Rectorat & Inspection** (autres classes de l'école) → **3. Autres écoles du réseau AME (RNMR)** → **4. Autres écoles de La Réunion**.
 
 ---
 
@@ -47,6 +48,6 @@
 
 | Fichier | Contenu de référence | Quand le lire |
 | :--- | :--- | :--- |
-| [`CONTEXT.md`](./CONTEXT.md) | Fiche AME, enjeux scientifiques RNMR, architecture Neon/Vercel, méthode cartes Pokémon (§7), pilotes 3D (§8), idées & règles mini-jeux (§9–§10) | **Obligatoire** avant toute évolution de carte, mini-jeu, `/admin` ou contenu pédagogique |
+| [`CONTEXT.md`](./CONTEXT.md) | Fiche AME, enjeux scientifiques RNMR, architecture Neon/Vercel, méthode cartes Pokémon (§7), pilotes 3D (§8), idées & règles mini-jeux (§9–§10), bilan classe & stratégie de diffusion (§11) | **Obligatoire** avant toute évolution de carte, mini-jeu, `/admin` ou contenu pédagogique |
 | [`ROADMAP.md`](./ROADMAP.md) | Jalons livrés, prochains lots (nouvelles cartes, circuits par lots de 20 questions, validations RNMR) et pistes Lot 2+ | Planification d'une nouvelle session ou priorisation des évolutions |
 | [`README.md`](./README.md) | Notes techniques du socle Vite + React + Oxlint | Configuration du bundler ou du linter |

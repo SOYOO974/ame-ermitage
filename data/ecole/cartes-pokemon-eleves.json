@@ -12,12 +12,13 @@
       "pokemon_imagination_libre": 12,
       "note_doublon_complementaire": "Le Bernard Crocmite apparaît sur 2 photos complémentaires : sa fiche Pokémon remplie (20.25.15 (1).jpeg) et son grand dessin détaillé sur feuille blanche (20.25.17.jpeg). Lot du 17/12/2026 : Mécaflamme photographié en double (203006 et 203008) ; Baleinator en recto/verso (203225 et 203229)."
     },
-    "note_auteurs": "Les 13 créations des élèves sont signées par leur prénom (Maxime x3, Candice x2, Inaya x2, Talya, Caleb, Thyméo, Romain, Isaure, Shaely) ; aucun nom de famille collecté."
+    "note_auteurs": "27 créations sur 28 sont signées par le prénom de l'élève (Maxime x3, Candice x3, Caleb x3, Romain x3, Thyméo x3, Talya x2, Inaya x2, Shaely x2, Antoine x2, Isaure, Nohlan, Samih, Lucas) ; 1 carte reste non signée (Sharko) ; aucun nom de famille collecté."
   },
   "cartes_pokemon": [
     {
       "id": "perrocrasaure",
       "numero_collection": "001",
+      "annee_scolaire": "2026-2027",
       "nom": "Le Pérrocrasaure",
       "prenom_eleve": "Maxime",
       "lien_ame_lagon": true,
@@ -66,6 +67,7 @@
     {
       "id": "assourdine",
       "numero_collection": "002",
+      "annee_scolaire": "2026-2027",
       "nom": "L'Assourdine",
       "prenom_eleve": "Maxime",
       "lien_ame_lagon": true,
@@ -109,6 +111,7 @@
     {
       "id": "bernard-crocmite",
       "numero_collection": "003",
+      "annee_scolaire": "2026-2027",
       "nom": "Le Bernard Crocmite",
       "prenom_eleve": "Maxime",
       "lien_ame_lagon": true,
@@ -143,6 +146,7 @@
     {
       "id": "luffy",
       "numero_collection": "004",
+      "annee_scolaire": "2026-2027",
       "nom": "Luffy",
       "prenom_eleve": "Talya",
       "lien_ame_lagon": true,
@@ -175,6 +179,7 @@
     {
       "id": "peche-heure",
       "numero_collection": "005",
+      "annee_scolaire": "2026-2027",
       "nom": "Pêche-heure",
       "prenom_eleve": "Candice",
       "lien_ame_lagon": true,
@@ -219,6 +224,7 @@
     {
       "id": "bulubul",
       "numero_collection": "006",
+      "annee_scolaire": "2026-2027",
       "nom": "Bulubul",
       "prenom_eleve": "Candice",
       "lien_ame_lagon": true,
@@ -251,6 +257,7 @@
     {
       "id": "tortue-foret",
       "numero_collection": "007",
+      "annee_scolaire": "2026-2027",
       "nom": "Torti",
       "nom_absent_sur_dessin": true,
       "prenom_eleve": "Caleb",
@@ -286,6 +293,7 @@
     {
       "id": "aeroflamme",
       "numero_collection": "008",
+      "annee_scolaire": "2026-2027",
       "nom": "Aéroflamme",
       "prenom_eleve": "Thyméo",
       "lien_ame_lagon": false,
@@ -324,6 +332,7 @@
     {
       "id": "chauveflamme",
       "numero_collection": "009",
+      "annee_scolaire": "2026-2027",
       "nom": "Chauveflamme",
       "prenom_eleve": "Romain",
       "lien_ame_lagon": false,
@@ -362,6 +371,7 @@
     {
       "id": "flamemeche",
       "numero_collection": "010",
+      "annee_scolaire": "2026-2027",
       "nom": "Flamemèche",
       "prenom_eleve": "Isaure",
       "lien_ame_lagon": false,
@@ -396,6 +406,7 @@
     {
       "id": "cat-lover",
       "numero_collection": "011",
+      "annee_scolaire": "2026-2027",
       "nom": "Cat Lover",
       "prenom_eleve": "Inaya",
       "lien_ame_lagon": false,
@@ -435,6 +446,7 @@
     {
       "id": "flou-flou",
       "numero_collection": "012",
+      "annee_scolaire": "2026-2027",
       "nom": "Flou-flou",
       "prenom_eleve": "Shaely",
       "lien_ame_lagon": false,
@@ -468,6 +480,7 @@
     {
       "id": "coralya",
       "numero_collection": "013",
+      "annee_scolaire": "2026-2027",
       "nom": "Coralya",
       "prenom_eleve": "Inaya",
       "lien_ame_lagon": true,
@@ -507,6 +520,7 @@
     {
       "id": "coraly",
       "numero_collection": "014",
+      "annee_scolaire": "2026-2027",
       "nom": "Coraly",
       "prenom_eleve": "Talya",
       "lien_ame_lagon": true,
@@ -545,6 +559,7 @@
     {
       "id": "murenopointe",
       "numero_collection": "015",
+      "annee_scolaire": "2026-2027",
       "nom": "Murénopointe",
       "prenom_eleve": "Nohlan",
       "lien_ame_lagon": true,
@@ -578,6 +593,7 @@
     {
       "id": "dauphinotaure",
       "numero_collection": "016",
+      "annee_scolaire": "2026-2027",
       "nom": "Dauphinotaure",
       "prenom_eleve": "Antoine",
       "lien_ame_lagon": true,
@@ -617,6 +633,7 @@
     {
       "id": "narvalogon",
       "numero_collection": "017",
+      "annee_scolaire": "2026-2027",
       "nom": "Narvalogon",
       "prenom_eleve": "Antoine",
       "lien_ame_lagon": true,
@@ -658,6 +675,7 @@
     {
       "id": "sharko",
       "numero_collection": "018",
+      "annee_scolaire": "2026-2027",
       "nom": "Sharko",
       "prenom_eleve": null,
       "lien_ame_lagon": true,
@@ -694,8 +712,9 @@
     {
       "id": "baleinator",
       "numero_collection": "019",
+      "annee_scolaire": "2026-2027",
       "nom": "Baleinator",
-      "prenom_eleve": null,
+      "prenom_eleve": "Romain",
       "lien_ame_lagon": true,
       "espece_inspiree": "Grande baleine des océans bordée d'algues",
       "photos_sources": [
@@ -731,13 +750,14 @@
       ],
       "description_visuelle_dessin": "Baleine élancée au corps violet lavande traversé de lignes géométriques noires, œil bleu en amande, lèvres roses entourées d'un nuage de brume rose violacé, longues nageoires ondulées vert tendre comme des algues sur le dos et le ventre, et queue verte et violette.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Romain"
     },
     {
       "id": "fleur-planteau",
       "numero_collection": "020",
+      "annee_scolaire": "2026-2027",
       "nom": "Fleur Planteau",
-      "prenom_eleve": null,
+      "prenom_eleve": "Shaely",
       "lien_ame_lagon": true,
       "espece_inspiree": "Poisson-fleur ailé des jardins aquatiques",
       "photos_sources": [
@@ -774,11 +794,12 @@
       ],
       "description_visuelle_dessin": "Poisson-fleur féerique à tête jaune vif et grands yeux noirs brillants, long corps rose pâle décoré de spirales noires, deux grandes ailes rondes festonnées vert feuille, nageoire caudale jaune et verte en forme de tulipe à volutes, vrilles vertes et tige portant une fleur rose à cœur jaune.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Shaely"
     },
     {
       "id": "caimasable",
       "numero_collection": "021",
+      "annee_scolaire": "2026-2027",
       "nom": "Caïmasable",
       "prenom_eleve": "Caleb",
       "lien_ame_lagon": true,
@@ -817,8 +838,9 @@
     {
       "id": "nocturae",
       "numero_collection": "022",
+      "annee_scolaire": "2026-2027",
       "nom": "Nocturae",
-      "prenom_eleve": null,
+      "prenom_eleve": "Samih",
       "lien_ame_lagon": false,
       "espece_inspiree": "Dragon abyssal psychique",
       "photos_sources": [
@@ -850,13 +872,14 @@
       ],
       "description_visuelle_dessin": "Grand dragon bipède bleu cyan à collerette hérissée violette, tête orange et bleu foncé, plastron violet sur le torse marqué de deux doubles flèches orange horizontales, bras griffus à pointes violettes, grande cape caudale dentelée indigo foncé en bas, encadré de deux grands croissants d'énergie violets crantés et chargeant au-dessus de sa tête une sphère tourbillonnante orange et violette.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Samih"
     },
     {
       "id": "papiglace",
       "numero_collection": "023",
+      "annee_scolaire": "2026-2027",
       "nom": "Papiglace",
-      "prenom_eleve": null,
+      "prenom_eleve": "Lucas",
       "lien_ame_lagon": false,
       "espece_inspiree": "Papillon givré des sommets",
       "photos_sources": [
@@ -883,13 +906,14 @@
       ],
       "description_visuelle_dessin": "Papillon au corps ovale brun moucheté à deux petits yeux noirs, deux antennes terminées par des losanges bleus, deux grandes ailes bleu glacier découpées à pointes bleu foncé vers le bas et motifs rectangulaires, accompagné en dessous de deux petites bottines bleu glacier flottantes à revers rayés bleu et mauve.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Lucas"
     },
     {
       "id": "bebitope",
       "numero_collection": "024",
+      "annee_scolaire": "2026-2027",
       "nom": "Bébitope",
-      "prenom_eleve": null,
+      "prenom_eleve": "Thyméo",
       "lien_ame_lagon": false,
       "espece_inspiree": "Petite taupe bourgeonnante",
       "photos_sources": [
@@ -916,13 +940,14 @@
       ],
       "description_visuelle_dessin": "Petite créature-taupe brune en forme de dôme émergeant d'une base de terre brune, dotée de deux grands yeux verticaux rectangulaires bleu clair à pupilles noires, d'un museau ovale orange corail et d'une touffe de trois brins d'herbe verts au sommet de la tête.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Thyméo"
     },
     {
       "id": "mecatopes",
       "numero_collection": "025",
+      "annee_scolaire": "2026-2027",
       "nom": "Mécatopes",
-      "prenom_eleve": null,
+      "prenom_eleve": "Thyméo",
       "lien_ame_lagon": false,
       "espece_inspiree": "Trio de taupes mécaniques (évolution de Bébitope)",
       "photos_sources": [
@@ -949,11 +974,12 @@
       ],
       "description_visuelle_dessin": "Trio de trois créatures-taupes brunes en dôme alignées côte à côte au sommet d'une butte blanche bordée de terre brune (celle du milieu plus haute et coiffée de trois brins d'herbe verts, les deux sur les côtés plus petites), chacune ayant deux grands yeux verticaux bleu clair à pupilles noires et un museau rond orange corail.",
       "initiale_nom_eleve": null,
-      "auteur_affiche": "Élève CM2"
+      "auteur_affiche": "Thyméo"
     },
     {
       "id": "speedy-energie",
       "numero_collection": "026",
+      "annee_scolaire": "2026-2027",
       "nom": "Speedy Énergie",
       "prenom_eleve": "Romain",
       "lien_ame_lagon": false,
@@ -993,6 +1019,7 @@
     {
       "id": "mecaflamme",
       "numero_collection": "027",
+      "annee_scolaire": "2026-2027",
       "nom": "Mécaflamme",
       "nom_absent_sur_dessin": true,
       "prenom_eleve": "Candice",
@@ -1031,6 +1058,7 @@
     {
       "id": "squelettefeu",
       "numero_collection": "028",
+      "annee_scolaire": "2026-2027",
       "nom": "Squelettefeu",
       "prenom_eleve": "Caleb",
       "lien_ame_lagon": false,

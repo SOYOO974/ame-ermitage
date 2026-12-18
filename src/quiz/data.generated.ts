@@ -1014,6 +1014,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "perrocrasaure",
     "number": "001",
+    "year": "2026–2027",
     "name": "Le Pérrocrasaure",
     "firstName": "Maxime",
     "lastInitial": null,
@@ -1055,6 +1056,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "assourdine",
     "number": "002",
+    "year": "2026–2027",
     "name": "L'Assourdine",
     "firstName": "Maxime",
     "lastInitial": null,
@@ -1091,6 +1093,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "bernard-crocmite",
     "number": "003",
+    "year": "2026–2027",
     "name": "Le Bernard Crocmite",
     "firstName": "Maxime",
     "lastInitial": null,
@@ -1117,6 +1120,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "luffy",
     "number": "004",
+    "year": "2026–2027",
     "name": "Luffy",
     "firstName": "Talya",
     "lastInitial": null,
@@ -1142,6 +1146,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "peche-heure",
     "number": "005",
+    "year": "2026–2027",
     "name": "Pêche-heure",
     "firstName": "Candice",
     "lastInitial": null,
@@ -1177,6 +1182,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "bulubul",
     "number": "006",
+    "year": "2026–2027",
     "name": "Bulubul",
     "firstName": "Candice",
     "lastInitial": null,
@@ -1202,6 +1208,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "tortue-foret",
     "number": "007",
+    "year": "2026–2027",
     "name": "Torti",
     "firstName": "Caleb",
     "lastInitial": null,
@@ -1228,6 +1235,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "aeroflamme",
     "number": "008",
+    "year": "2026–2027",
     "name": "Aéroflamme",
     "firstName": "Thyméo",
     "lastInitial": null,
@@ -1255,6 +1263,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "chauveflamme",
     "number": "009",
+    "year": "2026–2027",
     "name": "Chauveflamme",
     "firstName": "Romain",
     "lastInitial": null,
@@ -1282,6 +1291,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "flamemeche",
     "number": "010",
+    "year": "2026–2027",
     "name": "Flamemèche",
     "firstName": "Isaure",
     "lastInitial": null,
@@ -1307,6 +1317,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "cat-lover",
     "number": "011",
+    "year": "2026–2027",
     "name": "Cat Lover",
     "firstName": "Inaya",
     "lastInitial": null,
@@ -1337,6 +1348,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "flou-flou",
     "number": "012",
+    "year": "2026–2027",
     "name": "Flou-flou",
     "firstName": "Shaely",
     "lastInitial": null,
@@ -1363,6 +1375,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "coralya",
     "number": "013",
+    "year": "2026–2027",
     "name": "Coralya",
     "firstName": "Inaya",
     "lastInitial": null,
@@ -1394,6 +1407,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "coraly",
     "number": "014",
+    "year": "2026–2027",
     "name": "Coraly",
     "firstName": "Talya",
     "lastInitial": null,
@@ -1425,6 +1439,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "murenopointe",
     "number": "015",
+    "year": "2026–2027",
     "name": "Murénopointe",
     "firstName": "Nohlan",
     "lastInitial": null,
@@ -1451,6 +1466,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "dauphinotaure",
     "number": "016",
+    "year": "2026–2027",
     "name": "Dauphinotaure",
     "firstName": "Antoine",
     "lastInitial": null,
@@ -1481,6 +1497,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "narvalogon",
     "number": "017",
+    "year": "2026–2027",
     "name": "Narvalogon",
     "firstName": "Antoine",
     "lastInitial": null,
@@ -1512,6 +1529,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "sharko",
     "number": "018",
+    "year": "2026–2027",
     "name": "Sharko",
     "firstName": null,
     "lastInitial": null,
@@ -1538,8 +1556,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "baleinator",
     "number": "019",
+    "year": "2026–2027",
     "name": "Baleinator",
-    "firstName": null,
+    "firstName": "Romain",
     "lastInitial": null,
     "lagoon": true,
     "inspiredBy": "Grande baleine des océans bordée d'algues",
@@ -1569,8 +1588,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "fleur-planteau",
     "number": "020",
+    "year": "2026–2027",
     "name": "Fleur Planteau",
-    "firstName": null,
+    "firstName": "Shaely",
     "lastInitial": null,
     "lagoon": true,
     "inspiredBy": "Poisson-fleur ailé des jardins aquatiques",
@@ -1601,6 +1621,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "caimasable",
     "number": "021",
+    "year": "2026–2027",
     "name": "Caïmasable",
     "firstName": "Caleb",
     "lastInitial": null,
@@ -1632,8 +1653,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "nocturae",
     "number": "022",
+    "year": "2026–2027",
     "name": "Nocturae",
-    "firstName": null,
+    "firstName": "Samih",
     "lastInitial": null,
     "lagoon": false,
     "inspiredBy": "Dragon abyssal psychique",
@@ -1659,8 +1681,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "papiglace",
     "number": "023",
+    "year": "2026–2027",
     "name": "Papiglace",
-    "firstName": null,
+    "firstName": "Lucas",
     "lastInitial": null,
     "lagoon": false,
     "inspiredBy": "Papillon givré des sommets",
@@ -1685,8 +1708,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "bebitope",
     "number": "024",
+    "year": "2026–2027",
     "name": "Bébitope",
-    "firstName": null,
+    "firstName": "Thyméo",
     "lastInitial": null,
     "lagoon": false,
     "inspiredBy": "Petite taupe bourgeonnante",
@@ -1711,8 +1735,9 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "mecatopes",
     "number": "025",
+    "year": "2026–2027",
     "name": "Mécatopes",
-    "firstName": null,
+    "firstName": "Thyméo",
     "lastInitial": null,
     "lagoon": false,
     "inspiredBy": "Trio de taupes mécaniques (évolution de Bébitope)",
@@ -1737,6 +1762,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "speedy-energie",
     "number": "026",
+    "year": "2026–2027",
     "name": "Speedy Énergie",
     "firstName": "Romain",
     "lastInitial": null,
@@ -1767,6 +1793,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "mecaflamme",
     "number": "027",
+    "year": "2026–2027",
     "name": "Mécaflamme",
     "firstName": "Candice",
     "lastInitial": null,
@@ -1793,6 +1820,7 @@ export const POKEMON_CARDS: PokemonCardData[] = [
   {
     "id": "squelettefeu",
     "number": "028",
+    "year": "2026–2027",
     "name": "Squelettefeu",
     "firstName": "Caleb",
     "lastInitial": null,

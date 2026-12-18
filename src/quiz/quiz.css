@@ -37,7 +37,7 @@
 .pk-inner {
   position: absolute;
   inset: 0;
-  padding: 3.4cqw;
+  padding: 3.4cqw 3.4cqw 2.1cqw;
   display: flex;
   flex-direction: column;
   gap: 2cqw;
@@ -271,11 +271,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1.5cqw;
   font-size: 2.5cqw;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: #4c7184;
+}
+.pk-edition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1.1cqw;
+  font-size: 2.35cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0.25cqw 0.5cqw rgba(0, 0, 0, 0.42);
+  white-space: nowrap;
 }
 
 /* Carte affichée en petit (grille, accueil) : on ne garde que ce qui se lit de loin. */
@@ -296,7 +313,8 @@
   .pk-card[data-n='4'] .pk-attack { padding: 0.9cqw 2cqw; }
   .pk-types { font-size: 3.4cqw; }
   .pk-rarity svg { width: 5.4cqw; height: 5.4cqw; }
-  .pk-foot { font-size: 2.9cqw; }
+  .pk-foot { font-size: 2.8cqw; }
+  .pk-edition { font-size: 2.75cqw; letter-spacing: 0.09em; }
   .pk-sign { font-size: 3.6cqw; }
 }
 
@@ -773,11 +791,10 @@
 }
 
 /* Jauge : segment qui se remplit */
-/* Bulle de gain d'XP en fin de mini-jeu, au-dessus de l'écran du jeu. */
+/* Bulle de gain d'XP en fin de mini-jeu : en bas de l'écran pour ne jamais masquer le minuteur ni le titre. */
 .xp-toast {
   position: fixed;
-  /* Sous le minuteur flottant des mini-jeux. */
-  top: calc(env(safe-area-inset-top) + 4.5rem);
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
   left: 1rem;
   right: 1rem;
   z-index: 80;

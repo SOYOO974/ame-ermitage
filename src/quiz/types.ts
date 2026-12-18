@@ -61,6 +61,7 @@ export type PokemonType = 'Eau' | 'Roche' | 'Acier' | 'Plante' | 'Feu' | 'Vol' |
 export interface PokemonCardData {
   id: string;
   number: string;
+  year: string;
   name: string;
   firstName: string | null;
   lastInitial: string | null;

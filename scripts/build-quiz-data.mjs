@@ -124,6 +124,7 @@ fauna(reef.reef_check_invertebres, 'invertebres');
 const cards = pokemon.cartes_pokemon.map((c) => ({
   id: c.id,
   number: c.numero_collection,
+  year: (c.annee_scolaire ?? '2026-2027').replace('-', '–'),
   name: c.nom,
   firstName: c.prenom_eleve,
   lastInitial: c.initiale_nom_eleve,

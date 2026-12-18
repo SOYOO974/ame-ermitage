@@ -140,10 +140,14 @@ export function PokemonCard({ card, interactive = false, showToggle = false }: P
 
             <div className="pk-foot">
               <span>
-                #{card.number} / {COLLECTION_SIZE} · {card.rarity}
+                #{card.number} / {COLLECTION_SIZE}
               </span>
-              <span>AME Ermitage</span>
+              <span>{card.rarity}</span>
             </div>
+          </div>
+
+          <div className="pk-edition">
+            <span>©{card.year} AME Ermitage</span>
           </div>
         </div>
         <div className="pk-rim" />
