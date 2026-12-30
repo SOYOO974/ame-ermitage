@@ -413,6 +413,67 @@
 .sc-crown.is-foule .sc-crown-coral { animation: sc-crown-bleach 10s linear infinite var(--d); }
 @keyframes sc-crown-bleach { 0%, 30% { fill: #c9708c; } 44%, 76% { fill: #fffaf0; } 88%, 100% { fill: #c9708c; } }
 
+/* Bernard-l'ermite */
+.sc-her-hunter, .sc-her-new, .sc-her-crumb { opacity: 0; }
+.sc-her-leg { transform-box: fill-box; transform-origin: 100% 0; animation: sc-her-step 0.9s ease-in-out infinite alternate var(--d); }
+@keyframes sc-her-step { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+.sc-her-feel { transform-origin: 160px 310px; animation: sc-her-sniff 2.4s ease-in-out infinite alternate; }
+@keyframes sc-her-sniff { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.sc-her-thumb { transform-origin: 84px 424px; }
+.sc-her-small { transform-origin: 170px 340px; }
+.sc-her.is-marche .sc-her-crumb { animation: sc-her-pick 6s ease-in-out infinite; }
+@keyframes sc-her-pick { 0% { transform: translate(-90px, 494px); opacity: 0; } 14% { opacity: 1; } 34%, 40% { transform: translate(64px, 440px); opacity: 1; } 62% { transform: translate(96px, 348px); opacity: 1; } 80% { transform: translate(152px, 342px) scale(0.5); opacity: 1; } 84%, 100% { transform: translate(156px, 342px) scale(0.2); opacity: 0; } }
+.sc-her.is-marche .sc-her-small { animation: sc-her-feed 6s ease-in-out infinite; }
+@keyframes sc-her-feed { 0%, 40%, 100% { transform: rotate(-12deg); } 60% { transform: none; } 78% { transform: scaleX(0.6); } }
+.sc-her.is-marche .sc-her-thumb { animation: sc-her-nip 1.5s ease-in-out infinite alternate; }
+@keyframes sc-her-nip { to { transform: rotate(-9deg); } }
+.sc-her.is-rentre .sc-her-hunter { animation: sc-her-hunt 7s ease-in-out infinite; }
+@keyframes sc-her-hunt { 0% { transform: translateX(-200px); opacity: 0; } 34%, 58% { transform: translateX(150px); opacity: 0.95; } 80%, 100% { transform: translateX(-300px); opacity: 0; } }
+.sc-her.is-rentre .sc-her-front { animation: sc-her-hide 7s ease-in-out infinite; }
+@keyframes sc-her-hide { 0%, 22%, 96%, 100% { transform: none; opacity: 1; } 29% { opacity: 1; } 32%, 82% { transform: translate(130px, -30px) scale(0.9); opacity: 0; } 85% { opacity: 1; } }
+.sc-her.is-rentre .sc-her-arm { animation: sc-her-tuck 7s linear infinite; }
+@keyframes sc-her-tuck { 0%, 22%, 96%, 100% { opacity: 1; } 25%, 93% { opacity: 0; } }
+.sc-her.is-rentre .sc-her-big { animation: sc-her-door 7s ease-in-out infinite; }
+@keyframes sc-her-door { 0%, 22%, 96%, 100% { transform: none; } 33%, 78% { transform: translate(156px, -62px); } }
+.sc-her-belly { transform-origin: 500px 340px; }
+.sc-her.is-rentre .sc-her-belly { animation: sc-her-curl 7s ease-in-out infinite; }
+@keyframes sc-her-curl { 0%, 22%, 96%, 100% { transform: none; } 32%, 80% { transform: scale(0.82, 0.94); } }
+.sc-her.is-rentre .sc-her-leg, .sc-her.is-demenage .sc-her-leg { animation-duration: 0.4s; }
+.sc-her.is-demenage .sc-her-shell { animation: sc-her-leave 9s ease-in-out infinite; }
+@keyframes sc-her-leave { 0%, 14% { transform: none; opacity: 1; } 36% { transform: translate(560px, 40px); opacity: 1; } 38%, 94% { transform: translate(560px, 40px); opacity: 0; } 95% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-her.is-demenage .sc-her-new { animation: sc-her-enter 9s ease-in-out infinite; }
+@keyframes sc-her-enter { 0%, 40% { transform: translate(620px, 30px); opacity: 0; } 42% { opacity: 1; } 64%, 93% { transform: none; opacity: 1; } 97%, 100% { transform: none; opacity: 0; } }
+
+/* Bénitier */
+.sc-clam-alga { fill: #6b4a12; }
+.sc-clam-half { transform-origin: 300px 470px; }
+.sc-clam-lip { transform-origin: 112px 200px; }
+.sc-clam-inside { transform-origin: 300px 440px; }
+.sc-clam-shade, .sc-clam-flow { opacity: 0; }
+.sc-clam.is-soleil .sc-clam-sun { opacity: 0.8; }
+.sc-clam.is-soleil .sc-clam-alga { animation: sc-clam-shine 2.4s ease-in-out infinite var(--d); }
+@keyframes sc-clam-shine { 50% { fill: #ffd23f; } }
+.sc-clam:not(.is-ombre) .sc-clam-lip { animation: sc-clam-wave 3.4s ease-in-out infinite alternate; }
+@keyframes sc-clam-wave { from { transform: scaleY(0.96); } to { transform: scaleY(1.05); } }
+.sc-clam.is-filtre .sc-clam-flow { opacity: 1; }
+.sc-clam-drop { animation: sc-clam-drip 6s linear infinite var(--d); }
+@keyframes sc-clam-drip { 0% { transform: translate(230px, calc(40px + var(--y))); opacity: 0; } 8% { opacity: 1; } 26% { transform: translate(calc(290px + var(--y) * 0.4), 200px); } 44%, 48% { transform: translate(calc(236px + var(--y)), calc(320px + var(--y))); } 60% { transform: translate(300px, 340px); } 72% { transform: translate(calc(366px - var(--y)), 300px); } 84% { transform: translate(calc(312px + var(--y) * 0.4), 200px); opacity: 1; } 100% { transform: translate(390px, calc(30px + var(--y))); opacity: 0; } }
+.sc-clam-bit { animation: sc-clam-keep 6s linear infinite var(--d); }
+@keyframes sc-clam-keep { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.sc-clam.is-ombre .sc-clam-shade { animation: sc-pass 7s ease-in-out infinite; }
+.sc-clam.is-ombre .sc-clam-half { animation: sc-clam-shut 7s ease-in-out infinite; }
+@keyframes sc-clam-shut { 0%, 30%, 94%, 100% { transform: none; } 42%, 76% { transform: rotate(26deg); } }
+.sc-clam.is-ombre .sc-clam-lip { animation: sc-clam-tuck 7s ease-in-out infinite; }
+@keyframes sc-clam-tuck { 0%, 28%, 96%, 100% { transform: none; } 38%, 78% { transform: scale(0.34); } }
+.sc-clam.is-ombre .sc-clam-inside { animation: sc-clam-squeeze 7s ease-in-out infinite; }
+@keyframes sc-clam-squeeze { 0%, 30%, 94%, 100% { transform: none; } 42%, 76% { transform: scaleX(0.42); } }
+.sc-clam.is-ombre .sc-clam-eye { animation: sc-clam-alert 7s linear infinite; }
+@keyframes sc-clam-alert { 0%, 18%, 34%, 100% { fill: #0b1f33; } 24%, 30% { fill: #ffd23f; } }
+.sc-clam.is-ombre ~ .sc-spot { animation: sc-clam-hide 7s linear infinite; }
+@keyframes sc-clam-hide { 0%, 30% { opacity: 1; } 35%, 92% { opacity: 0; } 100% { opacity: 1; } }
+.sc-her.is-rentre ~ .sc-spot { animation: sc-her-dim 7s linear infinite; }
+@keyframes sc-her-dim { 0%, 22% { opacity: 1; } 27%, 92% { opacity: 0; } 100% { opacity: 1; } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }

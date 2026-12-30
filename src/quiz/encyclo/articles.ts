@@ -239,7 +239,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     portrait: 'Une grande tortue à la carapace ovale. Elle nage lentement et vit seule. Ses poumons sont dans son dos, juste sous la carapace.',
     role: 'Elle broute les algues et les herbiers. C’est la seule tortue marine qui vient pondre sur les plages de La Réunion.',
     good: 'Elle vient manger ici : les herbiers sont en bon état.',
-    bad: 'Elle est en danger : la pollution abîme les herbiers dont elle a besoin.',
+    bad: 'Elle reste fragile : la pollution abîme les herbiers, et elle avale parfois du plastique.',
     gesture: 'Je la regarde de loin, sans la toucher ni la suivre.',
     questions: [
       { tab: 'portrait', prompt: 'Où sont les poumons de la tortue ?', answer: 'Dans son dos, sous la carapace', wrong: ['Dans ses pattes', 'Dans sa queue', 'Elle n’en a pas'] },
@@ -280,6 +280,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     good: 'Elle se repose ici : les fonds de sable sont en bon état.',
     bad: 'Elle est vulnérable : elle a besoin de fonds de sable bien préservés.',
     gesture: 'Je l’admire sans la toucher : elle se sert de son aiguillon pour se défendre.',
+    danger: 'Son aiguillon est venimeux. En cas de piqûre : sortir de l’eau, prévenir un adulte et appeler le 15.',
     questions: [
       { tab: 'portrait', prompt: 'Pourquoi l’appelle-t-on « raie fouet » ?', answer: 'Sa queue est longue et fine', wrong: ['Elle fait du bruit', 'Elle est très rapide', 'Elle a des rayures'] },
       { tab: 'role', prompt: 'Où cherche-t-elle ses proies ?', answer: 'Dans le sable', wrong: ['Dans les arbres', 'À la surface', 'Dans les grottes'] },
@@ -292,7 +293,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     portrait: 'Une grande raie sombre à taches blanches. Elle bat des nageoires comme un oiseau : on dirait qu’elle vole sous l’eau.',
     role: 'Elle se nourrit de coquillages. Elle vit seule ou en petit groupe.',
     good: 'Elle est là : le lagon est calme et riche en nourriture.',
-    bad: 'Elle est classée « En danger » sur la liste rouge des espèces menacées.',
+    bad: 'Elle fait partie des espèces menacées dans le monde.',
     gesture: 'Je reste immobile et je la laisse passer.',
     questions: [
       { tab: 'portrait', prompt: 'Comment se déplace-t-elle ?', answer: 'En battant des nageoires, comme des ailes', wrong: ['En rampant', 'En sautant', 'En roulant sur le sable'] },

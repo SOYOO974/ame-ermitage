@@ -396,7 +396,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     portrait: 'Rayé de rouge et de blanc, avec de longues nageoires en éventail. Il est magnifique… et bien armé.',
     role: 'Il ouvre ses nageoires pour coincer ses proies contre le récif, puis les aspire d’un coup.',
     gesture: 'Je l’admire de loin, sans jamais tendre la main.',
-    danger: 'Ses épines sont venimeuses : la piqûre fait très mal.',
+    danger: 'Ses épines sont venimeuses : la piqûre fait très mal. En cas de piqûre : sortir de l’eau, prévenir un adulte et appeler le 15.',
     questions: [
       { tab: 'role', prompt: 'À quoi servent ses grandes nageoires ?', answer: 'À coincer ses proies', wrong: ['À voler', 'À creuser', 'À se cacher du soleil'] },
       { tab: 'portrait', prompt: 'Quelles sont ses couleurs ?', answer: 'Rouge et blanc', wrong: ['Vert et jaune', 'Bleu et noir', 'Tout gris'] },
@@ -794,7 +794,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'crabe-corail': {
     name: 'Crabe du corail',
     scientific: 'Trapezia bidentata',
-    credit: 'Jan Ebr &amp; Ivana Ebrová (CC BY)',
+    credit: 'Jan Ebr & Ivana Ebrová (CC BY)',
     kind: 'animal',
     size: '1 à 2 cm',
     food: 'Le mucus que produit le corail',
@@ -985,14 +985,14 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'physalie': {
     name: 'Physalie',
     scientific: 'Physalia physalis',
-    credit: 'Jan Ebr &amp; Ivana Ebrová (CC BY)',
+    credit: 'Jan Ebr & Ivana Ebrová (CC BY)',
     kind: 'animal',
     size: 'Flotteur de 10 à 15 cm, filaments de plusieurs mètres',
     food: 'Petits poissons et larves',
     portrait: 'Un petit ballon bleu et rose qui flotte, poussé par le vent. Ce n’est pas une méduse : c’est toute une équipe de petits animaux collés ensemble !',
     role: 'Elle dérive au large et pêche avec ses très longs filaments.',
     gesture: 'Si j’en vois une sur la plage, je préviens les autres et je ne la touche pas.',
-    danger: 'Très urticante, même échouée et sèche sur la plage.',
+    danger: 'Très urticante, même échouée et sèche sur la plage. En cas de piqûre : sortir de l’eau, prévenir un adulte, rincer à l’eau de mer sans frotter, jamais à l’eau douce. Si la personne se sent mal : appeler le 15.',
     questions: [
       { tab: 'portrait', prompt: 'La physalie, c’est…', answer: 'Une équipe de petits animaux', wrong: ['Un ballon perdu', 'Une algue', 'Un poisson'] },
       { tab: 'geste', prompt: 'J’en vois une sur la plage. Que faire ?', answer: 'Prévenir les autres sans la toucher', wrong: ['La remettre à l’eau à la main', 'Marcher dessus', 'La garder'] },

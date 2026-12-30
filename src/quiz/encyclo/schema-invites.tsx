@@ -1,8 +1,8 @@
-// Schémas des animaux qui ne sont pas des poissons : zourite, tortues marines (2 fiches), étoiles de mer (3 fiches).
+// Schémas des animaux qui ne sont pas des poissons : zourite, tortues marines (2 fiches), étoiles de mer (3 fiches), bernard-l'ermite, bénitier.
 // Tortues : un dessin commun, une entrée par espèce dans TURTLES. Étoiles à cinq bras : une entrée par espèce dans STARS.
 // Couronne d'épines : son propre dessin, avec les animations des étoiles.
 import type { CSSProperties } from 'react';
-import { EyeOff, Footprints, Moon, Scissors, ShieldAlert, TriangleAlert, Users, Utensils, Wind } from 'lucide-react';
+import { Droplets, EyeOff, Footprints, House, Moon, Scissors, ShieldAlert, Sun, TriangleAlert, Users, Utensils, Wind } from 'lucide-react';
 import type { Schema, SchemaMode, SchemaPart } from './schemas';
 
 const css = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -18,7 +18,7 @@ const sand = <path d="M-700 510q350 20 700 4 150-14 300-2t300-4q350-16 700 0v52H
 /* ---------- Zourite ---------- */
 
 /** Un bras effilé le long d'une courbe de Bézier, avec ses ventouses du côté `side`. */
-const arm = (p: [Pt, Pt, Pt, Pt], side: 1 | -1) => {
+const arm = (p: [Pt, Pt, Pt, Pt], side: 1 | -1, from = 21, to = 4) => {
   const at = (t: number) => {
     const u = 1 - t;
     const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
@@ -26,7 +26,7 @@ const arm = (p: [Pt, Pt, Pt, Pt], side: 1 | -1) => {
     const sum = (w: number[], i: 0 | 1) => w.reduce((s, v, j) => s + v * p[j][i], 0);
     const [dx, dy] = [sum(d, 0), sum(d, 1)];
     const l = Math.hypot(dx, dy) || 1;
-    return { x: sum(k, 0), y: sum(k, 1), nx: -dy / l, ny: dx / l, w: 21 - 17 * t };
+    return { x: sum(k, 0), y: sum(k, 1), nx: -dy / l, ny: dx / l, w: from + (to - from) * t };
   };
   const pts = Array.from({ length: 17 }, (_, i) => at(i / 16));
   const edge = (s: number) => pts.map((q) => `${n1(q.x + q.nx * q.w * s)} ${n1(q.y + q.ny * q.w * s)}`);
@@ -744,9 +744,267 @@ const CROWN: Schema = {
   ],
 };
 
+/* ---------- Bernard-l'ermite ---------- */
+
+/** Les tours de la coquille, de la pointe vers l'ouverture. */
+const shell = (body: string, band: string) => (
+  <g stroke={INK} strokeWidth="5" fill={body}>
+    <ellipse cx="546" cy="112" rx="26" ry="19" transform="rotate(-40 546 112)" />
+    <ellipse cx="518" cy="148" rx="55" ry="40" transform="rotate(-38 518 148)" />
+    <ellipse cx="470" cy="206" rx="98" ry="72" transform="rotate(-36 470 206)" />
+    <ellipse cx="392" cy="312" rx="178" ry="136" transform="rotate(-14 392 312)" />
+    <path d="M540 168q-30-14-52-40M536 262q-60-16-104-76M548 356q-30 60-110 82M286 226q40-28 92-32" fill="none" stroke={band} strokeWidth="11" strokeLinecap="round" />
+  </g>
+);
+const BELLY = arm([[204, 346], [370, 160], [590, 322], [420, 376]], 1, 47, 13);
+
+const hermit: Schema['draw'] = (mode, P) => (
+  <g className={`sc-her is-${mode}`}>
+    {sand}
+    <g className="sc-her-hunter" fill="#0d4a63" pointerEvents="none">
+      <path d="M-410 250q120-120 330-20 30 14 40 26l-70 14 62 22q-150 110-362-42z" />
+      <circle cx="-130" cy="230" r="9" fill="#fff" />
+    </g>
+    <g className="sc-her-shell">
+      {P({
+        id: 'coquille',
+        children: (
+          <>
+            {shell('#e8c48e', '#b9763f')}
+            <ellipse cx="238" cy="342" rx="40" ry="84" fill="#5a3a26" stroke={INK} strokeWidth="5" transform="rotate(8 238 342)" />
+          </>
+        ),
+      })}
+      <path d="M262 330Q276 238 384 226 506 222 520 306 514 392 400 404 288 408 262 330z" fill="#ffe9dc" stroke={INK} strokeWidth="4" />
+      <path d="M344 388Q356 330 420 290" fill="none" stroke={INK} strokeWidth="25" strokeLinecap="round" />
+      <path d="M344 388Q356 330 420 290" fill="none" stroke="#e8c48e" strokeWidth="18" strokeLinecap="round" />
+    </g>
+    <g className="sc-her-new" pointerEvents="none">
+      <g transform="translate(-50 -54) scale(1.14)">
+        {shell('#c9d6d0', '#6f8f96')}
+        <ellipse cx="238" cy="342" rx="40" ry="84" fill="#3b4a4e" stroke={INK} strokeWidth="5" transform="rotate(8 238 342)" />
+        <path d="M262 330Q276 238 384 226 506 222 520 306 514 392 400 404 288 408 262 330z" fill="#ffe9dc" stroke={INK} strokeWidth="4" />
+      </g>
+    </g>
+    <g className="sc-her-belly">
+      {P({
+        id: 'ventre',
+        children: (
+          <>
+            <path d={BELLY.d} fill="#f6a99a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+            <path d="M308 244q16 28 14 52M362 230q8 26-2 48M418 236q-6 22-22 38M462 268q-18 14-36 18M478 314q-20-6-34-14" fill="none" stroke="#d97f70" strokeWidth="5" strokeLinecap="round" />
+          </>
+        ),
+      })}
+      {P({
+        id: 'crochets',
+        children: (
+          <>
+            <circle cx="408" cy="374" r="32" fill="transparent" />
+            <path d="M430 364Q398 352 376 366 366 384 384 394 386 380 404 382 398 394 408 404 428 398 432 384z" fill="#c4553f" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+          </>
+        ),
+      })}
+    </g>
+    {/* L'avant du corps rentre dans l'ouverture : tout ce qui la dépasse est caché. */}
+    <clipPath id="sc-her-clip">
+      <path d="M-900-900H296V900H-900z" />
+    </clipPath>
+    <g clipPath="url(#sc-her-clip)">
+      <g className="sc-her-front">
+        {[[236, 372, 0], [206, 380, -0.5], [178, 380, -1]].map(([x, y, d]) => (
+          <g key={x} className="sc-her-leg" style={css({ '--d': `${d}s` })}>
+            <path d={`M${x} ${y}Q${x - 26} ${y + 30} ${x - 52} ${y + 36}L${x - 84} 508`} fill="none" stroke={INK} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M${x} ${y}Q${x - 26} ${y + 30} ${x - 52} ${y + 36}L${x - 84} 508`} fill="none" stroke="#d2583c" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M${x - 58} ${y + 58}l-12 34`} stroke="#fff3df" strokeWidth="6" strokeLinecap="round" />
+          </g>
+        ))}
+        {P({
+          id: 'antennes',
+          children: (
+            <>
+              <path className="sc-her-feel" d="M158 312Q90 270 40 160M164 306Q120 220 130 110" fill="none" stroke={INK} strokeWidth="10" strokeLinecap="round" />
+              <path className="sc-her-feel" d="M158 312Q90 270 40 160M164 306Q120 220 130 110" fill="none" stroke="#f0a24a" strokeWidth="5" strokeLinecap="round" />
+            </>
+          ),
+        })}
+        <path d="M282 290Q220 268 172 298 146 318 150 350 160 388 210 396 260 398 290 386z" fill="#e2694a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+        <path d="M250 288q-18 46-6 104" fill="none" stroke="#b8432c" strokeWidth="5" strokeLinecap="round" />
+        {P({
+          id: 'yeux',
+          children: (
+            <>
+              <path d="M196 294L190 236M170 304L156 250" stroke={INK} strokeWidth="19" strokeLinecap="round" />
+              <path d="M196 294L190 236M170 304L156 250" stroke="#fff3df" strokeWidth="11" strokeLinecap="round" />
+              <ellipse cx="189" cy="228" rx="14" ry="16" fill={INK} />
+              <ellipse cx="154" cy="242" rx="14" ry="16" fill={INK} />
+              <circle cx="185" cy="222" r="4.5" fill="#fff" />
+              <circle cx="150" cy="236" r="4.5" fill="#fff" />
+            </>
+          ),
+        })}
+        {P({
+          id: 'pinces',
+          children: (
+            <>
+              <g className="sc-her-small">
+                <path d="M170 340Q140 330 122 346" fill="none" stroke={INK} strokeWidth="24" strokeLinecap="round" />
+                <path d="M170 340Q140 330 122 346" fill="none" stroke="#e2694a" strokeWidth="16" strokeLinecap="round" />
+                <path d="M132 334Q104 322 84 340L108 346 90 356Q112 368 134 356z" fill="#f4e3d0" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+              </g>
+            </>
+          ),
+        })}
+      </g>
+    </g>
+    {/* La grosse pince reste devant : c'est elle qui ferme la porte. */}
+    {P({
+      id: 'pinces',
+      children: (
+        <>
+          <g className="sc-her-arm">
+            <path d="M190 366Q150 400 118 398" fill="none" stroke={INK} strokeWidth="36" strokeLinecap="round" />
+            <path d="M190 366Q150 400 118 398" fill="none" stroke="#e2694a" strokeWidth="27" strokeLinecap="round" />
+          </g>
+          <g className="sc-her-big">
+            <path d="M132 366Q74 344 22 384 14 396 22 404L66 400 74 412Q60 438 82 446 130 448 144 412z" fill="#fff3df" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+            <path className="sc-her-thumb" d="M70 404L24 410Q26 440 80 446 92 424 70 404z" fill="#fff3df" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+            <path d="M106 376q12 14 6 36" fill="none" stroke="#e2694a" strokeWidth="6" strokeLinecap="round" />
+          </g>
+        </>
+      ),
+    })}
+    <g className="sc-her-crumb" pointerEvents="none">
+      <path d="M-14 2L-4-10 12-8 14 6 0 12z" fill="#6d8f4a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+    </g>
+  </g>
+);
+
+const HERMIT: Schema = {
+  title: 'Une maison à la bonne taille',
+  draw: hermit,
+  parts: [
+    { id: 'coquille', name: 'La coquille', x: 500, y: 166, text: 'Elle a été fabriquée par un escargot de mer, mort depuis. Le bernard-l’ermite ne sait pas en construire : il doit en trouver une vide.' },
+    { id: 'ventre', name: 'Le ventre mou', x: 346, y: 252, text: 'Il n’a pas de carapace à cet endroit. Il est enroulé, comme l’intérieur de la coquille : il s’y glisse parfaitement.' },
+    { id: 'crochets', name: 'Les crochets', x: 446, y: 412, text: 'Au bout du ventre, de petits crochets s’agrippent au centre de la coquille. C’est très difficile de le faire sortir : on ne tire jamais dessus !' },
+    { id: 'pinces', name: 'Les pinces', x: 44, y: 440, text: 'Elles attrapent et découpent la nourriture. Quand il rentre chez lui, la plus grosse bouche l’entrée, comme une porte.' },
+    { id: 'yeux', name: 'Les yeux', x: 222, y: 204, text: 'Ils sont au bout de deux petites tiges. Il surveille tout autour de lui, même avec le corps à l’abri.' },
+    { id: 'antennes', name: 'Les antennes', x: 74, y: 190, text: 'Elles touchent et sentent ce qui l’entoure. Elles l’aident à trouver à manger.' },
+  ],
+  modes: [
+    { id: 'marche', label: 'Il nettoie', icon: Utensils, water: DAY, text: 'Il se promène avec sa maison sur le dos. Il ramasse les débris avec ses pinces et les mange.' },
+    { id: 'rentre', label: 'Un danger !', icon: ShieldAlert, water: DUSK, text: 'Hop ! Il rentre tout entier dans sa coquille. Sa grosse pince ferme la porte, et le chasseur repart.' },
+    { id: 'demenage', label: 'Il déménage', icon: House, water: DAY, text: 'Il a grandi : sa coquille est trop petite. Il sort et se glisse très vite dans une plus grande. Voilà pourquoi je laisse les coquillages vides sur la plage.' },
+  ],
+};
+
+/* ---------- Bénitier ---------- */
+
+const CLAM_EYES: Pt[] = [[52, 196], [72, 170], [104, 152], [140, 158], [176, 150], [210, 170], [246, 180]];
+const CLAM_ALGAE = Array.from({ length: 30 }, (_, i) => ({ x: 70 + ((i * 0.7548777) % 1) * 190, y: 182 + ((i * 0.5698403) % 1) * 44, d: ((i * 7) % 20) / 10 }));
+
+const clam: Schema['draw'] = (mode, P) => {
+  /** Une moitié : la coquille et le bord du manteau. L'autre est son reflet. */
+  const half = (
+    <g className="sc-clam-half">
+      <path d="M300 482Q146 466 92 338 72 262 90 190L134 200Q124 268 146 328 190 432 300 446z" fill="#f3ead6" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M96 238q12 6 26 2M94 280q14 8 32 2M104 326q14 6 32-4M130 380q14 2 26-10M176 430q10-2 18-16" fill="none" stroke="#cbb98f" strokeWidth="7" strokeLinecap="round" />
+      <g className="sc-clam-lip">
+        {P({ id: 'manteau', children: <path d="M52 218Q28 176 72 164 100 134 142 156 184 134 214 166 262 164 282 212 288 246 250 242 216 266 186 238 150 256 124 232 80 246 52 218z" fill="#2f7fd0" stroke={INK} strokeWidth="5" strokeLinejoin="round" /> })}
+        <path d="M66 206Q84 180 108 186T160 184 214 192 262 212" fill="none" stroke="#7fd6e6" strokeWidth="7" strokeLinecap="round" pointerEvents="none" />
+        {P({
+          id: 'algues',
+          children: CLAM_ALGAE.map((a) => <circle key={a.x} cx={a.x} cy={a.y} r="5.5" className="sc-clam-alga" style={css({ '--d': `${a.d}s` })} />),
+        })}
+        {P({
+          id: 'yeux',
+          children: CLAM_EYES.map(([x, y]) => (
+            <g key={x}>
+              <circle cx={x} cy={y} r="17" fill="transparent" />
+              <circle className="sc-clam-eye" cx={x} cy={y} r="6.5" fill="#0b1f33" stroke="#fff" strokeWidth="3" />
+            </g>
+          )),
+        })}
+      </g>
+    </g>
+  );
+  return (
+    <g className={`sc-clam is-${mode}`}>
+      <g className="sc-sun sc-clam-sun" stroke="#fff3b8" strokeWidth="14" strokeLinecap="round" opacity="0.7" pointerEvents="none">
+        <path d="M120-20l26 110M240-40l14 120M360-40l-14 120M480-20l-26 110" />
+      </g>
+      <g className="sc-clam-shade" fill="#031c2b" pointerEvents="none">
+        <path d="M150 60q80-52 190 0l54-30-14 40 14 40-54-30q-110 52-190-20z" />
+      </g>
+      <path d="M-900 380Q-300 300 58 322 96 440 200 480 300 504 400 480 504 440 542 322 900 300 1500 380V560H-900z" fill="#b9a68c" stroke="#8a7a66" strokeWidth="4" />
+      <path d="M-40 400h40M20 460h40M560 400h34M530 476h46M90 520h50M440 524h54" stroke="#8a7a66" strokeWidth="7" strokeLinecap="round" />
+      {P({
+        id: 'fils',
+        children: (
+          <>
+            <path d="M268 478h64v60h-64z" fill="transparent" />
+            <path d="M284 474q-14 28-26 54M292 476q-8 30-10 58M300 476v60M308 476q8 30 10 58M316 474q14 28 26 54" fill="none" stroke="#5d3f1e" strokeWidth="6" strokeLinecap="round" />
+          </>
+        ),
+      })}
+      <g className="sc-clam-inside">
+        <path d="M130 226Q124 316 168 374 226 450 300 450 374 450 432 374 476 316 470 226 300 268 130 226z" fill="#ffe9dc" stroke={INK} strokeWidth="4" />
+        {P({
+          id: 'branchies',
+          children: [0, 1].map((s) => (
+            <g key={s} transform={s ? 'translate(600 0) scale(-1 1)' : undefined}>
+              <path d="M160 268Q196 262 250 282L254 376Q208 392 180 354 158 316 160 268z" fill="#e9a08e" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+              <path d="M176 278v58M192 278v84M208 280v94M224 284v94M240 288v88" stroke="#b9473d" strokeWidth="6" strokeLinecap="round" />
+            </g>
+          )),
+        })}
+        {P({
+          id: 'muscle',
+          children: (
+            <>
+              <ellipse cx="300" cy="398" rx="54" ry="34" fill="#f7d9a8" stroke={INK} strokeWidth="4" />
+              <path d="M258 390h84M254 402h92M264 414h72" stroke="#c9975a" strokeWidth="5" strokeLinecap="round" />
+            </>
+          ),
+        })}
+      </g>
+      {half}
+      <g transform="translate(600 0) scale(-1 1)">{half}</g>
+      <g className="sc-clam-flow" pointerEvents="none">
+        {Array.from({ length: 10 }, (_, i) => (
+          <g key={i} className="sc-clam-drop" style={css({ '--d': `${-i * 0.6}s`, '--y': `${((i * 7) % 5) * 9 - 18}px` })}>
+            <circle r="8" fill="#d8f7ff" stroke={INK} strokeWidth="2.5" />
+            <circle className="sc-clam-bit" r="4.5" fill="#6d8f4a" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+};
+
+const CLAM: Schema = {
+  title: 'Le coquillage qui aime le soleil',
+  draw: clam,
+  parts: [
+    { id: 'manteau', name: 'Le manteau', x: 40, y: 244, text: 'Cette peau colorée déborde de la coquille pour profiter de la lumière. Bleue, verte ou brune : chaque bénitier a ses dessins.' },
+    { id: 'algues', name: 'Les micro-algues', x: 398, y: 214, text: 'Elles vivent par millions dans le manteau. Avec le soleil, elles fabriquent du sucre et le partagent avec lui.' },
+    { id: 'yeux', name: 'Les petits yeux', x: 136, y: 116, text: 'Le bord du manteau en porte plein ! Ils ne voient pas les détails, mais ils sentent les ombres qui passent.' },
+    { id: 'branchies', name: 'Les branchies', x: 206, y: 326, text: 'Elles servent à deux choses : prendre l’oxygène de l’eau, et retenir le plancton, comme une passoire.' },
+    { id: 'muscle', name: 'Le muscle', x: 372, y: 424, text: 'Il relie les deux moitiés de la coquille. Quand il se serre, elle se ferme.', danger: 'Je ne mets jamais les doigts dedans : il peut se refermer dessus.' },
+    { id: 'fils', name: 'Les fils', x: 226, y: 526, text: 'Des fils très solides l’attachent à la roche. Il reste au même endroit toute sa vie : si on l’arrache, il peut mourir.' },
+  ],
+  modes: [
+    { id: 'soleil', label: 'Au soleil', icon: Sun, water: DAY, text: 'Il s’ouvre et étale son manteau. Les micro-algues reçoivent la lumière : elles préparent une grande partie de son repas.' },
+    { id: 'filtre', label: 'Il filtre', icon: Droplets, water: DAY, text: 'Suis les gouttes : l’eau entre, les branchies gardent le plancton, et l’eau ressort plus propre.' },
+    { id: 'ombre', label: 'Une ombre !', icon: TriangleAlert, water: DUSK, text: 'Ses petits yeux sentent l’ombre. Il rentre son manteau et se referme. Mais fermé, il ne reçoit plus de lumière : je ne lui fais pas d’ombre exprès.' },
+  ],
+};
+
 export const OTHER_ANIMALS: Record<string, Schema> = {
   zourite: OCTOPUS,
   'acanthaster-couronne-epines': CROWN,
+  'bernard-l-ermite': HERMIT,
+  benitier: CLAM,
   ...Object.fromEntries(Object.entries(TURTLES).map(([id, look]) => [id, seaTurtle(look)])),
   ...Object.fromEntries(Object.entries(STARS).map(([id, look]) => [id, seaStar(look)])),
 };
