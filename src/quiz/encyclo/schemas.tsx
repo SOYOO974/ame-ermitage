@@ -5,11 +5,15 @@
 // Zourite, tortues, étoiles de mer : schema-invites.tsx. Cône, physalie, anémone, raies : schema-piquants.tsx.
 // Dauphins, baleine à bosse, cachalot : schema-geants.tsx. Hippocampe, holothurie, calmar : schema-fond.tsx. Crabes, langouste : schema-crustaces.tsx.
 // Triton, lambis, porcelaine : schema-coquillages.tsx. Crevette-mante, crevette boxeuse : schema-crevettes.tsx. Oiseaux : schema-oiseaux.tsx.
+// Autres poissons : schema-poissons-plus.tsx. Autres coraux, éponges : schema-coraux.tsx. Plantes et algues : schema-plantes.tsx.
+// Petits animaux du fond, sable, vase, débris : schema-petits.tsx (outils communs dans schema-outils.tsx).
 // Ajouter un schéma : une entrée dans SCHEMAS. Le cadre du dessin est toujours 600 × 560.
 import type { CSSProperties, ReactNode } from 'react';
 import { Moon, Sun, Thermometer, TriangleAlert, Utensils, Waves, type LucideIcon } from 'lucide-react';
+import { CORALS } from './schema-coraux';
 import { BIG_SHELLS } from './schema-coquillages';
 import { BIRDS } from './schema-oiseaux';
+import { MORE_FISH } from './schema-poissons-plus';
 import { SHRIMPS } from './schema-crevettes';
 import { CRUSTACEANS } from './schema-crustaces';
 import { DEFENSE_FISH } from './schema-defenses';
@@ -18,6 +22,8 @@ import { GIANTS } from './schema-geants';
 import { OTHER_ANIMALS } from './schema-invites';
 import { SPECIAL_FISH } from './schema-particuliers';
 import { STINGERS } from './schema-piquants';
+import { SMALL_LIFE } from './schema-petits';
+import { PLANTS } from './schema-plantes';
 import { TYPE_FISH } from './schema-poisson';
 
 export interface SchemaPart {
@@ -307,6 +313,10 @@ export const SCHEMAS: Record<string, Schema> = {
   ...BIG_SHELLS,
   ...SHRIMPS,
   ...BIRDS,
+  ...MORE_FISH,
+  ...CORALS,
+  ...PLANTS,
+  ...SMALL_LIFE,
   'corail-dur-acropora': {
     title: 'Un corail, vu de tout près',
     draw: polyp,

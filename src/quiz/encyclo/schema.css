@@ -1042,6 +1042,22 @@
 .sc-her.is-alerte ~ .sc-spot { animation: sc-her-hide2 7s linear infinite; }
 @keyframes sc-her-hide2 { 0%, 52% { opacity: 1; } 56%, 93% { opacity: 0; } 100% { opacity: 1; } }
 
+/* Mouvements réglables des schémas par familles (schema-outils.tsx). */
+.sg-alt, .sg-act, .sg-show, .sg-hide, .sg-grow { transform-origin: var(--o, 300px 285px); }
+.sg-alt { animation: sg-alt var(--t, 3s) ease-in-out infinite alternate var(--d, 0s); }
+@keyframes sg-alt { from { transform: none; } to { transform: var(--m); } }
+.sg-act { animation: sg-act var(--t, 6s) ease-in-out infinite var(--d, 0s); }
+@keyframes sg-act { 0%, 28%, 96%, 100% { transform: none; } 48%, 70% { transform: var(--m); } }
+.sg-show { animation: sg-show var(--t, 6s) linear infinite var(--d, 0s); }
+@keyframes sg-show { 0%, 40%, 78%, 100% { opacity: 0; } 46%, 72% { opacity: 1; } }
+.sg-hide { animation: sg-hide var(--t, 6s) linear infinite var(--d, 0s); }
+@keyframes sg-hide { 0%, 40%, 78%, 100% { opacity: 1; } 46%, 72% { opacity: 0; } }
+.sg-grow { animation: sg-grow var(--t, 8s) ease-in-out infinite var(--d, 0s); }
+@keyframes sg-grow { 0% { transform: var(--m, scale(0.05)); opacity: 1; } 55%, 92% { transform: none; opacity: 1; } 97% { transform: none; opacity: 0; } 98%, 100% { transform: var(--m, scale(0.05)); opacity: 0; } }
+.sg-pass { animation: sg-pass var(--t, 7s) ease-in-out infinite var(--d, 0s); }
+@keyframes sg-pass { 0% { transform: var(--a); opacity: 0; } 12% { opacity: 1; } 50% { transform: var(--b); opacity: 1; } 88% { opacity: 1; } 100% { transform: var(--c); opacity: 0; } }
+.sg-placed ~ .sc-spot { opacity: 0; }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
