@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Eye, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
 import { TimerPill } from '../PlayTimer';
 import { ARTICLES, infoOf, KIND_LABEL, linksOf, type Tab } from './articles';
+import { CarnetView, SightView } from './Carnet';
+import { useCarnet, type Note, type PlaceId } from './notes';
 import { Challenge } from './Challenge';
 import { Loupe } from './Loupe';
 import { Scene } from './Scene';
@@ -39,6 +41,10 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
   const [trail, setTrail] = useState<string[]>([]);
   const openId = trail[trail.length - 1] ?? null;
   const [full, setFull] = useState(false);
+  /** Carnet « Je l'ai vu ». Une fiche ouverte depuis le carnet le recouvre : la fermer y ramène. */
+  const [carnetOpen, setCarnetOpen] = useState(false);
+  const carnet = useCarnet();
+  const spotted = new Set(carnet.notes.map((n) => n.id));
 
   // La page du jeu ne doit pas défiler derrière l'encyclopédie.
   useEffect(() => {
@@ -57,13 +63,17 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTrail((t) => (t.length ? t.slice(0, -1) : t));
-      if (!openId && e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, PAGES.length - 1));
-      if (!openId && e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
+      if (e.key === 'Escape') {
+        if (openId) setTrail((t) => t.slice(0, -1));
+        else setCarnetOpen(false);
+      }
+      if (openId || carnetOpen) return;
+      if (e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, PAGES.length - 1));
+      if (e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openId]);
+  }, [openId, carnetOpen]);
 
   // Glisser d'une page à l'autre : le décor suit le doigt (écrit directement dans le style, sans re-rendu).
   const drag = useRef<{ id: number; x: number; dx: number } | null>(null);
@@ -152,10 +162,16 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
                               <Star fill="currentColor" strokeWidth={0} aria-hidden="true" />
                             </i>
                           )}
+                          {spotted.has(id) && (
+                            <i className="is-eye">
+                              <Eye aria-hidden="true" />
+                            </i>
+                          )}
                         </span>
                         <span className="en-bubble-name">
                           {infoOf(id).name}
                           {known && <span className="sr-only"> (fiche maîtrisée)</span>}
+                          {spotted.has(id) && <span className="sr-only"> (vu en vrai)</span>}
                         </span>
                       </button>
                     );
@@ -186,6 +202,13 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           <LogOut aria-hidden="true" />
           <span>Quitter</span>
         </button>
+        <button type="button" className="en-nav-carnet" {...tap(() => setCarnetOpen(true))}>
+          <BookOpen aria-hidden="true" />
+          <span>
+            Carnet
+            <small>{spotted.size} {spotted.size > 1 ? 'vus' : 'vu'}</small>
+          </span>
+        </button>
         {ZONES.map((z, i) => {
           const Icon = ZONE_ICON[z.id];
           const got = z.articles.filter((id) => mastered.includes(id)).length;
@@ -203,6 +226,8 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
         })}
       </nav>
 
+      {carnetOpen && !openId && <CarnetView notes={carnet.notes} onOpen={(id) => setTrail([id])} onClose={() => setCarnetOpen(false)} />}
+
       {openId && (
         <Sheet
           key={openId}
@@ -217,6 +242,15 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           }}
           onOpen={(id) => setTrail((t) => [...t, id])}
           onSwap={(id) => setTrail([id])}
+          notes={carnet.notes}
+          saved={carnet.saved}
+          onSeen={(place) => carnet.add(openId, place)}
+          onUnsee={carnet.remove}
+          onCarnet={() => {
+            setPage(pageOf(openId));
+            setTrail([]);
+            setCarnetOpen(true);
+          }}
         />
       )}
     </div>
@@ -232,14 +266,21 @@ interface SheetProps {
   onClose: () => void;
   onOpen: (id: string) => void;
   onSwap: (id: string) => void;
+  notes: Note[];
+  saved: boolean;
+  onSeen: (place: PlaceId) => void;
+  onUnsee: (note: Note) => void;
+  onCarnet: () => void;
 }
 
-function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, onSwap }: SheetProps) {
+function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, onSwap, notes, saved, onSeen, onUnsee, onCarnet }: SheetProps) {
   const article = ARTICLES[id];
   const info = infoOf(id);
   const [tab, setTab] = useState<Tab>('portrait');
   const schema = SCHEMAS[id];
   const [showSchema, setShowSchema] = useState(false);
+  const [sighting, setSighting] = useState(false);
+  const times = notes.filter((n) => n.id === id).length;
   const [quiz, setQuiz] = useState<'non' | 'oui' | 'relit'>('non');
   // Six liens au plus : tout tient à l'écran sans faire défiler.
   const links = linksOf(id).slice(0, 6);
@@ -257,14 +298,21 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
 
   return (
     <div className="en-sheet">
-      <div className={`en-sheet-photo${schema ? ' has-schema' : ''}`}>
+      <div className="en-sheet-photo has-schema">
         <Loupe src={info.image} alt={info.name} />
-        {schema && (
-          <button type="button" className="en-btn en-open-schema" {...tap(() => setShowSchema(true))}>
-            <Layers aria-hidden="true" />
-            <span>Comment ça marche ?</span>
+        <div className="en-photo-acts">
+          {schema && (
+            <button type="button" className="en-btn en-open-schema" {...tap(() => setShowSchema(true))}>
+              <Layers aria-hidden="true" />
+              <span>Comment ça marche ?</span>
+            </button>
+          )}
+          <button type="button" className="en-btn en-seen" {...tap(() => setSighting(true))}>
+            <Eye aria-hidden="true" />
+            <span>Je l’ai vu</span>
+            {times > 0 && <b aria-label={`noté ${times} fois`}>{times}</b>}
           </button>
-        )}
+        </div>
       </div>
 
       <div className="en-sheet-text">
@@ -367,6 +415,8 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
       </div>
 
       {schema && showSchema && <SchemaView schema={schema} name={info.name} onClose={() => setShowSchema(false)} />}
+
+      {sighting && <SightView id={id} notes={notes} saved={saved} onAdd={onSeen} onRemove={onUnsee} onCarnet={onCarnet} onClose={() => setSighting(false)} />}
 
       {/* Le défi reste monté pendant la relecture : on reprend là où on s'était arrêté. */}
       {quiz !== 'non' && (

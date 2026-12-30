@@ -1,6 +1,4 @@
 /* Schémas à toucher (SchemaView.tsx, schemas.tsx). Tailles en em, comme le reste de l'encyclopédie. */
-.en-open-schema { position: absolute; left: 50%; bottom: 1.1em; transform: translateX(-50%); font-size: 1.15em; background: #fbd679 !important; }
-.en-open-schema:active { transform: translate(-50%, 0.15em) !important; }
 .en-sheet-photo { position: relative; }
 .en-sheet-photo.has-schema .en-hint { bottom: auto; top: 1em; }
 
