@@ -99,6 +99,45 @@
 .is-dort .sc-cocoon { opacity: 1; }
 .is-dort .sc-fin { animation-duration: 4s; }
 
+/* Poisson type (schema-poisson.tsx) */
+.sc-tail, .sc-gill, .sc-lip { transform-box: fill-box; }
+.sc-tail { transform-origin: 0 50%; animation: sc-wag 0.9s ease-in-out infinite alternate; }
+@keyframes sc-wag { from { transform: scaleX(1); } to { transform: scaleX(0.72) skewY(4deg); } }
+.sc-gill { transform-origin: 0 50%; }
+.sc-lip { transform-origin: 100% 0; }
+.sc-flow, .sc-ripple, .sc-hunter { opacity: 0; pointer-events: none; }
+.is-respire .sc-flow { opacity: 1; }
+.is-respire .sc-flow circle { animation: sc-breathe 4.2s linear infinite var(--d); }
+@keyframes sc-breathe {
+  0% { transform: translate(-40px, calc(278px + var(--y) * 3)); fill: #d8f7ff; opacity: 0; }
+  12% { opacity: 1; }
+  32% { transform: translate(74px, 280px); fill: #d8f7ff; }
+  62% { transform: translate(206px, calc(288px + var(--y))); fill: #d8f7ff; }
+  70% { transform: translate(226px, calc(294px + var(--y))); fill: #5c8fa3; }
+  90% { opacity: 1; }
+  100% { transform: translate(350px, calc(382px + var(--y) * 3)); fill: #5c8fa3; opacity: 0; }
+}
+.is-respire .sc-gill { animation: sc-open 1.4s ease-in-out infinite alternate; }
+@keyframes sc-open { from { transform: scaleX(1); } to { transform: scaleX(0.35); } }
+.is-respire .sc-lip { animation: sc-gulp 1.4s ease-in-out infinite alternate-reverse; }
+@keyframes sc-gulp { from { transform: none; } to { transform: rotate(-20deg); } }
+.is-respire .sc-tail { animation-duration: 2.4s; }
+.is-nage .sc-type-fish { animation: sc-bob 3s ease-in-out infinite alternate; }
+/* Le chasseur arrive, l'eau bouge, la ligne latérale le sent, le poisson file : une seule horloge de 6 s. */
+.is-fuit .sc-hunter { animation: sc-hunt 6s ease-in-out infinite; }
+@keyframes sc-hunt { 0% { transform: translateX(300px); opacity: 0; } 30%, 52% { transform: translateX(-90px); opacity: 0.9; } 74%, 82% { transform: translateX(-480px); opacity: 0.9; } 90%, 100% { transform: translateX(-560px); opacity: 0; } }
+/* Le poisson parti, ses numéros s'effacent avec lui. Ils restent touchables. */
+.sc-type.is-fuit ~ .sc-spot { animation: sc-hide 6s linear infinite; }
+@keyframes sc-hide { 0%, 52% { opacity: 1; } 56%, 91% { opacity: 0; } 100% { opacity: 1; } }
+.is-fuit .sc-ripple { opacity: 1; }
+.is-fuit .sc-ripple path { opacity: 0; animation: sc-wave 6s linear infinite var(--d); }
+@keyframes sc-wave { 0%, 22% { transform: translateX(30px); opacity: 0; } 28% { opacity: 1; } 44% { transform: translateX(-110px); opacity: 0; } 100% { opacity: 0; } }
+.is-fuit .sc-line { animation: sc-feel 6s linear infinite; }
+@keyframes sc-feel { 0%, 30%, 58%, 100% { stroke: #fff; stroke-width: 6; } 36%, 44%, 52% { stroke: #ffd23f; stroke-width: 11; } 40%, 48% { stroke: #fff; stroke-width: 7; } }
+.is-fuit .sc-type-fish { animation: sc-flee 6s ease-in infinite; }
+@keyframes sc-flee { 0%, 52% { transform: none; opacity: 1; } 66% { transform: translateX(-760px); opacity: 1; } 67%, 90% { transform: translateX(-760px); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.is-fuit .sc-tail { animation-duration: 0.28s; }
+
 /* Oursin */
 .sc-spine { fill: #17102b; stroke: #7a68a8; stroke-width: 1.4; transform: rotate(var(--a)); transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .is-ombre .sc-spine { transform: rotate(var(--b)); }

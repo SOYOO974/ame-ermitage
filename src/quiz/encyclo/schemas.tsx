@@ -1,8 +1,10 @@
 // Schémas à toucher de l'encyclopédie : un dessin en coupe, des parties qui s'expliquent, trois situations qui l'animent.
-// PROTOTYPE sur 3 espèces. Dessins simplifiés, textes à faire relire (Mme Pavion, Nicolas, puis RNMR) avant diffusion.
+// Dessins simplifiés, textes à faire relire (Mme Pavion, Nicolas, puis RNMR) avant diffusion.
+// Poissons classiques : un dessin commun, dans schema-poisson.tsx.
 // Ajouter un schéma : une entrée dans SCHEMAS. Le cadre du dessin est toujours 600 × 560.
 import type { CSSProperties, ReactNode } from 'react';
 import { Moon, Sun, Thermometer, TriangleAlert, Utensils, Waves, type LucideIcon } from 'lucide-react';
+import { TYPE_FISH } from './schema-poisson';
 
 export interface SchemaPart {
   id: string;
@@ -280,6 +282,7 @@ const urchin: Schema['draw'] = (mode, P) => (
 );
 
 export const SCHEMAS: Record<string, Schema> = {
+  ...TYPE_FISH,
   'corail-dur-acropora': {
     title: 'Un corail, vu de tout près',
     draw: polyp,

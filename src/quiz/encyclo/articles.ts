@@ -648,6 +648,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     good: 'Il y en a juste assez pour garder les algues courtes.',
     bad: 'Trop peu : les algues envahissent tout. Trop : il manque des poissons pour les manger.',
     gesture: 'Je regarde où je pose les pieds et je porte des chaussures d’eau.',
+    danger: 'Ses piquants se cassent dans la peau et contiennent du venin. En cas de piqûre : sortir de l’eau et prévenir un adulte.',
     questions: [
       { tab: 'role', prompt: 'Pourquoi le compare-t-on à une tondeuse ?', answer: 'Il broute les algues', wrong: ['Il fait du bruit', 'Il a des roues', 'Il coupe le corail vivant'] },
       { tab: 'sante', prompt: 'Que se passe-t-il s’il y a trop peu d’oursins ?', answer: 'Les algues envahissent tout', wrong: ['Le sable disparaît', 'L’eau devient douce', 'Les coraux poussent plus vite'] },
