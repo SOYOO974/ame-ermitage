@@ -1,0 +1,141 @@
+/* Schémas à toucher (SchemaView.tsx, schemas.tsx). Tailles en em, comme le reste de l'encyclopédie. */
+.en-open-schema { position: absolute; left: 50%; bottom: 1.1em; transform: translateX(-50%); font-size: 1.15em; background: #fbd679 !important; }
+.en-open-schema:active { transform: translate(-50%, 0.15em) !important; }
+.en-sheet-photo { position: relative; }
+.en-sheet-photo.has-schema .en-hint { bottom: auto; top: 1em; }
+
+.en-schema {
+  position: absolute; inset: 0; z-index: 3; display: grid; background: #f7f5f0;
+  grid-template: 'art side' minmax(0, 1fr) 'bar bar' auto / minmax(0, 1.35fr) minmax(0, 1fr);
+  animation: en-in 0.22s ease-out;
+}
+.en-schema-art { grid-area: art; position: relative; overflow: hidden; }
+.en-schema-art .en-scene { overflow: visible; }
+.en-schema-side { grid-area: side; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 1em; padding: 1.4em 1.6em 0.8em; }
+.en-schema-side h3 { font-size: 2em; line-height: 1.05; text-wrap: balance; }
+.en-schema-say { flex: 1; display: flex; flex-direction: column; gap: 0.5em; animation: en-in 0.18s ease-out; }
+.en-schema-say h4 { display: flex; align-items: center; gap: 0.4em; font: 600 1.7em/1.1 Fredoka, 'Plus Jakarta Sans', sans-serif; color: #0a5d7a; }
+.en-schema-say p { font-size: 1.5em; line-height: 1.4; }
+.en-schema-say .is-danger { font-size: 1.25em; }
+.en-schema i { flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #06415c; color: #fff; font-style: normal; font-weight: 700; }
+.en-schema h4 i { font-size: 0.75em; background: #fbd679; color: #06324a; }
+.en-schema i svg:not(.en-scene) { width: 1em; height: 1em; }
+.en-schema-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+.en-schema-parts button { display: flex; align-items: center; gap: 0.6em; min-height: 3em; padding: 0.3em 0.8em; border-radius: 1em; background: #fff; box-shadow: inset 0 0 0 0.12em rgb(6 50 74 / 0.16); font-weight: 700; line-height: 1.15; text-align: left; touch-action: pan-y; }
+.en-schema-parts .is-on { background: #fbd679; box-shadow: none; }
+.en-schema-note { font-size: 0.95em; color: #46606e; }
+.en-schema-bar { grid-area: bar; display: flex; gap: 0.7em; padding: 0.7em 1em 0.8em; background: #06415c; font-size: 1.1em; }
+.en-schema-modes { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5em; }
+.en-schema-modes button { display: flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3.1em; padding: 0.3em 0.5em; border-radius: 1em; background: rgb(255 255 255 / 0.14); color: #fff; font: 600 1em/1.1 Fredoka, 'Plus Jakarta Sans', sans-serif; }
+.en-schema-modes .is-on { background: #fbd679; color: #06324a; }
+
+/* ---------- Dessin ---------- */
+.sc-part { cursor: pointer; }
+.sc-part.is-on { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #ffd23f); }
+.sc-spot { cursor: pointer; outline: none; }
+.sc-spot-dot { fill: #fff; stroke: #06324a; stroke-width: 4; }
+.sc-spot text { font: 700 23px Fredoka, 'Plus Jakarta Sans', sans-serif; fill: #06324a; }
+.sc-spot.is-seen .sc-spot-dot { fill: #bdebcf; }
+.sc-spot.is-on .sc-spot-dot { fill: #fbd679; r: 25px; }
+.sc-spot:focus-visible .sc-spot-dot { stroke: #dc4f33; stroke-width: 7; }
+
+/* Corail */
+.sc-body { fill: #d79a57; transition: fill 2.4s; }
+.sc-body-line { stroke: #d79a57; transition: stroke 2.4s; }
+.sc-tip { fill: #f3c98f; transition: fill 2.4s; }
+.sc-algae, .sc-algae-dot { fill: #6b4a12; }
+.sc-algae { transition: transform 2.2s ease-out var(--d), opacity 2.2s ease-in var(--d); }
+.sc-algae-dot { transition: opacity 1.6s; }
+.sc-tentacle { transform: rotate(var(--a)) scaleY(0.5); transition: transform 1.1s ease-in-out; }
+.sc-sun, .sc-night { opacity: 0; transition: opacity 0.8s; }
+.is-jour .sc-sun { opacity: 0.8; }
+.sc-polyp.is-jour .sc-algae { animation: sc-glow 2.4s ease-in-out infinite var(--d); }
+@keyframes sc-glow { 50% { fill: #e0a91f; } }
+.is-nuit .sc-tentacle { transform: rotate(var(--a)) scaleY(1); }
+.is-nuit .sc-tentacle > * { animation: sc-sway 3.6s ease-in-out infinite alternate var(--d); }
+@keyframes sc-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.is-nuit .sc-night { opacity: 1; }
+.sc-plankton { animation: sc-catch 5s ease-in infinite var(--d); }
+@keyframes sc-catch { 0% { transform: none; opacity: 0; } 12%, 45% { transform: translate(10px, 14px); opacity: 1; } 92% { transform: translate(var(--dx), var(--dy)); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 60px)); opacity: 0; } }
+.is-chaud .sc-body { fill: #fdf3ee; }
+.is-chaud .sc-body-line { stroke: #fdf3ee; }
+.is-chaud .sc-tip { fill: #fff; }
+.is-chaud .sc-algae { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+.is-chaud .sc-algae-dot { opacity: 0; }
+.is-chaud .sc-tentacle { transform: rotate(var(--a)) scaleY(0.32); }
+
+/* Poisson-perroquet */
+.sc-fin, .sc-jaw, .sc-mill-up, .sc-mill-down { transform-box: fill-box; }
+.sc-fin { transform-origin: 0 40%; animation: sc-flap 1.1s ease-in-out infinite alternate; }
+@keyframes sc-flap { from { transform: rotate(-14deg); } to { transform: rotate(24deg) scaleX(0.82); } }
+.sc-jaw { transform-origin: 100% 0; }
+.is-nage .sc-fish { animation: sc-bob 3s ease-in-out infinite alternate; }
+@keyframes sc-bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+.sc-morsel, .sc-cocoon { opacity: 0; pointer-events: none; }
+.sc-sand circle { opacity: 0; }
+/* Le trajet d'une bouchée : 9 s, tout le dessin suit la même horloge. */
+.is-mange .sc-morsel { animation: sc-bite 9s linear infinite; }
+@keyframes sc-bite {
+  0%, 4% { transform: translate(72px, 344px); opacity: 1; }
+  12% { transform: translate(98px, 302px); }
+  20%, 24% { transform: translate(200px, 322px); opacity: 1; }
+  38% { transform: translate(204px, 324px) scale(0.45); }
+  48% { transform: translate(340px, 326px) scale(0.4); }
+  53% { transform: translate(340px, 302px) scale(0.36); }
+  59% { transform: translate(262px, 312px) scale(0.32); }
+  63% { transform: translate(280px, 352px) scale(0.3); }
+  70% { transform: translate(352px, 356px) scale(0.28); }
+  76% { transform: translate(382px, 402px) scale(0.26); opacity: 1; }
+  78%, 100% { transform: translate(382px, 412px) scale(0.2); opacity: 0; }
+}
+.is-mange .sc-jaw { animation: sc-chew 9s linear infinite; }
+@keyframes sc-chew { 0%, 14%, 100% { transform: none; } 4%, 9% { transform: rotate(-24deg); } }
+.is-mange .sc-mill-up { animation: sc-mill 9s linear infinite; --m: 7px; }
+.is-mange .sc-mill-down { animation: sc-mill 9s linear infinite; --m: -7px; }
+@keyframes sc-mill { 0%, 22%, 26%, 30%, 34%, 38%, 100% { transform: none; } 24%, 28%, 32%, 36% { transform: translateY(var(--m)); } }
+.is-mange .sc-sand circle { animation: sc-fall 9s linear infinite calc(var(--d) - 0.1s); }
+@keyframes sc-fall { 0%, 76% { transform: none; opacity: 0; } 77% { opacity: 1; } 88% { transform: translateY(74px); opacity: 1; } 91%, 100% { transform: translateY(78px); opacity: 0; } }
+.sc-cocoon { transition: opacity 1.2s; }
+.is-dort .sc-cocoon { opacity: 1; }
+.is-dort .sc-fin { animation-duration: 4s; }
+
+/* Oursin */
+.sc-spine { fill: #17102b; stroke: #7a68a8; stroke-width: 1.4; transform: rotate(var(--a)); transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.is-ombre .sc-spine { transform: rotate(var(--b)); }
+.sc-shadow { opacity: 0; }
+.is-ombre .sc-shadow { animation: sc-pass 6s ease-in-out infinite; }
+@keyframes sc-pass { 0% { transform: translateX(-420px); opacity: 0; } 30%, 70% { opacity: 0.6; } 50% { transform: translateX(30px); } 100% { transform: translateX(480px); opacity: 0; } }
+.sc-hole { pointer-events: none; }
+.sc-hole-l, .sc-hole-r { transition: transform 1s ease-in-out; }
+.sc-urchin:not(.is-jour) .sc-hole-l { transform: translateX(-800px); }
+.sc-urchin:not(.is-jour) .sc-hole-r { transform: translateX(800px); }
+.is-nuit .sc-floor { animation: sc-walk 26s linear infinite; }
+@keyframes sc-walk { to { transform: translateX(-600px); } }
+.is-nuit .sc-foot { animation: sc-step 1.8s ease-in-out infinite alternate var(--d); }
+@keyframes sc-step { from { transform: translateX(-6px); } to { transform: translateX(7px); } }
+.is-nuit .sc-lantern { animation: sc-gnaw 0.8s ease-in-out infinite alternate; }
+@keyframes sc-gnaw { to { transform: translateY(8px); } }
+
+/* ---------- Portrait : tablette debout et téléphone ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
+  .en-schema-side { padding: 0.9em 1.1em 0.5em; gap: 0.6em; }
+  .en-schema-side h3 { font-size: 1.5em; }
+  .en-schema-say h4 { font-size: 1.35em; }
+  .en-schema-say p { font-size: 1.25em; }
+  .en-schema-say .is-danger { font-size: 1.1em; }
+}
+@media (max-width: 560px) {
+  /* Les numéros du dessin suffisent : la place va au texte. */
+  .en-schema-parts { display: none; }
+  .en-schema-bar { gap: 0.4em; padding-inline: 0.5em; font-size: 1em; }
+  .en-schema-bar > .en-btn { padding-inline: 0.8em; }
+  .en-schema-bar > .en-btn span { display: none; }
+  .en-schema-modes { gap: 0.35em; }
+}
+/* Téléphone couché. */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .en-schema { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .en-schema-parts, .en-schema-side h3 { display: none; }
+  .en-schema-side { padding: 0.9em 1.1em; }
+}

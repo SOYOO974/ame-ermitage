@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Fish, Gem, Hand, HeartPulse, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
 import { TimerPill } from '../PlayTimer';
@@ -7,6 +7,8 @@ import { ARTICLES, infoOf, KIND_LABEL, linksOf, type Tab } from './articles';
 import { Challenge } from './Challenge';
 import { Loupe } from './Loupe';
 import { Scene } from './Scene';
+import { SchemaView } from './SchemaView';
+import { SCHEMAS } from './schemas';
 import { slop, tap } from './tap';
 import { ARTICLE_COUNT, firstPage, pageOf, PAGES, zoneOf, ZONES, type ZoneId } from './zones';
 
@@ -236,6 +238,8 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
   const article = ARTICLES[id];
   const info = infoOf(id);
   const [tab, setTab] = useState<Tab>('portrait');
+  const schema = SCHEMAS[id];
+  const [showSchema, setShowSchema] = useState(false);
   const [quiz, setQuiz] = useState<'non' | 'oui' | 'relit'>('non');
   // Six liens au plus : tout tient à l'écran sans faire défiler.
   const links = linksOf(id).slice(0, 6);
@@ -253,8 +257,14 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
 
   return (
     <div className="en-sheet">
-      <div className="en-sheet-photo">
+      <div className={`en-sheet-photo${schema ? ' has-schema' : ''}`}>
         <Loupe src={info.image} alt={info.name} />
+        {schema && (
+          <button type="button" className="en-btn en-open-schema" {...tap(() => setShowSchema(true))}>
+            <Layers aria-hidden="true" />
+            <span>Comment ça marche ?</span>
+          </button>
+        )}
       </div>
 
       <div className="en-sheet-text">
@@ -355,6 +365,8 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
           <span>{quiz === 'relit' ? 'Reprendre le défi' : mastered ? 'Refaire le défi' : `Défi : +${XP_ARTICLE_MASTERED} XP`}</span>
         </button>
       </div>
+
+      {schema && showSchema && <SchemaView schema={schema} name={info.name} onClose={() => setShowSchema(false)} />}
 
       {/* Le défi reste monté pendant la relecture : on reprend là où on s'était arrêté. */}
       {quiz !== 'non' && (
