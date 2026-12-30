@@ -474,6 +474,135 @@
 .sc-her.is-rentre ~ .sc-spot { animation: sc-her-dim 7s linear infinite; }
 @keyframes sc-her-dim { 0%, 22% { opacity: 1; } 27%, 92% { opacity: 0; } 100% { opacity: 1; } }
 
+/* Cône (schema-piquants.tsx) */
+.sc-con-worm, .sc-con-hand, .sc-con-pile { opacity: 0; }
+.sc-con-pile { transition: opacity 0.9s; }
+.sc-con.is-cache .sc-con-pile { opacity: 0.86; }
+.sc-con.is-cache .sc-con-trunk, .sc-con.is-cache .sc-con-dart { opacity: 0.25; }
+.sc-con-siphon { transform-origin: 150px 396px; animation: sc-con-sniff 2.8s ease-in-out infinite alternate; }
+@keyframes sc-con-sniff { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+.sc-con-trunk, .sc-con-dart { transform-origin: 152px 416px; }
+/* Le ver approche, la trompe se tend, le ver s'arrête, puis il est avalé : une horloge de 8 s. */
+.sc-con.is-chasse .sc-con-trunk { animation: sc-con-aim 8s ease-in-out infinite; }
+@keyframes sc-con-aim { 0%, 24% { transform: scale(0.7); } 38% { transform: scale(0.86); } 41%, 54% { transform: scale(1.06); } 74%, 100% { transform: scale(0.7); } }
+.sc-con.is-chasse .sc-con-dart { animation: sc-con-stab 8s ease-in-out infinite; }
+@keyframes sc-con-stab { 0%, 24% { transform: scale(0.7); opacity: 1; } 38% { transform: scale(0.86); opacity: 1; } 41%, 52% { transform: scale(1.1); opacity: 1; } 58%, 90% { opacity: 0; transform: scale(0.7); } 100% { transform: scale(0.7); opacity: 1; } }
+.sc-con.is-chasse .sc-con-worm { animation: sc-con-meal 8s linear infinite; }
+@keyframes sc-con-meal { 0% { transform: translate(-40px, 488px); opacity: 0; } 8% { opacity: 1; } 38%, 54% { transform: translate(30px, 482px); opacity: 1; } 74% { transform: translate(163px, 442px) scale(0.6); opacity: 1; } 79%, 100% { transform: translate(195px, 430px) scale(0.2); opacity: 0; } }
+.sc-con.is-chasse .sc-con-wriggle { animation: sc-con-wriggle 8s linear infinite; }
+@keyframes sc-con-wriggle { 0%, 8%, 16%, 24%, 32%, 40%, 100% { transform: scaleY(1); } 4%, 12%, 20%, 28%, 36% { transform: scaleY(-1); } }
+.sc-con.is-chasse .sc-con-duct { animation: sc-con-pump 8s linear infinite; }
+@keyframes sc-con-pump { 0%, 34%, 56%, 100% { stroke: #a9c93f; } 40%, 48% { stroke: #ffd23f; } }
+/* La main descend, la trompe se plie vers elle, la main repart. */
+.sc-con.is-main .sc-con-hand { animation: sc-con-grab 6s ease-in-out infinite; }
+@keyframes sc-con-grab { 0% { transform: translate(-90px, -260px); opacity: 1; } 34%, 52% { transform: translate(-90px, 96px); opacity: 1; } 72%, 100% { transform: translate(-90px, -260px); opacity: 1; } }
+.sc-con.is-main .sc-con-trunk, .sc-con.is-main .sc-con-dart { animation: sc-con-turn 6s ease-in-out infinite; }
+@keyframes sc-con-turn { 0%, 20%, 86%, 100% { transform: none; } 44%, 66% { transform: rotate(104deg) scale(1.35); } }
+
+/* Physalie */
+.sc-phy-line, .sc-phy-mouth { transform-box: fill-box; transform-origin: 50% 0; }
+.sc-phy-line { animation: sc-phy-trail 3.6s ease-in-out infinite alternate var(--d); }
+@keyframes sc-phy-trail { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+.sc-phy-mouth { animation: sc-phy-trail 2.2s ease-in-out infinite alternate var(--d); }
+.sc-phy-wind, .sc-phy-prey, .sc-phy-shot { opacity: 0; }
+.sc-phy.is-vent .sc-phy-wind { animation: sc-phy-gust 3.4s linear infinite; }
+@keyframes sc-phy-gust { 0% { transform: translateX(-60px); opacity: 0; } 30%, 60% { opacity: 1; } 100% { transform: translateX(90px); opacity: 0; } }
+.sc-phy.is-vent .sc-phy-body { transform-origin: 300px 240px; animation: sc-phy-roll 3.4s ease-in-out infinite alternate; }
+@keyframes sc-phy-roll { from { transform: translateX(-10px) rotate(-2deg); } to { transform: translateX(10px) rotate(3deg); } }
+.sc-phy.is-vent .sc-phy-sea { animation: sc-phy-swell 5s linear infinite; }
+@keyframes sc-phy-swell { to { transform: translateX(-300px); } }
+/* Le poisson touche le filament, le harpon part (loupe), le filament remonte : une horloge de 8 s. */
+.sc-phy.is-peche .sc-phy-prey { animation: sc-phy-haul 8s ease-in-out infinite; }
+@keyframes sc-phy-haul { 0% { transform: translate(640px, 470px); opacity: 0; } 8% { opacity: 1; } 34%, 44% { transform: translate(424px, 450px); opacity: 1; } 74%, 80% { transform: translate(412px, 334px) rotate(80deg); opacity: 1; } 90%, 100% { transform: translate(412px, 318px) rotate(80deg) scale(0.4); opacity: 0; } }
+.sc-phy-catch { transform-origin: 404px 240px; }
+.sc-phy.is-peche .sc-phy-catch { animation: sc-phy-reel 8s ease-in-out infinite; }
+@keyframes sc-phy-reel { 0%, 44% { transform: none; } 74%, 84% { transform: scaleY(0.24); } 100% { transform: none; } }
+.sc-phy.is-peche .sc-phy-shot { animation: sc-phy-fire 8s linear infinite; }
+@keyframes sc-phy-fire { 0%, 34%, 80%, 100% { opacity: 0; } 36%, 74% { opacity: 1; } }
+.sc-phy.is-peche .sc-phy-coil { animation: sc-phy-uncoil 8s linear infinite; }
+@keyframes sc-phy-uncoil { 0%, 34%, 80%, 100% { opacity: 1; } 36%, 74% { opacity: 0; } }
+.sc-phy.is-plage .sc-phy-line, .sc-phy.is-plage .sc-phy-mouth, .sc-phy.is-plage .sc-phy-catch { animation: none; transform: rotate(var(--r, 0deg)); }
+.sc-phy.is-plage .sc-phy-body { transform: rotate(-3deg); transform-origin: 300px 240px; }
+
+/* Anémone */
+.sc-ane-skin, .sc-ane-foot { fill: #c94f8a; transition: fill 2.4s; }
+.sc-ane-foot { fill: #a83c72; }
+.sc-ane-line { stroke: #d8b06a; transition: stroke 2.4s; }
+.sc-ane-tip { fill: #f3dca4; transition: fill 2.4s; }
+.sc-ane-alga { fill: #6b4a12; transition: opacity 2.2s; }
+.sc-ane-arm { animation: sc-ane-sway 3.2s ease-in-out infinite alternate var(--d); }
+@keyframes sc-ane-sway { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+.sc-ane-prey { opacity: 0; }
+.sc-ane.is-amis .sc-ane-clown { animation: sc-ane-play 8s ease-in-out infinite; }
+@keyframes sc-ane-play { 0%, 100% { transform: none; } 30% { transform: translate(110px, 40px); } 55% { transform: translate(60px, 76px); } 78% { transform: translate(-14px, 30px); } }
+.sc-ane.is-mange .sc-ane-prey { animation: sc-ane-feed 8s ease-in-out infinite; }
+@keyframes sc-ane-feed { 0% { transform: translate(560px, 60px); opacity: 0; } 10% { opacity: 1; } 32%, 42% { transform: translate(424px, 140px); opacity: 1; } 56% { transform: translate(380px, 190px) rotate(-30deg); } 72% { transform: translate(306px, 256px) rotate(-60deg) scale(0.7); opacity: 1; } 80% { transform: translate(300px, 290px) rotate(-60deg) scale(0.4); opacity: 1; } 90%, 100% { transform: translate(300px, 380px) rotate(-60deg) scale(0.4); opacity: 0; } }
+.sc-ane.is-chaud .sc-ane-skin, .sc-ane.is-chaud .sc-ane-foot { fill: #fdf3ee; }
+.sc-ane.is-chaud .sc-ane-line { stroke: #fff; }
+.sc-ane.is-chaud .sc-ane-tip { fill: #fff; }
+.sc-ane.is-chaud .sc-ane-alga { opacity: 0; }
+.sc-ane.is-chaud .sc-ane-arm { animation-duration: 6s; }
+
+/* Raies : vue de dessus. */
+.sc-rai-cover, .sc-rai-crab, .sc-rai-clam, .sc-rai-swimmer, .sc-rai-splash, .sc-rai-puff, .sc-rai-water { opacity: 0; }
+.sc-rai-cover, .sc-rai-sand { transition: opacity 1s; }
+.sc-rai-tail { transform-origin: 432px 290px; animation: sc-rai-trail 4s ease-in-out infinite alternate; }
+@keyframes sc-rai-trail { from { transform: rotate(-1deg); } to { transform: rotate(4deg); } }
+.sc-rai-disc { transform-origin: 280px 290px; }
+.sc-rai-chew { transform-box: fill-box; transform-origin: center; }
+.sc-rai.is-cache .sc-rai-cover { opacity: 0.95; }
+.sc-rai.is-cache .sc-rai-tail { animation: none; }
+.sc-rai.is-cache .sc-rai-water { opacity: 1; }
+.sc-rai-drop { animation: sc-rai-breathe 4.4s linear infinite var(--d); }
+@keyframes sc-rai-breathe { 0% { transform: translate(96px, 130px); fill: #d8f7ff; opacity: 0; } 12% { opacity: 1; } 40% { transform: translate(214px, 250px) scale(0.6); fill: #d8f7ff; opacity: 1; } 42%, 60% { transform: translate(244px, 150px) scale(0.6); fill: #5c8fa3; opacity: 0; } 66% { opacity: 1; } 100% { transform: translate(250px, 50px); fill: #5c8fa3; opacity: 0; } }
+.sc-rai.is-cache .sc-rai-hole { transform-box: fill-box; transform-origin: center; animation: sc-puff 1.6s ease-in-out infinite alternate; }
+/* Le crabe enterré émet, les capteurs s'allument, la raie se pose dessus : une horloge de 8 s. */
+.sc-rai.is-cherche .sc-rai-crab { animation: sc-rai-buried 8s linear infinite; }
+@keyframes sc-rai-buried { 0% { transform: translate(44px, 440px); opacity: 0; } 8%, 62% { transform: translate(44px, 440px); opacity: 0.75; } 70%, 100% { transform: translate(44px, 440px); opacity: 0; } }
+.sc-rai-pulse circle { animation: sc-rai-ping 1.6s ease-out infinite; }
+.sc-rai-pulse circle + circle { animation-delay: -0.8s; }
+@keyframes sc-rai-ping { from { transform: scale(0.8); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
+.sc-rai.is-cherche .sc-rai-body { transform-origin: 300px 290px; animation: sc-rai-pounce 8s ease-in-out infinite; }
+@keyframes sc-rai-pounce { 0%, 32% { transform: none; } 58%, 82% { transform: translate(-22px, 36px) rotate(-26deg); } 100% { transform: none; } }
+.sc-rai.is-cherche .sc-rai-sense { animation: sc-rai-feel 8s linear infinite; }
+@keyframes sc-rai-feel { 0%, 12%, 20%, 28%, 36%, 60%, 100% { fill: #ffd23f; } 16%, 24%, 32%, 44% { fill: #dc4f33; } }
+.sc-rai.is-cherche .sc-rai-chew, .sc-rai.is-fouille .sc-rai-chew { animation: sc-rai-munch 8s linear infinite; }
+@keyframes sc-rai-munch { 0%, 60%, 66%, 72%, 78%, 84%, 100% { transform: none; } 63%, 69%, 75%, 81% { transform: scaleX(1.7); } }
+.sc-rai.is-cherche ~ .sc-spot:not(:last-child) { animation: sc-rai-dim 8s linear infinite; }
+@keyframes sc-rai-dim { 0%, 32% { opacity: 1; } 38%, 94% { opacity: 0; } 100% { opacity: 1; } }
+/* Le nageur approche, la queue se lève, la raie file : une horloge de 7 s. */
+.sc-rai.is-derange .sc-rai-swimmer { animation: sc-rai-intrude 7s ease-in-out infinite; }
+@keyframes sc-rai-intrude { 0% { transform: translate(640px, -260px) rotate(-60deg); opacity: 0; } 10% { opacity: 0.85; } 40%, 62% { transform: translate(474px, 16px) rotate(-60deg); opacity: 0.85; } 90%, 100% { transform: translate(640px, -260px) rotate(-60deg); opacity: 0; } }
+.sc-rai.is-derange .sc-rai-tail { animation: sc-rai-lash 7s ease-in-out infinite; }
+@keyframes sc-rai-lash { 0%, 24%, 100% { transform: none; } 32% { transform: rotate(-14deg); } 40% { transform: rotate(14deg); } 48% { transform: rotate(-10deg); } 54% { transform: none; } }
+.sc-rai.is-derange .sc-rai-body { animation: sc-rai-flee 7s ease-in infinite; }
+@keyframes sc-rai-flee { 0%, 50% { transform: none; opacity: 1; } 68% { transform: translateX(-820px); opacity: 1; } 69%, 90% { transform: translateX(-820px); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-rai.is-derange ~ .sc-spot:not(:last-child) { animation: sc-rai-gone 7s linear infinite; }
+@keyframes sc-rai-gone { 0%, 50% { opacity: 1; } 55%, 91% { opacity: 0; } 100% { opacity: 1; } }
+/* Raie aigle : elle nage au-dessus du fond, son ombre la suit. */
+.sc-rai-shadow { opacity: 0.22; transform: translate(34px, 40px); }
+.sc-rai-eagle .sc-rai-sand { opacity: 0.16; }
+.sc-rai-eagle.is-fouille .sc-rai-sand { opacity: 0.9; }
+.sc-rai-eagle.is-vole .sc-rai-disc, .sc-rai-eagle.is-vole .sc-rai-shadow { animation: sc-rai-wing 1.7s ease-in-out infinite alternate; }
+.sc-rai-eagle.is-vole .sc-rai-shadow { animation-name: sc-rai-wing-shade; transform-origin: 280px 290px; }
+@keyframes sc-rai-wing { from { transform: scaleY(1); } to { transform: scaleY(0.8); } }
+@keyframes sc-rai-wing-shade { from { transform: translate(34px, 40px) scaleY(1); } to { transform: translate(34px, 40px) scaleY(0.8); } }
+.sc-rai-eagle.is-fouille .sc-rai-snout { transform-origin: 124px 290px; animation: sc-rai-dig 0.8s ease-in-out infinite alternate; }
+@keyframes sc-rai-dig { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scaleX(1.05); } }
+.sc-rai-eagle.is-fouille .sc-rai-puff { transform-origin: 40px 290px; animation: sc-rai-dust 8s ease-out infinite; }
+@keyframes sc-rai-dust { 0%, 4% { transform: scale(0.4); opacity: 0; } 14%, 24% { transform: scale(1); opacity: 0.9; } 38%, 100% { transform: scale(1.4); opacity: 0; } }
+.sc-rai-eagle.is-fouille .sc-rai-clam { animation: sc-rai-scoop 8s ease-in-out infinite; }
+@keyframes sc-rai-scoop { 0%, 22% { transform: translate(20px, 356px) scale(0.6); opacity: 0; } 32%, 42% { transform: translate(20px, 356px); opacity: 1; } 56% { transform: translate(110px, 306px) scale(0.8); opacity: 1; } 58%, 100% { transform: translate(110px, 306px) scale(0.8); opacity: 0; } }
+.sc-rai-eagle.is-saute .sc-rai-body { transform-origin: 280px 290px; animation: sc-rai-leap 6s ease-in-out infinite; }
+@keyframes sc-rai-leap { 0%, 20%, 62%, 100% { transform: none; } 40% { transform: translate(-6px, -14px) scale(1.24); } }
+.sc-rai-eagle.is-saute .sc-rai-shadow { animation: sc-rai-far 6s ease-in-out infinite; }
+@keyframes sc-rai-far { 0%, 20%, 62%, 100% { transform: translate(34px, 40px); opacity: 0.22; } 40% { transform: translate(84px, 96px); opacity: 0.3; } }
+.sc-rai-eagle.is-saute .sc-rai-splash ellipse { transform-origin: 280px 290px; }
+.sc-rai-eagle.is-saute .sc-rai-splash { transform-origin: 280px 290px; animation: sc-rai-plop 6s ease-out infinite; }
+@keyframes sc-rai-plop { 0%, 60% { transform: scale(0.7); opacity: 0; } 63% { opacity: 1; } 92%, 100% { transform: scale(1.9); opacity: 0; } }
+.sc-rai.is-saute ~ .sc-spot:not(:last-child) { animation: sc-rai-up 6s linear infinite; }
+@keyframes sc-rai-up { 0%, 20% { opacity: 1; } 25%, 60% { opacity: 0; } 66%, 100% { opacity: 1; } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }

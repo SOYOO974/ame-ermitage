@@ -295,6 +295,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     good: 'Elle est là : le lagon est calme et riche en nourriture.',
     bad: 'Elle fait partie des espèces menacées dans le monde.',
     gesture: 'Je reste immobile et je la laisse passer.',
+    danger: 'Sa queue porte des aiguillons venimeux. En cas de piqûre : sortir de l’eau, prévenir un adulte et appeler le 15.',
     questions: [
       { tab: 'portrait', prompt: 'Comment se déplace-t-elle ?', answer: 'En battant des nageoires, comme des ailes', wrong: ['En rampant', 'En sautant', 'En roulant sur le sable'] },
       { tab: 'sante', prompt: 'De quel lagon a-t-elle besoin ?', answer: 'Un lagon calme et riche', wrong: ['Un lagon plein de vase', 'Un lagon sans coquillages', 'Un lagon très agité'] },

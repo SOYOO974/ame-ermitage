@@ -2,13 +2,14 @@
 // Dessins simplifiés, textes à faire relire (Mme Pavion, Nicolas, puis RNMR) avant diffusion.
 // Poissons classiques : un dessin commun, dans schema-poisson.tsx.
 // Poisson-pierre, murènes, chirurgiens : schema-particuliers.tsx. Poisson-lion, ballon, porc-épic, coffre : schema-defenses.tsx.
-// Zourite, tortues, étoiles de mer : schema-invites.tsx.
+// Zourite, tortues, étoiles de mer : schema-invites.tsx. Cône, physalie, anémone, raies : schema-piquants.tsx.
 // Ajouter un schéma : une entrée dans SCHEMAS. Le cadre du dessin est toujours 600 × 560.
 import type { CSSProperties, ReactNode } from 'react';
 import { Moon, Sun, Thermometer, TriangleAlert, Utensils, Waves, type LucideIcon } from 'lucide-react';
 import { DEFENSE_FISH } from './schema-defenses';
 import { OTHER_ANIMALS } from './schema-invites';
 import { SPECIAL_FISH } from './schema-particuliers';
+import { STINGERS } from './schema-piquants';
 import { TYPE_FISH } from './schema-poisson';
 
 export interface SchemaPart {
@@ -291,6 +292,7 @@ export const SCHEMAS: Record<string, Schema> = {
   ...SPECIAL_FISH,
   ...DEFENSE_FISH,
   ...OTHER_ANIMALS,
+  ...STINGERS,
   'corail-dur-acropora': {
     title: 'Un corail, vu de tout près',
     draw: polyp,
