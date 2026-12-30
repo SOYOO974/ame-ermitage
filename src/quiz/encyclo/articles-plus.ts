@@ -8,6 +8,8 @@ export interface ExtraArticle extends Article {
   name: string;
   scientific: string;
   credit: string;
+  /** Côté de la photo à garder quand l'écran la rogne : 0 à gauche, 1 à droite. Au centre par défaut. */
+  focus?: number;
 }
 
 export const EXTRA: Record<string, ExtraArticle> = {
@@ -1068,6 +1070,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin corail',
     scientific: 'Triaenodon obesus',
     credit: 'keesgroenendijk (CC BY)',
+    focus: 0,
     kind: 'animal',
     size: 'Jusqu’à 2 m, souvent moins',
     food: 'Poissons, zourites, crabes et langoustes',
@@ -1085,6 +1088,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin à pointes noires',
     scientific: 'Carcharhinus melanopterus',
     credit: 'Geoff Shuetrim (CC BY)',
+    focus: 0.3,
     kind: 'animal',
     size: 'Jusqu’à 1,80 m',
     food: 'Surtout de petits poissons',
@@ -1102,6 +1106,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin-marteau halicorne',
     scientific: 'Sphyrna lewini',
     credit: 'Georgina Jones (CC BY-SA)',
+    focus: 0,
     kind: 'animal',
     size: 'Jusqu’à 4 m',
     food: 'Poissons, calmars et raies',
@@ -1118,6 +1123,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin-tigre',
     scientific: 'Galeocerdo cuvier',
     credit: 'Vsevolod Rudyi (CC BY)',
+    focus: 0,
     kind: 'animal',
     size: 'Jusqu’à 5 m environ',
     food: 'Presque tout : poissons, tortues, oiseaux, animaux morts',
@@ -1135,6 +1141,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin-bouledogue',
     scientific: 'Carcharhinus leucas',
     credit: 'Ewout Knoester (CC BY-SA)',
+    focus: 1,
     kind: 'animal',
     size: 'Jusqu’à 3,50 m environ',
     food: 'Poissons, raies, autres requins',
@@ -1152,6 +1159,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Requin-baleine',
     scientific: 'Rhincodon typus',
     credit: 'Daniel Benák (CC BY)',
+    focus: 1,
     kind: 'animal',
     size: 'Souvent 6 à 12 m, parfois plus',
     food: 'Plancton, petits poissons, œufs de poissons',
@@ -1168,6 +1176,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Raie manta',
     scientific: 'Mobula birostris et Mobula alfredi',
     credit: 'River Ahlquist (CC BY)',
+    focus: 0.75,
     kind: 'animal',
     size: '3 à 7 m d’une aile à l’autre',
     food: 'Plancton',
@@ -1184,6 +1193,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Tortue caouanne',
     scientific: 'Caretta caretta',
     credit: 'Falk Viczian Solarboot-Projekte gGmbH (CC BY)',
+    focus: 1,
     kind: 'animal',
     size: 'Environ 1 m',
     food: 'Crabes, coquillages, méduses',
@@ -1200,6 +1210,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Poisson-lune',
     scientific: 'Mola mola',
     credit: 'Tony Gilbert (CC BY-SA)',
+    focus: 0.8,
     kind: 'animal',
     size: 'Jusqu’à 3 m, plus lourd qu’une voiture',
     food: 'Méduses et autres petits animaux',
@@ -1231,6 +1242,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     name: 'Poisson-voilier',
     scientific: 'Istiophorus platypterus',
     credit: 'Matteo Cassella (CC BY-SA)',
+    focus: 0.1,
     kind: 'animal',
     size: 'Jusqu’à 3 m environ',
     food: 'Poissons et calmars',

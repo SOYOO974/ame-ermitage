@@ -317,7 +317,7 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
   return (
     <div className="en-sheet">
       <div className="en-sheet-photo has-schema">
-        <Loupe src={info.image} alt={info.name} />
+        <Loupe src={info.image} alt={info.name} focus={info.focus} />
         <div className="en-photo-acts">
           {schema && (
             <button type="button" className="en-btn en-open-schema" {...tap(() => setShowSchema(true))}>

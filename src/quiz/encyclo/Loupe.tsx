@@ -15,7 +15,7 @@ interface Lens {
 }
 
 /** Photo à explorer : une loupe apparaît sous chaque doigt posé (deux élèves peuvent regarder en même temps). */
-export function Loupe({ src, alt }: { src: string; alt: string }) {
+export function Loupe({ src, alt, focus = 0.5 }: { src: string; alt: string; focus?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [lenses, setLenses] = useState<Record<number, Lens>>({});
   const [used, setUsed] = useState(false);
@@ -45,7 +45,7 @@ export function Loupe({ src, alt }: { src: string; alt: string }) {
       onPointerCancel={end}
       onLostPointerCapture={end}
     >
-      <img src={src} alt={alt} draggable={false} />
+      <img src={src} alt={alt} draggable={false} style={{ objectPosition: `${focus * 100}% 50%` }} />
       {!used && (
         <span className="en-hint">
           <Search strokeWidth={2.2} aria-hidden="true" />
@@ -73,7 +73,7 @@ export function Loupe({ src, alt }: { src: string; alt: string }) {
               transform: `translate(${Math.min(Math.max(left + side, 0), w - size)}px, ${top}px)`,
               backgroundImage: `url(${src})`,
               backgroundSize: `${fullW * ZOOM}px ${fullH * ZOOM}px`,
-              backgroundPosition: `${size / 2 - (l.x + (fullW - w) / 2) * ZOOM}px ${size / 2 - (l.y + (fullH - h) / 2) * ZOOM}px`,
+              backgroundPosition: `${size / 2 - (l.x + (fullW - w) * focus) * ZOOM}px ${size / 2 - (l.y + (fullH - h) / 2) * ZOOM}px`,
             }}
           />
         );
