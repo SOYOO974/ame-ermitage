@@ -11,6 +11,10 @@
   background: #06324a; color: #fff; font: 600 1.2em/1 Fredoka, 'Plus Jakarta Sans', sans-serif; white-space: nowrap; box-shadow: 0 0 0 0.16em #fff, 0 0.5em 1em rgb(3 28 43 / 0.35); visibility: hidden;
 }
 .la-pin:active { background: #0a5d7a; }
+.la-pin small { display: inline-flex; align-items: center; min-height: 1.7em; margin-right: -0.5em; padding: 0 0.6em; border-radius: 1em; background: rgb(255 255 255 / 0.16); font-size: 0.8em; font-variant-numeric: tabular-nums; }
+.la-pin .is-some { background: #1f7d52; }
+.la-pin.is-full { box-shadow: 0 0 0 0.2em #fbd679, 0 0.5em 1em rgb(3 28 43 / 0.35); }
+.la-pin.is-full small { background: #fbd679; color: #06324a; }
 
 .la-bubble { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; visibility: hidden; animation: la-pop 0.35s ease-out; }
 @keyframes la-pop { from { opacity: 0; } }
@@ -29,6 +33,7 @@
 .la-say { max-width: 34em; padding: 0.6em 1.1em; border-radius: 1.2em; background: rgb(6 50 74 / 0.9); color: #fff; }
 .la-say h3 { font-size: 1.5em; line-height: 1.1; }
 .la-say p { font-size: 1.1em; }
+.la-say .la-seen { display: flex; align-items: center; gap: 0.4em; margin-top: 0.15em; font-weight: 700; color: #a9e8c4; }
 .la-hunt { display: flex; align-items: center; gap: 0.9em; }
 .la-hunt > div { flex: 1; min-width: 0; }
 .la-hunt img { width: 4.6em; height: 4.6em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.2em #fbd679; }
@@ -62,7 +67,7 @@
   .la-pin { min-height: 2.4em; }
   .la-hint { top: 4.2em; right: 0.5em; }
   .la-top { top: 0.4em; left: 0.5em; }
-  .la-say { padding: 0.35em 0.9em; }
+  .la-say { max-width: 25em; padding: 0.35em 0.9em; }
   .la-say h3 { font-size: 1.2em; }
   .la-say p { font-size: 1em; }
   .la-hunt img { width: 3em; height: 3em; }

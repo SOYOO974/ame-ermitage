@@ -138,6 +138,8 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
 
   const here = ZONES.find((z) => z.id === stop);
   const searching = !!hunt && !hunt.found;
+  /** Fiches de l'escale notées « Je l'ai vu » dans le carnet. */
+  const seenIn = (articles: string[]) => articles.filter((id) => spotted.has(id)).length;
 
   if (state === 'sans3d')
     return (
@@ -162,10 +164,20 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
         {state === 'ok' && !stop && !flying &&
           ZONES.map((z) => {
             const Icon = ICON[z.id];
+            const seen = seenIn(z.articles);
+            const total = z.articles.length;
             return (
-              <button key={z.id} ref={tag(z.id)} type="button" className="la-pin" {...tap(() => go(z.id))}>
+              <button key={z.id} ref={tag(z.id)} type="button" className={`la-pin${seen === total ? ' is-full' : ''}`} {...tap(() => go(z.id))}>
                 <Icon aria-hidden="true" />
-                {z.short}
+                <span>{z.short}</span>
+                <small className={seen ? 'is-some' : ''}>
+                  <span aria-hidden="true">
+                    {seen}/{total}
+                  </span>
+                  <span className="sr-only">
+                    , {seen} sur {total} dans ton carnet
+                  </span>
+                </small>
               </button>
             );
           })}
@@ -200,6 +212,10 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
             <div className="la-say">
               <h3>{here ? here.title : 'Le lagon en 3D'}</h3>
               <p>{here ? here.text : 'Touche un endroit pour y plonger. C’est une maquette, pas une vraie carte.'}</p>
+              <p className="la-seen">
+                <Eye aria-hidden="true" />
+                {here ? `Dans ton carnet : ${seenIn(here.articles)} sur ${here.articles.length}` : `Dans ton carnet : ${seenIn(EVERY)} sur ${EVERY.length}`}
+              </p>
             </div>
           )}
           {hunt && home && (

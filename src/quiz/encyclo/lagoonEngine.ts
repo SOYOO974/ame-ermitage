@@ -320,7 +320,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
 
   const pins = new Map<string, THREE.Vector3>();
   // Étiquettes de la vue d'ensemble : un peu écartées des vraies escales, pour ne pas se chevaucher.
-  const PINS: Record<ZoneId, [number, number]> = { jardin: [10, 27], herbier: [-10, 13], corail: [21, -3], habitants: [-7, -20], tresors: [17, -46], large: [-6, -74], alerte: [-37, -3] };
+  const PINS: Record<ZoneId, [number, number]> = { jardin: [10, 27], herbier: [-10, 13], corail: [21, -3], habitants: [-7, -20], tresors: [17, -46], large: [-6, -74], alerte: [-35, -3] };
   for (const [id, [x, z]] of Object.entries(PINS)) pins.set(id, new THREE.Vector3(x, Math.max(heightAt(x, z), 0) + 1.5, z));
 
   /** Vue d'ensemble : depuis la montagne, le large en haut de l'écran, comme sur le plan du carnet. */
