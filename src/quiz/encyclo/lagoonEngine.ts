@@ -2,8 +2,8 @@
 // Vue d'ensemble, puis plongée dans une escale : la caméra reste sur place et tourne sur elle-même.
 // Les espèces sont des boutons HTML (photo nette, toucher multi-doigts) que le moteur place à l'écran à chaque image.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createHerd } from './lagoonAnimals';
+import { createMatter, createShapes, dotTexture, fbm, seeded } from './lagoonShapes';
 import { ZONES, type ZoneId } from './zones';
 
 /** Réglages de sensation, à ajuster après essai en classe. */
@@ -21,15 +21,6 @@ export const TUNE = {
 const D = Math.PI / 180;
 const clamp = THREE.MathUtils.clamp;
 
-/** Hasard reproductible : le lagon est le même à chaque visite. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
 // ---------- Relief ----------
 // `ring` : distance au bord de l'île, positive vers la terre. L'île est ronde, centrée en (0, 110).
 const ISLAND_Z = 110;
@@ -46,8 +37,10 @@ function heightAt(x: number, z: number): number {
     const [r1, y1] = PROFILE[i];
     if (r >= r0) y = y0 + (y1 - y0) * THREE.MathUtils.smoothstep(r, r0, r1);
   }
-  const rough = r > 50 ? (r - 50) * 0.16 : r > 16 && r < 34 ? 0.12 : 0.45;
-  return y + bumps(x, z) * rough;
+  const rough = r > 50 ? (r - 50) * 0.1 : r > 16 && r < 34 ? 0.12 : 0.4;
+  // Crêtes et ravines sur la montagne, creux et bosses doux ailleurs.
+  const fine = r > 46 ? (0.5 - Math.abs(fbm(x * 0.06 + 40, z * 0.06 + 40, 5) - 0.48) * 4) * (r - 46) * 0.2 : (fbm(x * 0.3 + 50, z * 0.3 + 50, 3) - 0.45) * (r > 13 ? 0.5 : 1.1);
+  return y + bumps(x, z) * rough + fine;
 }
 
 // ---------- Escales ----------
@@ -102,43 +95,6 @@ export function spotsOf(zone: ZoneId): Spot[] {
 }
 
 // ---------- Décor ----------
-/** Donne une couleur unie à une forme, pour fondre plusieurs formes en une seule. */
-function paint(geo: THREE.BufferGeometry, color: number): THREE.BufferGeometry {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  const c = new THREE.Color(color);
-  const n = g.getAttribute('position').count;
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array.from({ length: n * 3 }, (_, i) => [c.r, c.g, c.b][i % 3])), 3));
-  g.deleteAttribute('uv');
-  return g;
-}
-const at = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, rz = 0) => g.rotateX(rx).rotateZ(rz).translate(x, y, z);
-
-function shapes() {
-  const branch = (len: number, r: number, ry: number, lean: number, y: number) => {
-    const g = new THREE.CylinderGeometry(r * 0.55, r, len, 5).translate(0, len / 2, 0).rotateZ(lean).rotateY(ry).translate(0, y, 0);
-    return paint(g, 0xffffff);
-  };
-  const branching = mergeGeometries([
-    branch(1.1, 0.16, 0, 0, 0), branch(0.9, 0.13, 0, 0.7, 0.2), branch(0.95, 0.13, 1.3, 0.75, 0.25), branch(0.85, 0.13, 2.6, 0.65, 0.15), branch(0.95, 0.12, 3.9, 0.8, 0.2), branch(0.9, 0.12, 5.1, 0.6, 0.3), branch(0.5, 0.09, 0.6, 0.45, 0.85), branch(0.5, 0.09, 3.4, 0.5, 0.8),
-  ]);
-  const table = mergeGeometries([paint(new THREE.CylinderGeometry(0.16, 0.28, 0.6, 6).translate(0, 0.3, 0), 0xffffff), paint(new THREE.CylinderGeometry(1.25, 0.7, 0.2, 11).translate(0, 0.68, 0), 0xffffff)]);
-  const boulder = paint(new THREE.IcosahedronGeometry(0.8, 1).scale(1, 0.72, 1).translate(0, 0.25, 0), 0xffffff);
-  const rock = paint(new THREE.DodecahedronGeometry(1, 0).scale(1.2, 0.8, 1).translate(0, 0.25, 0), 0xffffff);
-  const blade = (x: number, z: number, h: number, lean: number) => paint(at(new THREE.ConeGeometry(0.06, h, 3).translate(0, h / 2, 0), x, 0, z, lean * 0.5, lean), 0xffffff);
-  const tuft = mergeGeometries([blade(0, 0, 1.1, 0.08), blade(0.2, 0.1, 0.85, -0.22), blade(-0.18, 0.14, 0.95, 0.25), blade(0.05, -0.2, 0.75, -0.1), blade(-0.1, -0.12, 0.6, 0.35)]);
-  // Filao : tronc haut et fin, feuillage léger en touffes décalées (surtout pas un sapin).
-  const puff = (x: number, y: number, z: number, w: number, h: number, color: number) => paint(new THREE.IcosahedronGeometry(1, 0).scale(w, h, w).translate(x, y, z), color);
-  const filao = mergeGeometries([
-    paint(new THREE.CylinderGeometry(0.09, 0.22, 6.4, 5).translate(0, 3.2, 0), 0x8a7060),
-    puff(0.7, 3.4, 0.2, 0.75, 0.6, 0x7fa582), puff(-0.75, 4.1, -0.2, 0.85, 0.7, 0x739b78), puff(0.45, 4.9, -0.5, 0.8, 0.8, 0x86ab84), puff(-0.35, 5.7, 0.4, 0.75, 0.85, 0x7ba17d), puff(0.15, 6.7, 0, 0.55, 0.95, 0x90b48c),
-  ]);
-  const bush = mergeGeometries([
-    paint(new THREE.IcosahedronGeometry(0.9, 0).translate(0, 0.6, 0), 0x63b06c), paint(new THREE.IcosahedronGeometry(0.7, 0).translate(0.8, 0.45, 0.2), 0x7cc27a), paint(new THREE.IcosahedronGeometry(0.65, 0).translate(-0.7, 0.4, -0.2), 0x55a162),
-  ]);
-  const fish = mergeGeometries([paint(new THREE.OctahedronGeometry(0.3, 1).scale(0.4, 0.75, 1.25), 0xffffff), paint(new THREE.ConeGeometry(0.2, 0.32, 4).rotateX(Math.PI / 2).scale(0.3, 1, 1).translate(0, 0, -0.46), 0xffffff)]);
-  return { branching, table, boulder, rock, tuft, filao, bush, fish };
-}
-
 /** Motif clair et répété pour la surface de l'eau. */
 function rippleTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -201,60 +157,116 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   sun.position.set(-60, 90, -30);
   scene.add(sky, sun);
 
-  // Terrain
-  const ground = new THREE.PlaneGeometry(340, 340, 170, 170).rotateX(-Math.PI / 2).translate(0, 0, 60);
+  const matter = createMatter();
+
+  // Terrain : mailles serrées au milieu, là où l'on plonge, larges au loin.
+  const N = 210;
+  const ground = new THREE.PlaneGeometry(2, 2, N, N).rotateX(-Math.PI / 2);
   const p = ground.getAttribute('position');
   const colors = new Float32Array(p.count * 3);
   const c = new THREE.Color();
   const other = new THREE.Color();
+  const spread = (t: number) => t * 0.32 + t ** 3 * 0.68;
   for (let i = 0; i < p.count; i++) {
-    const [x, z] = [p.getX(i), p.getZ(i)];
+    const x = spread(p.getX(i)) * 170;
+    const w = p.getZ(i);
+    const z = -14 + spread(w) * (w > 0 ? 244 : 98);
     const y = heightAt(x, z);
-    p.setY(i, y);
+    p.setXYZ(i, x, y, z);
     const r = ringOf(x, z);
-    const n = bumps(x * 1.7, z * 1.7);
-    if (r > 50) c.set(0x4e9a5b).lerp(other.set(0x7d8a5a), clamp((y - 20) / 45 + n * 0.2, 0, 1));
-    else if (r > 35) c.set(0x7fbb6d).lerp(other.set(0x5da564), clamp((r - 35) / 15 + n * 0.3, 0, 1));
-    else if (r > 14) c.set(0xf3e2b6).lerp(other.set(0xe3cd97), clamp(n * 0.6 + 0.3, 0, 1));
-    else if (r > -4) c.set(0xf0e2bb).lerp(other.set(0x79b070), n > 0.15 ? 0.6 : 0.05);
-    else if (r > -40) c.set(0xd9c99c).lerp(other.set(0xb98a76), clamp(n * 0.7 + 0.45, 0, 1));
-    else c.set(0x8aa39a).lerp(other.set(0x2a5f7a), clamp((-40 - r) / 28, 0, 1));
+    const n = (fbm(x * 0.16 + 30, z * 0.16 + 30, 4) - 0.47) * 3.4;
+    const grass = THREE.MathUtils.smoothstep(r + n * 2.5, 31, 38);
+    const hill = THREE.MathUtils.smoothstep(r, 48, 70);
+    if (r > 14) {
+      c.set(0xf4e4ba).lerp(other.set(0xdcc592), clamp(n * 0.5 + 0.3, 0, 1));
+      if (r < 21) c.lerp(other.set(0xc9b283), (21 - r) / 9);
+      c.lerp(other.set(0x6fae5c), grass).lerp(other.set(n > 0 ? 0x3f8a4c : 0x5b9a50), hill).lerp(other.set(0x7c7a58), clamp((y - 34) / 30 + n * 0.25, 0, 0.8));
+    } else if (r > -42) {
+      // Du sable clair de l'herbier au fond brun rosé du récif, sans limite nette.
+      c.set(0xf1e6c4).lerp(other.set(0x8fae74), clamp(n * 0.7, 0, 0.5));
+      const reefy = THREE.MathUtils.smoothstep(-r + n * 3, 2, 10);
+      c.lerp(other.set(n > 0.1 ? 0xa9826c : 0xd8c79c), reefy).lerp(other.set(0xb4838e), reefy * clamp(-n - 0.35, 0, 0.7));
+    } else c.set(0x9aa99c).lerp(other.set(0x2a5f7a), clamp((-42 - r) / 28, 0, 1));
     c.toArray(colors, i * 3);
   }
   ground.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const solid = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  ground.computeVertexNormals();
   const abyss = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2).translate(0, -35, 0), new THREE.MeshBasicMaterial({ color: 0x1b5f86 }));
-  scene.add(new THREE.Mesh(ground, solid), abyss);
+  scene.add(new THREE.Mesh(ground, matter.ground), abyss);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 24), matter.sky);
+  dome.renderOrder = -1;
+  scene.add(dome);
 
   // Eau : une surface, vue de dessus comme de dessous.
   const ripples = rippleTexture();
   const waterMat = new THREE.MeshBasicMaterial({ map: ripples, color: 0x38b6c9, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), waterMat));
 
-  // Décor répété : une seule commande d'affichage par sorte.
-  const geo = shapes();
+  // Décor répété : une seule commande d'affichage par sorte et par niveau de détail.
+  const geo = createShapes();
   const rand = seeded(20261230);
   const dummy = new THREE.Object3D();
   const eyes = (Object.keys(STOPS) as ZoneId[]).map(eyeOf);
-  const scatter = (g: THREE.BufferGeometry, count: number, tint: number[], size: [number, number], where: () => [number, number], ok: (r: number, x: number, z: number) => boolean) => {
-    const mesh = new THREE.InstancedMesh(g, solid, count);
-    let n = 0;
-    for (let tries = 0; n < count && tries < count * 12; tries++) {
+  interface Seat {
+    m: THREE.Matrix4;
+    c: THREE.Color;
+    x: number;
+    z: number;
+  }
+  const decor: { near: THREE.InstancedMesh; far: THREE.InstancedMesh | null; seats: Seat[] }[] = [];
+  /** Part du décor affichée : baisse si l'appareil peine. */
+  let density = 1;
+  /** Détail fin autour de l'escale visitée, forme simple ailleurs, rien au-delà de la brume. */
+  const arrange = (at: ZoneId | null) => {
+    const e = at ? STOPS[at] : null;
+    for (const { near, far, seats } of decor) {
+      let n = 0;
+      let f = 0;
+      for (let i = 0; i < seats.length * density; i++) {
+        const s = seats[i];
+        const gap = e ? Math.hypot(e.x - s.x, e.z - s.z) : 99;
+        if (e && !e.dry && gap > 48) continue;
+        const fine = !far || gap < 13;
+        const mesh = fine ? near : far;
+        const k = fine ? n++ : f++;
+        mesh.setMatrixAt(k, s.m);
+        mesh.setColorAt(k, s.c);
+      }
+      for (const [mesh, k] of [[near, n], [far, f]] as const) {
+        if (!mesh) continue;
+        mesh.count = k;
+        mesh.visible = k > 0;
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
+    }
+  };
+  type Shape = THREE.BufferGeometry | { near: THREE.BufferGeometry; far: THREE.BufferGeometry };
+  /** `mats` : une matière, ou plusieurs formes liées (tronc et feuillage) posées aux mêmes endroits. */
+  const scatter = (layers: [Shape, THREE.Material][], count: number, tint: number[], size: [number, number], where: () => [number, number], ok: (r: number, x: number, z: number) => boolean, sink = 0.1) => {
+    const spots: Seat[] = [];
+    for (let tries = 0; spots.length < count && tries < count * 12; tries++) {
       const [x, z] = where();
+      const gap = Math.min(...eyes.map((e) => Math.hypot(e.x - x, e.z - z)));
       // Rien devant les yeux du plongeur.
-      if (!ok(ringOf(x, z), x, z) || eyes.some((e) => Math.hypot(e.x - x, e.z - z) < 4.2)) continue;
+      if (!ok(ringOf(x, z), x, z) || gap < 4.2) continue;
       const s = size[0] + rand() * (size[1] - size[0]);
-      dummy.position.set(x, heightAt(x, z) - 0.1, z);
+      dummy.position.set(x, heightAt(x, z) - sink, z);
       dummy.rotation.set((rand() - 0.5) * 0.2, rand() * 6.3, (rand() - 0.5) * 0.2);
       dummy.scale.set(s, s * (0.85 + rand() * 0.3), s);
       dummy.updateMatrix();
-      mesh.setMatrixAt(n, dummy.matrix);
-      mesh.setColorAt(n, c.set(tint[Math.floor(rand() * tint.length)]));
-      n++;
+      // Même sorte, teintes voisines : pas deux colonies identiques.
+      spots.push({ m: dummy.matrix.clone(), c: new THREE.Color(tint[Math.floor(rand() * tint.length)]).offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.08), x, z });
     }
-    mesh.count = n;
-    mesh.frustumCulled = false;
-    scene.add(mesh);
+    for (const [shape, mat] of layers) {
+      const make = (g: THREE.BufferGeometry) => {
+        const mesh = new THREE.InstancedMesh(g, mat, spots.length);
+        mesh.frustumCulled = false;
+        scene.add(mesh);
+        return mesh;
+      };
+      decor.push('near' in shape ? { near: make(shape.near), far: make(shape.far), seats: spots } : { near: make(shape), far: null, seats: spots });
+    }
   };
   const around = (zone: ZoneId, radius: number) => (): [number, number] => {
     const a = rand() * 6.3;
@@ -264,45 +276,89 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   const band = (width: number, z0: number, z1: number) => (): [number, number] => [(rand() - 0.5) * width, z0 + rand() * (z1 - z0)];
   const sick = (x: number, z: number) => Math.hypot(x - STOPS.alerte.x, z - STOPS.alerte.z) < 17;
   const reef = (r: number, x: number, z: number) => r < -7 && r > -33 && !sick(x, z);
-  const LIVE = [0xe9795f, 0xf0a63c, 0xc77fc4, 0x8f7bd0, 0xd8a56a, 0x7fb98d];
-  scatter(geo.branching, 420, LIVE, [0.7, 1.5], band(130, -34, 4), reef);
-  scatter(geo.branching, 60, LIVE, [0.8, 1.6], around('corail', 14), reef);
-  scatter(geo.table, 110, [0xb98f5c, 0x9aa86a, 0xc79a78], [0.7, 1.5], band(120, -34, 2), reef);
-  scatter(geo.boulder, 170, [0xc9a65c, 0xa9b46a, 0xb98a9a, 0xd3b27c], [0.6, 1.8], band(130, -34, 4), reef);
-  scatter(geo.tuft, 1100, [0x4d9c4f, 0x62b060, 0x3f8b4a], [0.7, 1.5], around('herbier', 26), (r) => r > -8 && r < 13);
+  const { solid, brain, grass } = matter;
+  const LIVE = [0xd9964a, 0xc7793a, 0x9a74d6, 0xdd74a8, 0xa9bd58, 0x55aecb, 0xe8b058, 0xe88a6a];
+  scatter([[geo.branch, solid]], 230, LIVE, [0.8, 1.7], band(130, -34, 4), reef);
+  scatter([[geo.branch2, solid]], 210, LIVE, [0.7, 1.5], band(130, -34, 4), reef);
+  scatter([[geo.branch2, solid]], 46, LIVE, [0.8, 1.7], around('corail', 13), reef);
+  scatter([[geo.table, solid]], 105, [0xb08a5a, 0x93a066, 0xb58a72], [0.8, 1.7], band(120, -34, 2), reef);
+  scatter([[geo.dome, brain]], 120, [0xc9a765, 0xa3b26c, 0xb79a72, 0xd0b88a], [0.6, 1.8], band(130, -34, 4), reef);
+  scatter([[geo.dome, solid]], 60, [0xc7a25a, 0xb58ba0, 0x9a8f5c], [0.5, 1.5], band(130, -34, 4), reef);
+  scatter([[geo.rock2, solid]], 90, [0xa08c80, 0x8c8278], [0.5, 1.3], band(130, -34, 6), (r, x, z) => reef(r, x, z) || (r > -8 && r < 2));
+  for (const zone of ['corail', 'habitants'] as const) {
+    scatter([[geo.sponge, solid]], 14, [0x9a6fd0, 0xe0b640, 0xd9744e], [0.7, 1.3], around(zone, 11), reef);
+    scatter([[geo.fan, matter.fan]], 12, [0xc0569a, 0xe08a3c, 0x8e63c4], [0.6, 1.1], around(zone, 12), reef);
+  }
+  scatter([[geo.grass, grass]], 1700, [0x5ea64e, 0x79bd62, 0x4a8f4b], [0.7, 1.5], around('herbier', 26), (r) => r > -8 && r < 13);
   // Récif abîmé : squelettes blancs et gris, algues brunes qui prennent la place.
-  scatter(geo.branching, 90, [0xf2efe6, 0xdedacd, 0xbdb9aa], [0.7, 1.4], around('alerte', 14), (r) => r < 6 && r > -30);
-  scatter(geo.tuft, 260, [0x8a8a3a, 0x6f7a34, 0x9a7f3c], [0.8, 1.6], around('alerte', 14), (r) => r < 6 && r > -30);
-  // Tombant : gros rochers, trous d'ombre, quelques coraux.
-  scatter(geo.rock, 60, [0x6f7f88, 0x5c6c78, 0x86827a], [0.8, 2], around('tresors', 22), (r, x, z) => r < -38 && Math.hypot(x - STOPS.tresors.x, z - STOPS.tresors.z) > 7);
-  scatter(geo.branching, 60, [0xe0719a, 0xf5b83d, 0x8f7bd0], [0.7, 1.4], around('tresors', 16), (r) => r < -38);
+  scatter([[geo.branch, solid]], 70, [0xe8e4d8, 0xcfcabc, 0xa9a698], [0.8, 1.5], around('alerte', 14), (r) => r < 6 && r > -30);
+  scatter([[geo.dome, brain]], 16, [0xe2ddcf, 0xbdb8a8], [0.6, 1.3], around('alerte', 13), (r) => r < 6 && r > -30);
+  scatter([[geo.weed, grass]], 330, [0x9a8f3e, 0x7f8a3a, 0xa98544], [0.6, 1.3], around('alerte', 14), (r) => r < 6 && r > -30);
+  // Tombant : gros rochers usés, éponges, gorgones et coraux.
+  const slope = (r: number, x: number, z: number) => r < -38 && Math.hypot(x - STOPS.tresors.x, z - STOPS.tresors.z) > 6;
+  scatter([[geo.rock, solid]], 44, [0x8d949a, 0x767f8a, 0xb0a28c], [0.6, 1.5], around('tresors', 21), slope, 0.35);
+  scatter([[geo.rock2, solid]], 40, [0x8d949a, 0x767f8a, 0xb0a28c], [0.4, 1.1], around('tresors', 17), slope, 0.2);
+  scatter([[geo.branch2, solid]], 64, [0xe07fa0, 0xe8b058, 0x9a84e0, 0x5fb0c0], [0.6, 1.3], around('tresors', 15), (r) => r < -38);
+  scatter([[geo.sponge, solid]], 26, [0xe0b640, 0x9a6fd0, 0xd9604e], [0.8, 1.6], around('tresors', 13), (r) => r < -38);
+  scatter([[geo.fan, matter.fan]], 38, [0xd0508a, 0xe8923c, 0x9a63cc], [0.8, 1.5], around('tresors', 14), (r) => r < -38);
   // Plage
-  scatter(geo.filao, 120, [0xffffff, 0xeaf6e4], [0.7, 1.2], band(150, 26, 52), (r) => r > 33 && r < 50);
-  scatter(geo.bush, 150, [0xffffff, 0xe6f2cf], [0.6, 1.3], band(130, 24, 48), (r) => r > 29 && r < 46);
-  scatter(geo.rock, 26, [0x6b6a66, 0x55565a], [0.6, 1.5], () => [22 + rand() * 14, 18 + rand() * 12], (r) => r > 15 && r < 26);
+  scatter([[geo.filao.wood, solid], [geo.filao.leaves, matter.needles]], 95, [0xffffff, 0xeef6e4], [0.8, 1.25], band(150, 26, 52), (r) => r > 34 && r < 50);
+  scatter([[geo.bush, matter.leaves]], 170, [0xffffff, 0xe9f2cf], [0.7, 1.5], band(130, 24, 48), (r) => r > 29 && r < 46);
+  scatter([[geo.rock, solid]], 26, [0x6f6c68, 0x5b5a5e], [0.6, 1.5], () => [22 + rand() * 14, 18 + rand() * 12], (r) => r > 15 && r < 26, 0.3);
 
-  // Vagues sur la barrière
-  const foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }), 150);
-  const foamAt = Array.from({ length: foam.count }, () => {
-    const a = (rand() - 0.5) * 1.3;
-    const d = ISLAND_Z + 31.5 + rand() * 3.5;
-    return { x: Math.sin(a) * d, z: ISLAND_Z - Math.cos(a) * d, s: 0.7 + rand() * 1.1, t: rand() * 6.3 };
-  }).filter((f) => Math.abs(ringOf(f.x, f.z) + 33) < 4);
-  foam.count = foamAt.length;
-  foam.frustumCulled = false;
-  scene.add(foam);
+  arrange(null);
 
-  // Poissons de décor : un banc qui tourne autour de l'escale.
-  const FISH = 54;
-  const school = new THREE.InstancedMesh(geo.fish, solid, FISH);
-  school.frustumCulled = false;
-  const fishAt = Array.from({ length: FISH }, (_, i) => {
-    school.setColorAt(i, c.set([0xf5c13d, 0x4aa3e0, 0xf28a5b, 0xdfe9ef][i % 4]));
-    return { a: rand() * 6.3, d: 13 + rand() * 9, y: (rand() - 0.3) * 5, v: (0.1 + rand() * 0.12) * (i % 5 ? 1 : -1), s: 0.8 + rand() * 0.9 };
+  // Vagues sur la barrière : un rouleau d'écume qui suit la courbe du récif.
+  const rolls = [0, 1].map((k) => {
+    const g = new THREE.PlaneGeometry(1, 1, 190, 5);
+    const f = g.getAttribute('position');
+    const uv = g.getAttribute('uv');
+    for (let i = 0; i < f.count; i++) {
+      const a = f.getX(i) * 2.7;
+      const v = f.getY(i) + 0.5;
+      const d = ISLAND_Z + 29.5 + k * 3 + v * 5.5;
+      const x = Math.sin(a) * d;
+      const z0 = ISLAND_Z - Math.cos(a) * d;
+      f.setXYZ(i, x, 0.08 + Math.sin(v * Math.PI) * (0.75 - k * 0.3), z0 + 2.2 * Math.sin(x * 0.07) + 1.2 * Math.sin(x * 0.19 + 1));
+      uv.setXY(i, a * 11 + k * 0.4, v);
+    }
+    const mesh = new THREE.Mesh(g, matter.foam);
+    mesh.renderOrder = 2;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
   });
-  school.visible = false;
-  scene.add(school);
-  const herd = createHerd(scene, heightAt);
+
+  // Rayons de soleil et poussières de vie, autour du plongeur seulement.
+  const under = new THREE.Group();
+  const shafts = Array.from({ length: 9 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6 + rand() * 3, 16), matter.shaft);
+    const a = (i / 9) * 6.3 + rand() * 0.4;
+    const d = 9 + rand() * 9;
+    m.position.set(Math.sin(a) * d, -4, Math.cos(a) * d);
+    m.rotation.set(0, a, 0.32, 'YXZ');
+    under.add(m);
+    return m;
+  });
+  const specks = new THREE.BufferGeometry();
+  specks.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 260 * 3 }, (_, i) => (rand() - 0.5) * (i % 3 === 1 ? 9 : 24)), 3));
+  const dust = new THREE.Points(specks, new THREE.PointsMaterial({ map: dotTexture(), color: 0xf2fffb, size: 0.08, transparent: true, opacity: 0.55, depthWrite: false }));
+  under.add(dust);
+  under.visible = false;
+  scene.add(under);
+
+  // Poissons de décor : trois bancs qui tournent autour de l'escale.
+  const schools = geo.fish.map((g, k) => {
+    const mesh = new THREE.InstancedMesh(g, matter.fish, 20);
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, c.set(0xffffff));
+    scene.add(mesh);
+    // Un banc : même sens, même vitesse, places voisines.
+    const [a, d, y, v] = [rand() * 6.3, 10 + k * 3.5, 0.2 + k * 0.7, (k === 1 ? -1 : 1) * (0.1 + rand() * 0.05)];
+    return { mesh, v, fish: Array.from({ length: mesh.count }, () => ({ a: a + (rand() - 0.5) * 0.95, d: d + (rand() - 0.5) * 3.2, y: y + (rand() - 0.5) * 1.9, s: 0.75 + rand() * 0.5, p: rand() * 6.3 })) };
+  });
+  const herd = createHerd(scene, matter, heightAt);
 
   // ---------- Vues ----------
   const tags = new Map<string, HTMLElement>();
@@ -342,10 +398,12 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   const go: LagoonEngine['go'] = (next, then) => {
     flight?.then();
     zone = next;
+    arrange(next);
     const list = next ? spotsOf(next) : [];
     spots = next ? new Map(list.map((s) => [s.id, s.pos])) : pins;
     dirs = new Map(list.map((s) => [s.id, s.yaw]));
-    school.visible = false;
+    for (const s of schools) s.mesh.visible = false;
+    under.visible = false;
     herd.visit(null, base, 0, time);
     const v = view();
     yaw = v.yaw;
@@ -380,7 +438,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
 
   const shallow = new THREE.Color(0x2fb3c4);
   const deep = new THREE.Color(0x0d5478);
-  const air = new THREE.Color(0xa9def2);
+  const air = new THREE.Color(0xc9ebf4);
   const v3 = new THREE.Vector3();
   const place = () => {
     const half = Math.tan((camera.fov * D) / 2);
@@ -422,9 +480,14 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     // Moyenne sur 40 images : sous 28 images par seconde, on baisse la netteté d'un cran.
     slow += raw;
     if (++frames === 40) {
-      if (slow / 40 > 0.036 && quality > 0.5) {
+      if (slow / 40 > 0.036 && quality > 0.5 && !(import.meta.env.DEV && 'lagonNet' in window)) {
         quality -= 0.17;
         fit();
+        // Toujours trop lent : on éclaircit aussi le décor.
+        if (quality < 0.75) {
+          density = quality < 0.6 ? 0.45 : 0.7;
+          arrange(zone);
+        }
       }
       slow = frames = 0;
     }
@@ -471,36 +534,46 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       fog.far = 46;
       waterMat.color.set(0xd8fbff);
       waterMat.opacity = 0.55;
+      sky.intensity = 1.6;
+      sun.intensity = 1.7;
     } else {
       background.copy(air);
       fog.near = 110;
       fog.far = 480;
       waterMat.color.set(0x38b6c9);
-      waterMat.opacity = 0.5;
+      waterMat.opacity = 0.2;
+      sky.intensity = 1.9;
+      sun.intensity = 2;
     }
     fog.color.copy(background);
 
     ripples.offset.set(time * 0.012, time * 0.02);
-    foamAt.forEach((f, i) => {
-      const s = f.s * (0.65 + 0.35 * Math.sin(time * 1.3 + f.t));
-      dummy.position.set(f.x, 0.05, f.z);
-      dummy.rotation.set(0, f.t, 0);
-      dummy.scale.set(s * 1.7, s * 0.5, s);
-      dummy.updateMatrix();
-      foam.setMatrixAt(i, dummy.matrix);
+    matter.time.value = time;
+    matter.above.value = y < 0 ? 0 : 1;
+    dome.position.copy(camera.position);
+    dome.visible = y >= 0;
+    rolls.forEach((m, k) => {
+      m.position.y = Math.sin(time * 0.9 + k * 2) * 0.12;
+      m.scale.y = 0.85 + Math.sin(time * 0.7 + k * 3) * 0.2;
     });
-    foam.instanceMatrix.needsUpdate = true;
+    matter.foam.map!.offset.set(time * 0.03, -time * 0.035);
     if (zone && !STOPS[zone].dry && !flight) {
-      school.visible = true;
-      fishAt.forEach((f, i) => {
-        const a = f.a + time * f.v;
-        dummy.position.set(base.x + Math.sin(a) * f.d, Math.min(base.y + f.y + Math.sin(time + f.a) * 0.3, -0.8), base.z + Math.cos(a) * f.d);
-        dummy.rotation.set(0, a + (f.v > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.sin(time * 6 + f.a) * 0.12, 0);
-        dummy.scale.setScalar(f.s);
-        dummy.updateMatrix();
-        school.setMatrixAt(i, dummy.matrix);
-      });
-      school.instanceMatrix.needsUpdate = true;
+      under.visible = true;
+      under.position.set(base.x, Math.min(base.y + 4, -0.2), base.z);
+      shafts.forEach((m, i) => (m.scale.x = 0.7 + Math.sin(time * 0.35 + i * 1.9) * 0.45));
+      dust.position.set(Math.sin(time * 0.1) * 1.2, -4 + Math.sin(time * 0.17) * 0.6, Math.cos(time * 0.08) * 1.2);
+      for (const { mesh, v, fish } of schools) {
+        mesh.visible = true;
+        fish.forEach((f, i) => {
+          const a = f.a + time * v;
+          dummy.position.set(base.x + Math.sin(a) * f.d, Math.min(base.y + f.y + Math.sin(time * 0.8 + f.p) * 0.25, -0.8), base.z + Math.cos(a) * f.d);
+          dummy.rotation.set(0, a + (v > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.sin(time * 0.6 + f.p) * 0.15, 0);
+          dummy.scale.setScalar(f.s);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      }
     }
     herd.update(time);
     place();
@@ -523,6 +596,9 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     spots = pins;
   }
   raf = requestAnimationFrame(frame);
+
+  // Mesures pendant le développement : window.__lagon().
+  if (import.meta.env.DEV) Object.assign(window, { __lagon: () => ({ ...renderer.info.render, quality, moteur: renderer.info.programs?.length }) });
 
   let moved = 0;
   return {
@@ -575,15 +651,14 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost', lost);
       scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-            (m as THREE.MeshLambertMaterial).map?.dispose();
-            m.dispose();
-          }
-        }
         if (o instanceof THREE.InstancedMesh) o.dispose();
+        if (!(o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Sprite)) return;
+        o.geometry.dispose();
+        const m = o.material as THREE.MeshBasicMaterial;
+        m.map?.dispose();
+        m.dispose();
       });
+      matter.dispose();
       renderer.dispose();
       if (!canvas.isConnected) renderer.forceContextLoss();
     },
