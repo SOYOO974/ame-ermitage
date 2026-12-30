@@ -235,9 +235,9 @@ const QUIZ_ARTICLES: Record<string, Article> = {
   'tortue-verte': {
     kind: 'animal',
     size: 'Jusqu’à 1,50 m',
-    food: 'Herbiers marins et algues',
+    food: 'Algues, surtout rouges, et herbiers marins',
     portrait: 'Une grande tortue à la carapace ovale. Elle nage lentement et vit seule. Ses poumons sont dans son dos, juste sous la carapace.',
-    role: 'Elle broute les herbiers du lagon. C’est la seule tortue marine qui vient pondre sur les plages de La Réunion.',
+    role: 'Elle broute les algues et les herbiers. C’est la seule tortue marine qui vient pondre sur les plages de La Réunion.',
     good: 'Elle vient manger ici : les herbiers sont en bon état.',
     bad: 'Elle est en danger : la pollution abîme les herbiers dont elle a besoin.',
     gesture: 'Je la regarde de loin, sans la toucher ni la suivre.',
@@ -634,6 +634,7 @@ const QUIZ_ARTICLES: Record<string, Article> = {
     good: 'Il y en a très peu : le corail a le temps de repousser.',
     bad: 'Elles sont nombreuses : elles détruisent vite le corail.',
     gesture: 'Je ne la touche jamais. Si j’en vois plusieurs, je préviens un adulte de la Réserve marine.',
+    danger: 'Ses piquants sont venimeux : la piqûre fait très mal. En cas de piqûre : sortir de l’eau, prévenir un adulte et appeler le 15.',
     questions: [
       { tab: 'role', prompt: 'Que laisse-t-elle derrière elle ?', answer: 'Un squelette de corail tout blanc', wrong: ['Du sable propre', 'Des algues vertes', 'Une coquille vide'] },
       { tab: 'portrait', prompt: 'Combien de bras peut-elle avoir ?', answer: '10 à 20', wrong: ['Toujours 5', '2 ou 3', 'Plus de 100'] },

@@ -1,8 +1,8 @@
-// Schémas des animaux qui ne sont pas des poissons : zourite, tortues marines (2 fiches), étoiles de mer (2 fiches).
-// Tortues : un dessin commun, une entrée par espèce dans TURTLES. Étoiles : une entrée par espèce dans STARS.
-// Textes à faire relire (Mme Pavion, Nicolas, puis RNMR) avant diffusion.
+// Schémas des animaux qui ne sont pas des poissons : zourite, tortues marines (2 fiches), étoiles de mer (3 fiches).
+// Tortues : un dessin commun, une entrée par espèce dans TURTLES. Étoiles à cinq bras : une entrée par espèce dans STARS.
+// Couronne d'épines : son propre dessin, avec les animations des étoiles.
 import type { CSSProperties } from 'react';
-import { EyeOff, Footprints, Moon, Scissors, ShieldAlert, Users, Utensils, Wind } from 'lucide-react';
+import { EyeOff, Footprints, Moon, Scissors, ShieldAlert, TriangleAlert, Users, Utensils, Wind } from 'lucide-react';
 import type { Schema, SchemaMode, SchemaPart } from './schemas';
 
 const css = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -195,9 +195,9 @@ const TURTLES: Record<string, TurtleLook> = {
     skin: '#a9b58a',
     patch: '#6e7d58',
     title: 'Une plongeuse qui respire de l’air',
-    beakText: 'Elle n’a pas de dents. Le bord de son bec est dentelé, comme une petite scie : parfait pour couper l’herbe.',
+    beakText: 'Elle n’a pas de dents. Le bord de son bec est dentelé, comme une petite scie : parfait pour couper les algues et l’herbe marine.',
     shellText: 'Elle est soudée à ses côtes et à son dos. Une tortue de mer ne peut pas rentrer la tête dedans.',
-    eatText: 'Elle coupe l’herbe marine avec son bec et l’avale sans mâcher. Suis la bouchée jusqu’à l’estomac.',
+    eatText: 'Elle coupe des algues ou de l’herbe marine avec son bec et les avale sans mâcher. Suis la bouchée jusqu’à l’estomac.',
   },
   'tortue-imbriquee': {
     shell: '#b9722e',
@@ -224,9 +224,9 @@ const turtle = (k: TurtleLook): Schema['draw'] => (mode, P) => (
           <path d="M0 390q14 10 28 0-14-9-28 0zM56 404q14 10 28 0-14-9-28 0zM110 436q11 8 22 0-11-7-22 0z" fill="#7a3413" />
         </g>
       ) : (
-        <g stroke="#3f9a5c" strokeWidth="9" strokeLinecap="round" fill="none">
+        <g strokeWidth="9" strokeLinecap="round" fill="none">
           {Array.from({ length: 24 }, (_, i) => i * 21 - 330).map((x, i) => (
-            <path key={x} d={`M${x} 516q${i % 2 ? 12 : -10} -56 ${i % 3 ? 2 : 10} -${100 + ((i * 29) % 34)}`} />
+            <path key={x} stroke={i % 3 ? '#3f9a5c' : '#b8434f'} d={`M${x} 516q${i % 2 ? 12 : -10} -56 ${i % 3 ? 2 : 10} -${100 + ((i * 29) % 34)}`} />
           ))}
         </g>
       )}
@@ -614,8 +614,139 @@ const seaStar = (k: StarLook): Schema => {
   };
 };
 
+/* ---------- Couronne d'épines ---------- */
+
+const RAYS = Array.from({ length: 16 }, (_, i) => i * 22.5);
+/** Bord du corps à l'angle `a` : seize bras courts autour d'un grand disque. */
+const crownEdge = (a: number) => 134 + 74 * Math.pow((1 + Math.cos((a * 16 * Math.PI) / 180)) / 2, 0.75);
+const crownPath = `M${Array.from({ length: 192 }, (_, i) => polar(i * 1.875, crownEdge(i * 1.875)).join(' ')).join('L')}z`;
+const CROWN_SPINES = [
+  ...RAYS.flatMap((a) => [186, 158, 130].map((r) => ({ a, r, len: 34 }))),
+  ...RAYS.flatMap((a) => [-6, 6].map((d) => ({ a: a + d, r: 168, len: 28 }))),
+  ...RAYS.map((a) => ({ a: a + 11.25, r: 104, len: 26 })),
+  ...RAYS.filter((_, i) => i % 2 === 0).map((a) => ({ a, r: 74, len: 24 })),
+];
+const crownSpine = (s: { a: number; r: number; len: number }) => (
+  <path key={`${s.a}-${s.r}`} transform={`rotate(${s.a} ${CX} ${CY})`} d={`M${CX - 5} ${CY - s.r}L${CX} ${CY - s.r - s.len}L${CX + 5} ${CY - s.r}z`} fill="#f0703a" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+);
+/** Colonies de corail tout autour, mangées une à une quand les étoiles sont trop nombreuses. */
+const COLONIES: Pt[] = [[40, 60], [120, 24], [220, 40], [390, 30], [480, 70], [566, 40], [30, 170], [572, 170], [24, 300], [580, 310], [40, 420], [566, 440], [110, 520], [220, 540], [380, 536], [490, 524], [-60, 110], [-70, 260], [-60, 480], [660, 110], [670, 260], [660, 470], [300, -30], [120, -70], [470, -60]];
+const SWARM: [number, number, number][] = [[70, 90, 0], [532, 84, 0.7], [66, 484, 1.4], [540, 486, 2.1], [-90, 330, 2.8], [690, 330, 3.2], [300, -60, 3.6]];
+
+const crown: Schema['draw'] = (mode, P) => (
+  <g className={`sc-star sc-crown is-${mode}`}>
+    <pattern id="sc-crown-sand" width="240" height="240" patternUnits="userSpaceOnUse">
+      <rect width="240" height="240" fill="#8fb3a6" />
+      {[[30, 40, 12], [110, 24, 7], [190, 70, 15], [70, 120, 8], [150, 150, 11], [220, 190, 7], [40, 200, 14], [120, 214, 8]].map(([x, y, r]) => (
+        <ellipse key={x} cx={x} cy={y} rx={r * 1.4} ry={r} fill="#7a9f92" />
+      ))}
+    </pattern>
+    <rect x="-960" y="-1440" width="2640" height="2040" fill="url(#sc-crown-sand)" />
+    <g className="sc-crown-reef" pointerEvents="none">
+      {COLONIES.map(([x, y], i) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          {[[0, 0, 18], [-20, 9, 14], [19, 11, 15], [3, 22, 14]].map(([dx, dy, r]) => (
+            <circle key={dx} className="sc-crown-coral" cx={dx} cy={dy} r={r} stroke={INK} strokeWidth="2.5" style={css({ '--d': `${(i * 5) % 9 * 0.25}s` })} />
+          ))}
+        </g>
+      ))}
+    </g>
+    <g className="sc-star-food" pointerEvents="none">
+      {Array.from({ length: 62 }, (_, i) => polar((i * 137.5) % 360, 24 * Math.sqrt(i + 0.5))).map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="17" fill="#c9708c" />
+      ))}
+      <g className="sc-star-eaten">
+        {Array.from({ length: 34 }, (_, i) => polar((i * 137.5) % 360, 24 * Math.sqrt(i + 0.5))).map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="18" fill="#fffaf0" stroke="#b9ae94" strokeWidth="2" />
+        ))}
+      </g>
+    </g>
+    <path className="sc-star-out" pointerEvents="none" d={`M${Array.from({ length: 60 }, (_, i) => polar(i * 6, 98 + 10 * Math.cos((i * 54 * Math.PI) / 180)).join(' ')).join('L')}z`} fill="#f59a8c" stroke="#b9473d" strokeWidth="4" />
+    <g className="sc-crown-star">
+      {P({
+        id: 'pieds',
+        children: RAYS.flatMap((a) => [-3.6, 3.6].map((d) => ({ a: a + d, i: a + d }))).map((f, i) => (
+          <g key={f.i} transform={`rotate(${f.a} ${CX} ${CY})`}>
+            <g className="sc-star-foot" style={css({ '--d': `${-(i % 7) * 0.22}s` })}>
+              <path d={`M${CX} ${CY - 184}v-26`} stroke={INK} strokeWidth="8" strokeLinecap="round" />
+              <path d={`M${CX} ${CY - 184}v-26`} stroke="#ffd9b0" strokeWidth="4.5" strokeLinecap="round" />
+              <circle cx={CX} cy={CY - 212} r="5" fill="#fff" stroke={INK} strokeWidth="2.5" />
+            </g>
+          </g>
+        )),
+      })}
+      <g className="sc-star-body">
+        {P({
+          id: 'bras',
+          children: (
+            <>
+              <path d={crownPath} fill="#7c6a94" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+              {RAYS.map((a) => (
+                <path key={a} transform={`rotate(${a} ${CX} ${CY})`} d={`M${CX} ${CY - 62}V${CY - 190}`} stroke="#a08cba" strokeWidth="7" strokeLinecap="round" />
+              ))}
+            </>
+          ),
+        })}
+        {P({ id: 'epines', children: CROWN_SPINES.map(crownSpine) })}
+        {P({
+          id: 'estomac',
+          children: (
+            <>
+              <circle cx={CX} cy={CY} r="50" fill="#ffe9dc" stroke={INK} strokeWidth="4" />
+              <path d={`M${Array.from({ length: 60 }, (_, i) => polar(i * 6, 34 + 6 * Math.cos((i * 48 * Math.PI) / 180)).join(' ')).join('L')}z`} fill="#f59a8c" stroke="#b9473d" strokeWidth="4" />
+            </>
+          ),
+        })}
+        {P({
+          id: 'yeux',
+          children: RAYS.map((a) => (
+            <circle key={a} transform={`rotate(${a} ${CX} ${CY})`} cx={CX} cy={CY - 199} r="5.5" fill="#e0261c" stroke="#fff" strokeWidth="2.5" />
+          )),
+        })}
+      </g>
+    </g>
+    <g className="sc-crown-swarm" pointerEvents="none">
+      {SWARM.map(([x, y, d]) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(0.36) translate(${-CX} ${-CY})`}>
+          <g className="sc-crown-mini" style={css({ '--d': `${d}s` })}>
+            <path d={crownPath} fill="#7c6a94" stroke={INK} strokeWidth="10" strokeLinejoin="round" />
+            {CROWN_SPINES.filter((s) => s.len === 34).map(crownSpine)}
+          </g>
+        </g>
+      ))}
+    </g>
+    {/* Le triton, vu de dessus : le pied devant, la coquille en pointe derrière. */}
+    <g className="sc-crown-triton" pointerEvents="none">
+      <path d="M60-46Q132-50 142 0 132 50 60 46z" fill="#e6b36a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M134-20q26-12 44-34M134 20q26 12 44 34" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
+      <path d="M134-20q26-12 44-34M134 20q26 12 44 34" fill="none" stroke="#f3d08e" strokeWidth="6" strokeLinecap="round" />
+      <path d="M-190 0Q-120-34-60-52 10-86 74-58 104 0 74 58 10 86-60 52-120 34-190 0z" fill="#f3e2c2" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M22-70Q46 0 22 70M-34-60Q-14 0-34 60M-84-42Q-68 0-84 42M-128-26Q-118 0-128 26" fill="none" stroke="#9a5a2c" strokeWidth="9" strokeLinecap="round" />
+      <path d="M50-34l12 14M50 0h14M50 34l12-14M-6-30l10 12M-6 26l10-10M-58-20l8 10M-58 18l8-8" stroke="#c98a4a" strokeWidth="8" strokeLinecap="round" />
+    </g>
+  </g>
+);
+
+const CROWN: Schema = {
+  title: 'La mangeuse de corail',
+  draw: crown,
+  parts: [
+    { id: 'epines', name: 'Les piquants', x: 432, y: 150, text: 'Ils mesurent plusieurs centimètres. Ils percent même des gants !', danger: 'Ils sont venimeux et peuvent se casser dans la peau. En cas de piqûre : sortir de l’eau, prévenir un adulte et appeler le 15.' },
+    { id: 'estomac', name: 'L’estomac', x: 300, y: 296, text: 'Il sort par la bouche, sous le corps, et s’étale sur le corail. Il digère les polypes sur place.' },
+    { id: 'bras', name: 'Les bras', x: 196, y: 214, text: 'Elle en a souvent entre 10 et 20 ! La plupart des étoiles de mer n’en ont que cinq.' },
+    { id: 'pieds', name: 'Les pieds-ventouses', x: 300, y: 530, text: 'Des centaines de petits tubes collants, sous les bras. Ils lui permettent de grimper sur les branches de corail.' },
+    { id: 'yeux', name: 'Les yeux', x: 62, y: 296, text: 'Un petit œil rouge au bout de chaque bras. Il ne voit pas les détails, mais il l’aide à trouver le récif.' },
+  ],
+  modes: [
+    { id: 'estomac', label: 'Elle mange', icon: Utensils, water: DAY, text: 'Elle se pose sur le corail et sort son estomac. Quand elle repart, il ne reste qu’un squelette tout blanc.' },
+    { id: 'triton', label: 'Le triton arrive', icon: ShieldAlert, water: DAY, text: 'Ce grand coquillage est l’un des rares animaux qui la mangent. Dès qu’elle sent son odeur, elle s’enfuit !' },
+    { id: 'foule', label: 'Trop nombreuses', icon: TriangleAlert, water: DAY, text: 'Une seule femelle pond des millions d’œufs. Si elles sont trop nombreuses, le corail est mangé plus vite qu’il ne repousse. J’en vois plusieurs ? Je préviens la Réserve marine.' },
+  ],
+};
+
 export const OTHER_ANIMALS: Record<string, Schema> = {
   zourite: OCTOPUS,
+  'acanthaster-couronne-epines': CROWN,
   ...Object.fromEntries(Object.entries(TURTLES).map(([id, look]) => [id, seaTurtle(look)])),
   ...Object.fromEntries(Object.entries(STARS).map(([id, look]) => [id, seaStar(look)])),
 };

@@ -660,7 +660,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
     portrait: 'Un très joli coquillage pointu, couvert de dessins. Il a l’air tranquille, mais c’est un chasseur !',
     role: 'Il lance un minuscule harpon venimeux pour endormir ses proies.',
     gesture: 'Je ne ramasse jamais un coquillage en forme de cône, même s’il est beau.',
-    danger: 'Son venin peut être très dangereux, même pour un adulte. Ne jamais le prendre dans la main.',
+    danger: 'Son venin peut être très dangereux, même pour un adulte. Ne jamais le prendre dans la main. En cas de piqûre : prévenir un adulte et appeler le 15 tout de suite.',
     questions: [
       { tab: 'role', prompt: 'Avec quoi attrape-t-il ses proies ?', answer: 'Un petit harpon venimeux', wrong: ['Des dents', 'Des pinces', 'Un filet'] },
       { tab: 'geste', prompt: 'Je vois un beau cône sur le sable. Que faire ?', answer: 'Ne pas le toucher', wrong: ['Le mettre dans ma poche', 'Le secouer', 'L’offrir à un ami'] },
