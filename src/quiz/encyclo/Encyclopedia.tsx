@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Eye, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Box, Check, ChevronLeft, ChevronRight, Eye, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
 import { TimerPill } from '../PlayTimer';
@@ -13,6 +13,9 @@ import { SchemaView } from './SchemaView';
 import { SCHEMAS } from './schemas';
 import { slop, tap } from './tap';
 import { ARTICLE_COUNT, firstPage, pageOf, PAGES, zoneOf, ZONES, type ZoneId } from './zones';
+
+// La 3D ne se charge que si on l'ouvre.
+const Lagoon = lazy(() => import('./Lagoon'));
 
 const ZONE_ICON: Record<ZoneId, LucideIcon> = { jardin: TreePalm, herbier: Sprout, corail: Shell, habitants: Fish, tresors: Gem, large: Waves, alerte: TriangleAlert };
 const mini = (id: string) => `/images/reef-check/mini/${id}.webp`;
@@ -44,6 +47,8 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
   /** Carnet « Je l'ai vu ». Une fiche ouverte depuis le carnet le recouvre : la fermer y ramène. */
   const [carnetOpen, setCarnetOpen] = useState(false);
   const carnet = useCarnet();
+  const [lagoonOpen, setLagoonOpen] = useState(false);
+  const closeLagoon = useCallback(() => setLagoonOpen(false), []);
   const spotted = new Set(carnet.notes.map((n) => n.id));
 
   // La page du jeu ne doit pas défiler derrière l'encyclopédie.
@@ -67,13 +72,13 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
         if (openId) setTrail((t) => t.slice(0, -1));
         else setCarnetOpen(false);
       }
-      if (openId || carnetOpen) return;
+      if (openId || carnetOpen || lagoonOpen) return;
       if (e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, PAGES.length - 1));
       if (e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openId, carnetOpen]);
+  }, [openId, carnetOpen, lagoonOpen]);
 
   // Glisser d'une page à l'autre : le décor suit le doigt (écrit directement dans le style, sans re-rendu).
   const drag = useRef<{ id: number; x: number; dx: number } | null>(null);
@@ -209,6 +214,13 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
             <small>{spotted.size} {spotted.size > 1 ? 'vus' : 'vu'}</small>
           </span>
         </button>
+        <button type="button" className="en-nav-lagoon" {...tap(() => setLagoonOpen(true))}>
+          <Box aria-hidden="true" />
+          <span>
+            Lagon 3D
+            <small>explorer</small>
+          </span>
+        </button>
         {ZONES.map((z, i) => {
           const Icon = ZONE_ICON[z.id];
           const got = z.articles.filter((id) => mastered.includes(id)).length;
@@ -225,6 +237,12 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           );
         })}
       </nav>
+
+      {lagoonOpen && (
+        <Suspense fallback={<p className="en-loading">Le lagon arrive…</p>}>
+          <Lagoon mastered={mastered} spotted={spotted} paused={!!openId || carnetOpen} onOpen={(id) => setTrail([id])} onClose={closeLagoon} />
+        </Suspense>
+      )}
 
       {carnetOpen && !openId && <CarnetView notes={carnet.notes} onOpen={(id) => setTrail([id])} onClose={() => setCarnetOpen(false)} />}
 

@@ -93,13 +93,15 @@
 .en-dots .is-on { background: #fbd679; box-shadow: none; }
 
 /* ---------- Navigation basse ---------- */
-.en-nav { display: grid; grid-template-columns: 0.85fr repeat(8, 1fr); gap: 0.45em; padding: 0.6em 1em 0.7em; background: #06415c; color: #fff; }
+.en-nav { display: grid; grid-template-columns: 0.85fr repeat(9, 1fr); gap: 0.4em; padding: 0.6em 1em 0.7em; background: #06415c; color: #fff; }
 .en-nav button {
   display: flex; align-items: center; justify-content: center; gap: 0.5em; min-width: 0; min-height: 3.6em; border-radius: 1em;
   background: rgb(255 255 255 / 0.12); font-size: 1.1em; line-height: 1.1; text-align: left;
 }
 .en-nav small { display: block; font-size: 0.75em; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .en-nav .en-nav-carnet { background: #1f7d52; }
+.en-nav .en-nav-lagoon { background: #7a4fb0; }
+.en-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #a9def2; font-size: 1.6em; font-weight: 700; }
 .en-nav .is-on { background: #fbd679; color: #06324a; }
 .en-nav button:active { filter: brightness(1.15); }
 
@@ -187,6 +189,11 @@
 .en-stamp svg:not(.en-scene) { width: 3.6em; height: 3.6em; }
 @keyframes en-stamp { from { transform: scale(2.2) rotate(-18deg); opacity: 0; } }
 
+/* Dix boutons : sur un écran moyen, l'icône passe au-dessus du mot. */
+@media (max-width: 1500px) {
+  .en-nav button { flex-direction: column; gap: 0.1em; font-size: 1em; text-align: center; }
+}
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en { --u: clamp(13.5px, min(2.3vw, 1.75vh), 24px); }
@@ -195,6 +202,7 @@
   .en-grid.n5 > :nth-child(4), .en-grid.n8 > :nth-child(7) { grid-column-start: 2; }
   .en-bubble-name { font-size: 1em; }
   .en-nav button { flex-direction: column; gap: 0.1em; font-size: 0.95em; text-align: center; }
+  .en-nav { grid-template-columns: repeat(5, 1fr); }
   .en-sheet { grid-template: 'photo' minmax(0, 0.62fr) 'text' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
   .en-sheet-text { padding: 1em 1.1em 0; gap: 0.7em; }
   .en-name h3 { font-size: 1.8em; }
@@ -206,8 +214,8 @@
   .en-title p, .en-nav small, .en-head .is-icon { display: none; }
   .en-title h2 { font-size: 1.35em; }
   .en-nav button { font-size: 0.86em; }
-  .en-nav { grid-template-columns: repeat(3, 1fr); gap: 0.3em; padding-inline: 0.4em; }
-  .en-nav button { flex-direction: row; gap: 0.35em; min-height: 2.9em; }
+  .en-nav { gap: 0.3em; padding-inline: 0.4em; }
+  .en-nav button { min-height: 3.5em; }
   .en-tabs svg:not(.en-scene) { display: none; }
   .en-tabs button { min-height: 3.6em; font-size: 0.95em; }
   .en-bar { gap: 0.4em; padding-inline: 0.5em; font-size: 1em; }

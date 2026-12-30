@@ -1,0 +1,68 @@
+/* Lagon en 3D : le dessin dessous, les boutons HTML dessus (placés par lagoonEngine.ts). */
+.la { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #a9def2; color: #06324a; }
+.la-view { position: relative; min-height: 0; overflow: hidden; touch-action: none; }
+.la-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.la .en-bar { grid-area: auto; }
+.la .en-btn:disabled { opacity: 0.45; }
+.la-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6em; font-weight: 700; }
+
+.la-pin {
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 0.4em; min-height: 3em; padding: 0 1.1em 0 0.8em; border-radius: 2em;
+  background: #06324a; color: #fff; font: 600 1.2em/1 Fredoka, 'Plus Jakarta Sans', sans-serif; white-space: nowrap; box-shadow: 0 0 0 0.16em #fff, 0 0.5em 1em rgb(3 28 43 / 0.35); visibility: hidden;
+}
+.la-pin:active { background: #0a5d7a; }
+
+.la-bubble { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; visibility: hidden; animation: la-pop 0.35s ease-out; }
+@keyframes la-pop { from { opacity: 0; } }
+.la-photo { position: relative; width: clamp(3.9em, var(--px, 6em), 15em); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 0.2em #fff, 0 0.5em 1.2em rgb(3 28 43 / 0.45); transition: transform 0.12s; }
+.la-photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.la-photo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.5), transparent 26%); pointer-events: none; }
+.la-bubble:active .la-photo { transform: scale(0.93); }
+.la-bubble.is-known .la-photo { box-shadow: 0 0 0 0.26em #fbd679, 0 0.5em 1.2em rgb(3 28 43 / 0.45); }
+.la-bubble i { position: absolute; right: 0; bottom: 4%; z-index: 1; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #06415c; color: #fbd679; }
+.la-bubble i.is-eye { inset: 0 auto auto 0; background: #1f7d52; color: #fff; }
+.la-name { z-index: 1; margin-top: -0.6em; max-width: 9.5em; padding: 0.22em 0.7em; border-radius: 0.8em; background: #06324a; color: #fff; font: 600 1em/1.12 Fredoka, 'Plus Jakarta Sans', sans-serif; text-align: center; text-wrap: balance; }
+.la-bubble.is-win .la-photo { box-shadow: 0 0 0 0.45em #fbd679, 0 0 0 0.9em rgb(251 214 121 / 0.45); animation: la-win 0.7s ease-in-out 3; }
+@keyframes la-win { 50% { transform: scale(1.18); } }
+
+.la-top { position: absolute; left: 1em; right: 1em; top: 0.8em; z-index: 1100; display: flex; pointer-events: none; }
+.la-say { max-width: 34em; padding: 0.6em 1.1em; border-radius: 1.2em; background: rgb(6 50 74 / 0.9); color: #fff; }
+.la-say h3 { font-size: 1.5em; line-height: 1.1; }
+.la-say p { font-size: 1.1em; }
+.la-hunt { display: flex; align-items: center; gap: 0.9em; }
+.la-hunt > div { flex: 1; min-width: 0; }
+.la-hunt img { width: 4.6em; height: 4.6em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.2em #fbd679; }
+.la-hunt .en-btn { flex: none; pointer-events: auto; background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; }
+.la-hint { position: absolute; left: 50%; bottom: 1em; z-index: 1100; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.5em; padding: 0.6em 1.1em; border-radius: 2em; background: #fbd679; font-weight: 700; white-space: nowrap; pointer-events: none; animation: la-sway 1.8s ease-in-out infinite; }
+@keyframes la-sway { 50% { transform: translateX(calc(-50% + 0.9em)); } }
+.la-read { margin-left: auto; }
+.la-read + .en-btn.is-main { margin-left: 0; min-width: 10em; }
+
+.la.is-off { display: grid; place-items: center; background: linear-gradient(#0a5d7a, #06324a); color: #fff; }
+.la-off { display: flex; flex-direction: column; align-items: center; gap: 1em; padding: 1.5em; text-align: center; }
+.la-off h3 { font-size: 2em; line-height: 1.1; }
+.la-off p { font-size: 1.3em; }
+
+/* En paysage, le bas de l'image est plein d'espèces : l'aide passe en haut. */
+@media (min-aspect-ratio: 1/1) {
+  .la-hint { left: auto; right: 1em; top: 0.9em; bottom: auto; transform: none; animation-name: la-sway-top; }
+}
+@keyframes la-sway-top { 50% { transform: translateX(-0.9em); } }
+@media (max-width: 560px) {
+  .la-pin { font-size: 1.05em; }
+  .la-say h3 { font-size: 1.3em; }
+  .la-say p { font-size: 1.05em; }
+  .la-hunt { gap: 0.6em; padding: 0.5em 0.6em; width: 100%; }
+  .la-hunt img { width: 3.8em; height: 3.8em; }
+  .is-found .is-icon { display: none; }
+  .la-read { flex: 1; }
+  .la-read + .en-btn.is-main { min-width: 0; }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .la-pin { min-height: 2.4em; }
+  .la-top { top: 0.4em; left: 0.5em; }
+  .la-say { padding: 0.35em 0.9em; }
+  .la-say h3 { font-size: 1.2em; }
+  .la-say p { font-size: 1em; }
+  .la-hunt img { width: 3em; height: 3em; }
+}
