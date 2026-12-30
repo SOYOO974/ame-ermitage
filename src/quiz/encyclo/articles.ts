@@ -674,9 +674,9 @@ const QUIZ_ARTICLES: Record<string, Article> = {
 export const ARTICLES: Record<string, Article> = { ...QUIZ_ARTICLES, ...EXTRA };
 
 /** Nom, nom scientifique, photo et crédit d'une fiche, qu'elle vienne du quiz ou des espèces ajoutées. */
-export function infoOf(id: string): { name: string; scientific?: string | null; image: string; credit?: string; drawn?: boolean } {
+export function infoOf(id: string): { name: string; scientific?: string | null; image: string; credit?: string } {
   const extra = EXTRA[id];
-  if (extra) return { name: extra.name, scientific: extra.scientific, image: `/images/reef-check/${id}.webp`, credit: extra.credit, drawn: extra.drawn };
+  if (extra) return { name: extra.name, scientific: extra.scientific, image: `/images/reef-check/${id}.webp`, credit: extra.credit };
   const subject = SUBJECT_BY_ID[id];
   return { name: subject.name, scientific: subject.scientific, image: subject.image! };
 }

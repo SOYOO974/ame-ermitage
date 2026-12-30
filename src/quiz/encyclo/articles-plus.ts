@@ -8,8 +8,6 @@ export interface ExtraArticle extends Article {
   name: string;
   scientific: string;
   credit: string;
-  /** Image dessinée pour le jeu, en attendant une photo libre. */
-  drawn?: boolean;
 }
 
 export const EXTRA: Record<string, ExtraArticle> = {
@@ -1069,8 +1067,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-corail': {
     name: 'Requin corail',
     scientific: 'Triaenodon obesus',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'keesgroenendijk (CC BY)',
     kind: 'animal',
     size: 'Jusqu’à 2 m, souvent moins',
     food: 'Poissons, zourites, crabes et langoustes',
@@ -1087,8 +1084,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-pointes-noires': {
     name: 'Requin à pointes noires',
     scientific: 'Carcharhinus melanopterus',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Geoff Shuetrim (CC BY)',
     kind: 'animal',
     size: 'Jusqu’à 1,80 m',
     food: 'Surtout de petits poissons',
@@ -1105,8 +1101,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-marteau': {
     name: 'Requin-marteau halicorne',
     scientific: 'Sphyrna lewini',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Georgina Jones (CC BY-SA)',
     kind: 'animal',
     size: 'Jusqu’à 4 m',
     food: 'Poissons, calmars et raies',
@@ -1122,8 +1117,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-tigre': {
     name: 'Requin-tigre',
     scientific: 'Galeocerdo cuvier',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Vsevolod Rudyi (CC BY)',
     kind: 'animal',
     size: 'Jusqu’à 5 m environ',
     food: 'Presque tout : poissons, tortues, oiseaux, animaux morts',
@@ -1140,8 +1134,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-bouledogue': {
     name: 'Requin-bouledogue',
     scientific: 'Carcharhinus leucas',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Ewout Knoester (CC BY-SA)',
     kind: 'animal',
     size: 'Jusqu’à 3,50 m environ',
     food: 'Poissons, raies, autres requins',
@@ -1158,8 +1151,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'requin-baleine': {
     name: 'Requin-baleine',
     scientific: 'Rhincodon typus',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Daniel Benák (CC BY)',
     kind: 'animal',
     size: 'Souvent 6 à 12 m, parfois plus',
     food: 'Plancton, petits poissons, œufs de poissons',
@@ -1175,8 +1167,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'raie-manta': {
     name: 'Raie manta',
     scientific: 'Mobula birostris et Mobula alfredi',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'River Ahlquist (CC BY)',
     kind: 'animal',
     size: '3 à 7 m d’une aile à l’autre',
     food: 'Plancton',
@@ -1192,8 +1183,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'tortue-caouanne': {
     name: 'Tortue caouanne',
     scientific: 'Caretta caretta',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Falk Viczian Solarboot-Projekte gGmbH (CC BY)',
     kind: 'animal',
     size: 'Environ 1 m',
     food: 'Crabes, coquillages, méduses',
@@ -1209,8 +1199,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'poisson-lune': {
     name: 'Poisson-lune',
     scientific: 'Mola mola',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Tony Gilbert (CC BY-SA)',
     kind: 'animal',
     size: 'Jusqu’à 3 m, plus lourd qu’une voiture',
     food: 'Méduses et autres petits animaux',
@@ -1226,8 +1215,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'coryphene': {
     name: 'Dorade coryphène',
     scientific: 'Coryphaena hippurus',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'FGK (CC BY-SA)',
     kind: 'animal',
     size: 'Souvent 1 m, jusqu’à 2 m',
     food: 'Poissons volants et calmars',
@@ -1242,8 +1230,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'voilier': {
     name: 'Poisson-voilier',
     scientific: 'Istiophorus platypterus',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Matteo Cassella (CC BY-SA)',
     kind: 'animal',
     size: 'Jusqu’à 3 m environ',
     food: 'Poissons et calmars',
@@ -1258,8 +1245,7 @@ export const EXTRA: Record<string, ExtraArticle> = {
   'poisson-volant': {
     name: 'Poisson volant',
     scientific: 'Famille des Exocoetidae',
-    credit: 'Dessin du jeu, photo à venir',
-    drawn: true,
+    credit: 'Charlotte Kirchner (CC BY)',
     kind: 'animal',
     size: '15 à 45 cm selon l’espèce',
     food: 'Plancton',

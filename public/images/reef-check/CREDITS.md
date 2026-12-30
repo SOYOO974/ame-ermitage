@@ -71,9 +71,15 @@ Photos publiées sur iNaturalist, recadrées et redimensionnées pour le jeu. Li
 | petrel-de-barau.webp | *Pterodroma baraui* | Matteo Bellucci | CC BY | oui | https://www.inaturalist.org/observations/260810119 |
 | puffin-tropical.webp | *Puffinus bailloni* | Cricket Raspet | CC BY | non | https://www.inaturalist.org/observations/373726855 |
 | noddi-brun.webp | *Anous stolidus* | Flavien Saboureau | CC BY | oui | https://www.inaturalist.org/observations/209829069 |
-
-## Images dessinées pour le jeu
-
-En attendant des photos libres, ces 12 fiches montrent un dessin tiré de leur schéma (`src/quiz/encyclo/schema-large.tsx`, tortue : `schema-invites.tsx`). Aucune source extérieure. À remplacer par des photos CC0, CC BY ou CC BY-SA : mettre alors l'auteur dans `credit` et retirer `drawn` dans `articles-plus.ts`.
-
-requin-corail, requin-pointes-noires, requin-marteau, requin-tigre, requin-bouledogue, requin-baleine, raie-manta, tortue-caouanne, poisson-lune, coryphene, voilier, poisson-volant.
+| requin-corail.webp | *Triaenodon obesus* | keesgroenendijk | CC BY | non | https://www.inaturalist.org/observations/238901072 |
+| requin-pointes-noires.webp | *Carcharhinus melanopterus* | Geoff Shuetrim | CC BY | non | https://www.inaturalist.org/observations/4514625 |
+| requin-marteau.webp | *Sphyrna lewini* | Georgina Jones | CC BY-SA | non | https://www.inaturalist.org/observations/240286573 |
+| requin-tigre.webp | *Galeocerdo cuvier* | Vsevolod Rudyi | CC BY | non | https://www.inaturalist.org/observations/169113945 |
+| requin-bouledogue.webp | *Carcharhinus leucas* | Ewout Knoester | CC BY-SA | non | https://www.inaturalist.org/observations/100783513 |
+| requin-baleine.webp | *Rhincodon typus* | Daniel Benák | CC BY | non | https://www.inaturalist.org/observations/134590116 |
+| raie-manta.webp | *Mobula alfredi* | River Ahlquist | CC BY | non | https://www.inaturalist.org/observations/127835778 |
+| tortue-caouanne.webp | *Caretta caretta* | Falk Viczian Solarboot-Projekte gGmbH | CC BY | non | https://www.inaturalist.org/observations/251491405 |
+| poisson-lune.webp | *Mola mola* | Tony Gilbert | CC BY-SA | non | https://www.inaturalist.org/observations/133820050 |
+| coryphene.webp | *Coryphaena hippurus* | FGK | CC BY-SA | non | https://www.inaturalist.org/observations/141493039 |
+| voilier.webp | *Istiophorus platypterus* | Matteo Cassella | CC BY-SA | non | https://www.inaturalist.org/observations/37102717 |
+| poisson-volant.webp | *Exocoetidae* | Charlotte Kirchner | CC BY | non | https://www.inaturalist.org/observations/246804425 |
