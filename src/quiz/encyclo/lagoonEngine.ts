@@ -576,7 +576,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
         mesh.instanceMatrix.needsUpdate = true;
       }
     }
-    herd.update(time);
+    herd.update(time, camera, yaw);
     place();
     renderer.render(scene, camera);
   };
@@ -598,16 +598,18 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   }
   raf = requestAnimationFrame(frame);
 
-  // Mesures pendant le développement : window.__lagon().
+  // Mesures pendant le développement : window.__lagon(), et avance du temps.
   if (import.meta.env.DEV)
     Object.assign(window, {
+      __lagonAvance: (s: number) => (time += s),
+      __lagonTourne: (y: number) => ((yaw = y), (spin = 0)),
       __lagon: () => ({
         ...renderer.info.render,
         quality,
         moteur: renderer.info.programs?.length,
-        animaux: herd.current().map(({ id, at }) => {
+        animaux: herd.current().map(({ id, at, drawn }) => {
           const v = at.clone().project(camera);
-          return { id, x: ((v.x + 1) / 2) * size.w, y: ((1 - v.y) / 2) * size.h, devant: v.z < 1 };
+          return { id, drawn, x: ((v.x + 1) / 2) * size.w, y: ((1 - v.y) / 2) * size.h, devant: v.z < 1 };
         }),
       }),
     });
@@ -650,6 +652,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       let best: string | null = null;
       let score = 1;
       for (const animal of herd.current()) {
+        if (!animal.drawn) continue;
         const dist = animal.at.distanceTo(camera.position);
         v3.copy(animal.at).project(camera);
         if (v3.z > 1) continue;

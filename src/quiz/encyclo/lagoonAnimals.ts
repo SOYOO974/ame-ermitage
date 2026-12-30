@@ -1,4 +1,5 @@
-// Animaux du lagon en 3D, modelés par le code : tortue verte, raie aigle, baleine à bosse, zourite, dauphins à long bec, paille-en-queue.
+// Animaux du lagon en 3D, modelés par le code : tortue verte, raie aigle, baleine à bosse, zourite, dauphins à long bec, paille-en-queue,
+// requin-baleine, raie manta.
 // Ils tournent autour du plongeur et entrent dans sa vue à son arrivée. Table `HOME` : qui vit dans quelle escale.
 import * as THREE from 'three';
 import { ball, dye, fbm, fuse, plain, seeded, smooth, type Matter } from './lagoonShapes';
@@ -747,54 +748,307 @@ function tropicbird(matter: Matter): Animal {
   };
 }
 
-type Kind = 'tortue' | 'raie' | 'baleine' | 'zourite' | 'dauphins' | 'oiseau';
-const HOME: Partial<Record<ZoneId, Kind[]>> = { herbier: ['tortue'], corail: ['raie'], habitants: ['raie'], tresors: ['zourite'], large: ['baleine', 'dauphins', 'oiseau'] };
+/** Requin-baleine : corps souple qui ondule de droite à gauche, dos à pois et à lignes claires. */
+function whaleShark(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const back = new THREE.Color(0x4b687c);
+  // u : tour du corps (0,5 = milieu du dos) ; haut de l'image : la tête.
+  const hide = painted(1024, 1024, (g) => {
+    const f = g.createLinearGradient(0, 0, 1024, 0);
+    f.addColorStop(0, '#eef1ea');
+    f.addColorStop(0.2, '#e6ebe6');
+    f.addColorStop(0.27, '#4b687c');
+    f.addColorStop(0.5, '#324b5e');
+    f.addColorStop(0.73, '#4b687c');
+    f.addColorStop(0.8, '#e6ebe6');
+    f.addColorStop(1, '#eef1ea');
+    g.fillStyle = f;
+    g.fillRect(0, 0, 1024, 1024);
+    const r = seeded(12);
+    // Carènes le long du dos, puis barres claires en travers.
+    g.strokeStyle = 'rgb(150 178 194 / 0.55)';
+    g.lineWidth = 5;
+    for (const x of [330, 390, 450, 512, 574, 634, 694]) {
+      g.beginPath();
+      g.moveTo(x, 190);
+      g.lineTo(512 + (x - 512) * 0.8, 1024);
+      g.stroke();
+    }
+    g.lineWidth = 4;
+    for (let y = 230; y < 960; y += 44) {
+      g.beginPath();
+      g.moveTo(285, y);
+      g.lineTo(739, y);
+      g.stroke();
+      for (let x = 300; x < 730; x += 42) {
+        g.fillStyle = '#f2f8f8';
+        g.beginPath();
+        g.ellipse(x + r() * 10, y + 20 + r() * 8, 7 + r() * 3, 6 + r() * 3, 0, 0, 7);
+        g.fill();
+      }
+    }
+    // Tête : petits pois serrés.
+    for (let i = 0; i < 210; i++) {
+      g.fillStyle = 'rgb(242 248 248 / 0.9)';
+      g.beginPath();
+      g.arc(280 + r() * 464, 30 + r() * 180, 3 + r() * 4, 0, 7);
+      g.fill();
+    }
+    // Cinq grandes fentes de chaque côté.
+    g.strokeStyle = '#16242f';
+    g.lineWidth = 6;
+    for (const s of [-1, 1])
+      for (let i = 0; i < 5; i++) {
+        g.beginPath();
+        g.moveTo(512 + s * 205, 232 + i * 21);
+        g.lineTo(512 + s * 282, 238 + i * 21);
+        g.stroke();
+      }
+  });
+  const outline: [number, number][] = [[0.05, -4.9], [0.16, -4.5], [0.34, -3.6], [0.62, -2.3], [0.95, -0.8], [1.16, 0.8], [1.2, 2.2], [1.14, 3.3], [1.05, 4.1], [0.9, 4.5], [0.5, 4.68], [0.01, 4.72]];
+  const curve = new THREE.SplineCurve(outline.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(44).map((v) => new THREE.Vector2(Math.max(v.x, 0.01), v.y));
+  const trunk = new THREE.LatheGeometry(curve, 28).rotateX(Math.PI / 2);
+  const p = trunk.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    // Tête très large et plate, queue pincée.
+    const front = THREE.MathUtils.smoothstep(p.getZ(i), 1.2, 4.4);
+    const rear = THREE.MathUtils.smoothstep(-p.getZ(i), 1.5, 4.5);
+    p.setX(i, p.getX(i) * (1 + front * 0.3 - rear * 0.3));
+    p.setY(i, p.getY(i) * (1 - front * 0.4));
+  }
+  trunk.computeVertexNormals();
+  const still = Float32Array.from(p.array);
+  body.add(new THREE.Mesh(trunk, matter.skin(hide)));
+
+  const tint = (g: THREE.BufferGeometry) => dye(g, (x, _y, z, c) => c.copy(back).multiplyScalar(0.9 + fbm(x * 2 + 4, z * 2 + 4, 3) * 0.35));
+  /** Nageoire de requin : large à la base, pointue, tirée vers l'arrière. */
+  const blade = (length: number, width: number, sweep: number) =>
+    smooth(new THREE.IcosahedronGeometry(1, 6), (v) => {
+      const f = (v.x + 1) / 2;
+      v.set(f * length - 0.06, v.y * 0.09 * (1.1 - f), v.z * (width / 2) * ((1 - f) ** 0.65 * 1.5 + 0.05) - f ** 1.3 * sweep);
+    });
+  // Une nageoire par côté, puis les deux ailerons du dos.
+  const pectorals = [1, -1].map((s) => {
+    const g = tint(blade(2.3, 1.1, 1.25));
+    if (s < 0) mirror(g);
+    const m = new THREE.Mesh(g, matter.solid);
+    m.position.set(s * 0.95, -0.35, 1.7);
+    body.add(m);
+    return m;
+  });
+  const upright = (length: number, width: number, sweep: number, z: number, y: number) => tint(blade(length, width, sweep).rotateZ(Math.PI / 2).translate(0, y, z));
+  const head = [1, -1].map((s) => plain(ball(0.05, 0.07, 0.07, s * 1.36, -0.02, 4.05, 2), 0x05090c));
+  const mouth = plain(ball(1.02, 0.09, 0.1, 0, -0.06, 4.68, 4), 0x101c26);
+  const fixed = new THREE.Mesh(fuse([...head, mouth]), matter.solid);
+  const dorsal = new THREE.Mesh(upright(1.05, 1.15, 0.75, -0.5, 0.8), matter.solid);
+  const small = new THREE.Mesh(upright(0.45, 0.55, 0.35, -2.6, 0.42), matter.solid);
+  const tail = new THREE.Mesh(fuse([tint(blade(1.9, 0.8, 1.5).rotateZ(Math.PI / 2)), tint(blade(1.1, 0.7, 0.75).rotateZ(-Math.PI / 2))]), matter.solid);
+  body.add(fixed, dorsal, small, tail);
+  /** Écart de côté du corps à la hauteur `z`. */
+  const sway = (z: number, t: number) => Math.sin(t * 1.25 + z * 0.55) * 0.03 * Math.max(0, 3.2 - z) ** 1.45;
+  return {
+    id: 'requin-baleine',
+    root,
+    path: { radius: 12.5, up: 0, speed: 0.06, reach: 3.6, lean: 0, level: 'surface', lead: 0.05 },
+    move(t) {
+      body.position.y = -1.15 + Math.sin(t * 0.4) * 0.3;
+      body.rotation.x = -Math.cos(t * 0.4) * 0.03;
+      for (let i = 0; i < p.count; i++) p.setX(i, still[i * 3] + sway(still[i * 3 + 2], t));
+      p.needsUpdate = true;
+      for (const [m, z] of [[dorsal, -0.6], [small, -2.7], [tail, -4.75]] as const) m.position.x = sway(z, t);
+      tail.position.z = -4.75;
+      tail.rotation.y = Math.atan2(sway(-4.6, t) - sway(-4.9, t), 0.3) * 1.5;
+      pectorals.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * (0.32 + Math.sin(t * 0.7) * 0.07)));
+    },
+  };
+}
+
+/** Raie manta : grandes ailes lentes, deux « cornes » de chaque côté de la bouche. */
+function manta(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const top = new THREE.PlaneGeometry(2, 2, 32, 12).rotateX(-Math.PI / 2);
+  const under = top.clone();
+  const p = top.getAttribute('position');
+  const q = under.getAttribute('position');
+  const rest = Array.from({ length: p.count }, (_, i) => {
+    const s = p.getX(i);
+    const v = p.getZ(i);
+    const a = Math.abs(s);
+    const chord = (1 - a ** 1.15) ** 0.85 * 1.05 + 0.02;
+    return { x: s * 2.5, z: v * chord - a ** 1.7 * 0.75 + 0.1, a, thick: ((1 - a) ** 2 * 0.3 + 0.014 * (1 - a)) * Math.sqrt(Math.max(0, 1 - v * v)) };
+  });
+  const coat = painted(1024, 512, (g) => {
+    // Bas de l'image : l'avant. Dos sombre, une tache claire sur chaque épaule.
+    g.fillStyle = '#1f2c3b';
+    g.fillRect(0, 0, 1024, 512);
+    const r = seeded(44);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = `rgb(70 92 112 / ${0.08 + r() * 0.14})`;
+      g.beginPath();
+      g.arc(r() * 1024, r() * 512, 8 + r() * 30, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = '#dfe8ea';
+    g.filter = 'blur(5px)';
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(512 + s * 60, 452);
+      g.quadraticCurveTo(512 + s * 150, 440, 512 + s * 250, 330);
+      g.quadraticCurveTo(512 + s * 130, 350, 512 + s * 60, 452);
+      g.fill();
+    }
+    g.filter = 'none';
+  });
+  const pale = painted(8, 8, (g) => {
+    g.fillStyle = '#eef0ea';
+    g.fillRect(0, 0, 8, 8);
+  });
+  root.add(new THREE.Mesh(top, matter.skin(coat)), new THREE.Mesh(under, matter.skin(pale, THREE.BackSide)));
+  const dark = 0x1f2c3b;
+  const head = plain(ball(0.56, 0.22, 0.4, 0, 0.02, 0.98, 6), dark);
+  const mouth = plain(ball(0.4, 0.1, 0.06, 0, -0.02, 1.36, 4), 0x070d13);
+  const horns = [1, -1].map((s) => plain(smooth(new THREE.IcosahedronGeometry(1, 5).scale(0.07, 0.15, 0.4), (v) => (v.x -= s * Math.max(0, v.z) ** 2 * 0.7)).translate(s * 0.52, -0.03, 1.55), dark));
+  const eyes = [1, -1].map((s) => plain(ball(0.05, 0.055, 0.06, s * 0.56, 0.04, 1.12, 2), 0x05080b));
+  const tail = plain(smooth(new THREE.CylinderGeometry(0.008, 0.045, 1.9, 6, 6).rotateX(-Math.PI / 2)).translate(0, 0.03, -1.8), dark);
+  root.add(new THREE.Mesh(fuse([head, mouth, ...horns, ...eyes, tail]), matter.solid));
+  return {
+    id: 'raie-manta',
+    root,
+    path: { radius: 10.5, up: 0, speed: 0.12, reach: 2.2, lean: 0.35, level: 'eau', lead: -0.8 },
+    move(t) {
+      rest.forEach((r, i) => {
+        const y = Math.sin(t * 1.25 - r.a * 1.4) * r.a ** 1.6 * 0.85;
+        p.setXYZ(i, r.x * (1 - Math.abs(y) * 0.06), y + r.thick, r.z);
+        q.setXYZ(i, r.x * (1 - Math.abs(y) * 0.06), y - r.thick * 0.7, r.z);
+      });
+      p.needsUpdate = q.needsUpdate = true;
+      top.computeVertexNormals();
+      under.computeVertexNormals();
+    },
+  };
+}
+
+type Kind = 'tortue' | 'raie' | 'baleine' | 'zourite' | 'dauphins' | 'oiseau' | 'requin' | 'manta';
+/**
+ * Animaux de chaque escale. Une ligne = une place : plusieurs noms sur la même ligne se relaient, jamais ensemble.
+ * C'est ce qui garde la fluidité : ajouter un nom à une ligne ne coûte rien de plus par image ; ajouter une ligne, si.
+ */
+const HOME: Partial<Record<ZoneId, Kind[][]>> = {
+  herbier: [['tortue']],
+  corail: [['raie']],
+  habitants: [['raie']],
+  tresors: [['zourite']],
+  large: [['requin', 'baleine'], ['dauphins', 'manta'], ['oiseau']],
+};
+/** Temps minimum avant qu'un animal cède sa place (secondes). */
+const STAY = 32;
 
 export interface Herd {
   /** Le plongeur arrive : les animaux de l'escale entrent dans sa vue. `null` : tous s'en vont. */
   visit: (zone: ZoneId | null, eye: THREE.Vector3, yaw: number, time: number) => void;
-  update: (time: number) => void;
+  /** `yaw` : direction de la vue. Un animal hors de la vue n'est ni calculé ni dessiné. */
+  update: (time: number, camera: THREE.PerspectiveCamera, yaw: number) => void;
   /** Animaux présents, pour le toucher. */
-  current: () => { id: string; at: THREE.Vector3; reach: number }[];
+  current: () => { id: string; at: THREE.Vector3; reach: number; drawn: boolean }[];
+}
+
+interface Place {
+  team: Animal[];
+  turn: number;
+  /** Heure et angle d'entrée. */
+  since: number;
+  from: number;
 }
 
 export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: number, z: number) => number): Herd {
-  const all: Record<Kind, Animal> = { tortue: turtle(matter), raie: eagleRay(matter), baleine: whale(matter), zourite: octopus(matter), dauphins: spinners(matter), oiseau: tropicbird(matter) };
+  const all: Record<Kind, Animal> = {
+    tortue: turtle(matter),
+    raie: eagleRay(matter),
+    baleine: whale(matter),
+    zourite: octopus(matter),
+    dauphins: spinners(matter),
+    oiseau: tropicbird(matter),
+    requin: whaleShark(matter),
+    manta: manta(matter),
+  };
   for (const a of Object.values(all)) {
     a.root.visible = false;
     a.root.traverse((o) => (o.frustumCulled = false));
     scene.add(a.root);
   }
-  let here: Animal[] = [];
+  let places: Place[] = [];
+  let visits = 0;
+  /** À l'arrivée, les remplaçants sont dessinés une fois, cachés sous le sol : leur entrée ne fera pas d'à-coup. */
+  let warm = false;
   const eye = new THREE.Vector3();
-  let front = 0;
-  let since = 0;
+  const frustum = new THREE.Frustum();
+  const matrix = new THREE.Matrix4();
+  const bounds = new THREE.Sphere();
+  const actor = (s: Place) => s.team[s.turn % s.team.length];
+  const angleOf = (s: Place, time: number) => s.from + (time - s.since) * actor(s).path.speed;
 
-  const update = (time: number) => {
-    const t = time - since;
-    for (const { root, path, move } of here) {
-      const a = front + path.lead + t * path.speed;
-      const x = eye.x + Math.sin(a) * path.radius;
-      const z = eye.z + Math.cos(a) * path.radius;
-      const float = eye.y + path.up + Math.sin(t * 0.5) * 0.35;
-      const y = path.level === 'surface' ? 0 : path.level === 'ciel' ? float : Math.min(Math.max(float, heightAt(x, z) + 1.4), -0.9);
-      root.position.set(x, y, z);
-      root.rotation.set(0, a + Math.PI / 2, -path.lean, 'YXZ');
-      move(t);
-    }
-  };
   return {
     visit(zone, at, yaw, time) {
-      for (const a of here) a.root.visible = false;
-      here = ((zone && HOME[zone]) || []).map((kind) => all[kind]);
+      for (const s of places) for (const a of s.team) a.root.visible = false;
       eye.copy(at);
-      since = time;
-      // Droit devant : angle π − yaw.
-      front = Math.PI - yaw;
-      for (const a of here) a.root.visible = true;
-      update(time);
+      // Droit devant : angle π − yaw. À chaque visite, l'équipe change.
+      places = ((zone && HOME[zone]) || []).map((kinds) => {
+        const team = kinds.map((kind) => all[kind]);
+        const turn = visits % team.length;
+        return { team, turn, since: time, from: Math.PI - yaw + team[turn].path.lead };
+      });
+      if (places.some((s) => s.team.length > 1)) {
+        visits++;
+        warm = true;
+      }
     },
-    update,
-    current: () => here.map((a) => ({ id: a.id, at: (a.at ?? a.root).getWorldPosition(new THREE.Vector3()), reach: a.path.reach })),
+    update(time, camera, yaw) {
+      if (!places.length) return;
+      if (warm)
+        for (const s of places)
+          for (const a of s.team) {
+            a.root.visible = true;
+            a.root.position.set(eye.x, -400, eye.z);
+          }
+      else for (const s of places) for (const a of s.team) a.root.visible = false;
+      warm = false;
+      const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+      const ahead = Math.PI - yaw;
+      /** Angle, depuis le centre de la vue, où un animal est tout juste hors champ. */
+      const edge = ({ path }: Animal) => half + Math.asin(Math.min(1, (path.reach * 1.5) / path.radius)) + 0.08;
+      for (const s of places) {
+        if (s.team.length < 2 || time - s.since < STAY) continue;
+        const off = angleOf(s, time) - ahead;
+        const next = s.team[(s.turn + 1) % s.team.length];
+        if (Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < edge(actor(s))) continue;
+        s.turn++;
+        s.since = time;
+        s.from = ahead - edge(next);
+      }
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const s of places) {
+        const { root, path, move } = actor(s);
+        const t = time - s.since;
+        const a = angleOf(s, time);
+        const x = eye.x + Math.sin(a) * path.radius;
+        const z = eye.z + Math.cos(a) * path.radius;
+        const float = eye.y + path.up + Math.sin(t * 0.5) * 0.35;
+        const y = path.level === 'surface' ? 0 : path.level === 'ciel' ? float : Math.min(Math.max(float, heightAt(x, z) + 1.4), -0.9);
+        root.position.set(x, y, z);
+        root.rotation.set(0, a + Math.PI / 2, -path.lean, 'YXZ');
+        // Assez large pour la queue, le souffle et les sauts.
+        bounds.set(root.position, path.reach * 2.8);
+        root.visible = frustum.intersectsSphere(bounds);
+        if (root.visible) move(t);
+      }
+    },
+    current: () =>
+      places.map((s) => {
+        const a = actor(s);
+        return { id: a.id, at: (a.at ?? a.root).getWorldPosition(new THREE.Vector3()), reach: a.path.reach, drawn: a.root.visible };
+      }),
   };
 }
