@@ -603,6 +603,81 @@
 .sc-rai.is-saute ~ .sc-spot:not(:last-child) { animation: sc-rai-up 6s linear infinite; }
 @keyframes sc-rai-up { 0%, 20% { opacity: 1; } 25%, 60% { opacity: 0; } 66%, 100% { opacity: 1; } }
 
+/* Géants du large (schema-geants.tsx) */
+.sc-geo-tail { transform-origin: 536px 306px; animation: sc-geo-beat 1.7s ease-in-out infinite alternate; }
+@keyframes sc-geo-beat { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+.sc-geo-flip { transform-box: fill-box; transform-origin: 20% 0; animation: sc-geo-paddle 3s ease-in-out infinite alternate; }
+@keyframes sc-geo-paddle { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+.sc-geo-jaw { transform-origin: 196px 328px; }
+.sc-geo-lung { transform-box: fill-box; transform-origin: center; }
+.sc-geo-swim, .sc-geo-spin, .sc-geo-calf { transform-origin: 340px 290px; }
+.sc-geo-lid, .sc-geo-prey, .sc-geo-squid, .sc-geo-calf, .sc-geo-friends { opacity: 0; }
+/* Il remonte, souffle, inspire, redescend : une horloge de 7 s. */
+.sc-geo.is-respire .sc-geo-swim { animation: sc-geo-surface 7s ease-in-out infinite; }
+@keyframes sc-geo-surface { 0%, 100% { transform: translateY(74px); } 32%, 66% { transform: none; } }
+.sc-geo-blow { transform-origin: var(--ox) var(--oy); opacity: 0; animation: sc-geo-puff 7s ease-out infinite; }
+@keyframes sc-geo-puff { 0%, 31% { transform: scale(0.1); opacity: 0; } 34% { opacity: 0.95; } 44% { transform: scale(1); opacity: 0.85; } 60%, 100% { transform: scale(1.25) translateX(14px); opacity: 0; } }
+.sc-geo.is-respire .sc-geo-lung { animation: sc-geo-inhale 7s ease-in-out infinite; }
+@keyframes sc-geo-inhale { 0%, 30%, 100% { transform: scale(1); } 42% { transform: scale(0.62); } 62%, 90% { transform: scale(1.06); } }
+.sc-geo.is-respire ~ .sc-spot { animation: sc-geo-follow 7s linear infinite; }
+@keyframes sc-geo-follow { 0%, 22% { opacity: 0; } 30%, 68% { opacity: 1; } 76%, 100% { opacity: 0; } }
+/* Le clic part, touche la proie, l'écho revient : une horloge de 4 s. */
+.sc-geo-out, .sc-geo-back { opacity: 0; }
+.sc-geo-out { animation: sc-geo-click 4s linear infinite var(--d); }
+@keyframes sc-geo-click { 0% { transform: translate(var(--a), var(--b)) scale(0.6); opacity: 0; } 4% { opacity: 1; } 34% { transform: translate(var(--c), var(--e)) scale(1); opacity: 1; } 37%, 100% { transform: translate(var(--c), var(--e)); opacity: 0; } }
+.sc-geo-back { animation: sc-geo-reply 4s linear infinite var(--d); }
+@keyframes sc-geo-reply { 0%, 40% { transform: translate(var(--a), var(--b)) scale(1); opacity: 0; } 44% { opacity: 1; } 78% { transform: translate(var(--c), var(--e)) scale(0.6); opacity: 1; } 81%, 100% { transform: translate(var(--c), var(--e)) scale(0.6); opacity: 0; } }
+.sc-geo.is-echo .sc-geo-prey { opacity: 1; transform: translate(34px, 306px); animation: sc-geo-hover 2s ease-in-out infinite alternate; }
+@keyframes sc-geo-hover { from { transform: translate(34px, 302px); } to { transform: translate(34px, 312px); } }
+.sc-geo.is-echo .sc-geo-melon, .sc-geo.is-chasse .sc-geo-melon { animation: sc-geo-hum 4s linear infinite; }
+@keyframes sc-geo-hum { 0%, 24%, 100% { fill: #fff1c4; } 6%, 14% { fill: #ffd23f; } }
+.sc-geo.is-echo .sc-geo-listen { animation: sc-geo-hear 4s linear infinite; }
+@keyframes sc-geo-hear { 0%, 70%, 100% { stroke: #f2a93b; } 78%, 92% { stroke: #fff; } }
+/* Grand dauphin : une moitié du cerveau dort. */
+.sc-geo.is-dort .sc-geo-doze { fill: #5b8fd6; }
+.sc-geo.is-dort .sc-geo-eye { opacity: 0; }
+.sc-geo.is-dort .sc-geo-lid { opacity: 1; }
+.sc-geo.is-dort .sc-geo-tail { animation-duration: 4s; }
+.sc-geo-dolphin.is-dort .sc-geo-swim, .sc-geo.is-echo .sc-geo-swim, .sc-geo.is-grandit .sc-geo-swim, .sc-geo.is-chante .sc-geo-swim, .sc-geo.is-petit .sc-geo-swim, .sc-geo.is-chasse .sc-geo-swim { animation: sc-bob 3.4s ease-in-out infinite alternate; }
+/* Dauphin à long bec : saut en vrille, 6 s. */
+.sc-geo.is-tourne .sc-geo-swim { animation: sc-geo-leap 6s ease-in-out infinite; }
+@keyframes sc-geo-leap { 0% { transform: translate(120px, 300px) rotate(28deg); } 24% { transform: translate(40px, 0) rotate(24deg); } 40% { transform: translate(0, -60px) rotate(4deg); } 58% { transform: translate(-40px, 0) rotate(-20deg); } 82%, 100% { transform: translate(-140px, 380px) rotate(-34deg); } }
+.sc-geo.is-tourne .sc-geo-spin { animation: sc-geo-twirl 6s linear infinite; }
+@keyframes sc-geo-twirl { 0%, 14% { transform: scaleY(1); } 22% { transform: scaleY(-1); } 30% { transform: scaleY(1); } 38% { transform: scaleY(-1); } 46% { transform: scaleY(1); } 54% { transform: scaleY(-1); } 62%, 100% { transform: scaleY(1); } }
+.sc-geo.is-tourne ~ .sc-spot { opacity: 0; }
+/* Dauphin tacheté : il grandit et se couvre de taches, 11 s. */
+.sc-geo.is-grandit .sc-geo-spin { animation: sc-geo-grow 11s ease-in-out infinite; }
+@keyframes sc-geo-grow { 0%, 8% { transform: scale(0.5); } 62%, 94% { transform: none; } 100% { transform: scale(0.5); } }
+.sc-geo.is-grandit .sc-geo-fleck { animation: sc-geo-speckle 11s linear infinite; }
+@keyframes sc-geo-speckle { 0%, 26% { opacity: 0; } 56%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.sc-geo.is-grandit .sc-geo-fleck:nth-child(3n) { animation-name: sc-geo-speckle-late; }
+@keyframes sc-geo-speckle-late { 0%, 50% { opacity: 0; } 74%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.sc-geo.is-grandit ~ .sc-spot { animation: sc-geo-grown 11s linear infinite; }
+@keyframes sc-geo-grown { 0%, 56% { opacity: 0; } 63%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+/* Baleine : chant et petit. */
+.sc-geo-song path { animation: sc-geo-sing 4.4s linear infinite var(--d); }
+@keyframes sc-geo-sing { 0% { transform: translate(230px, 300px) scale(0.4); opacity: 0; } 12% { opacity: 0.95; } 100% { transform: translate(230px, 300px) scale(4); opacity: 0; } }
+.sc-geo.is-petit .sc-geo-calf { opacity: 1; animation: sc-geo-nurse 6s ease-in-out infinite alternate; }
+@keyframes sc-geo-nurse { from { transform: translate(26px, 16px); } to { transform: translate(-6px, -16px) rotate(5deg); } }
+.sc-geo.is-chante .sc-geo-throat { transform-box: fill-box; transform-origin: 50% 0; animation: sc-geo-swell 2.2s ease-in-out infinite alternate; }
+@keyframes sc-geo-swell { to { transform: scaleY(1.12); } }
+/* Cachalot */
+.sc-geo.is-plonge .sc-geo-swim { animation: sc-geo-dive 6s ease-in-out infinite alternate; }
+@keyframes sc-geo-dive { from { transform: rotate(-38deg) translateX(14px); } to { transform: rotate(-46deg) translateX(-14px); } }
+.sc-geo.is-plonge .sc-geo-lung { animation: sc-geo-crush 6s ease-in-out infinite alternate; }
+@keyframes sc-geo-crush { from { transform: none; } to { transform: scale(0.8, 0.4); } }
+.sc-geo.is-plonge ~ .sc-spot, .sc-geo-sperm.is-dort ~ .sc-spot { opacity: 0; }
+.sc-geo-bubbles circle { animation: sc-geo-rise 5.4s linear infinite var(--d); }
+@keyframes sc-geo-rise { from { transform: none; } to { transform: translateY(-680px); } }
+/* Écho, puis la gueule s'ouvre sur le calmar : 8 s, deux clics complets. */
+.sc-geo.is-chasse .sc-geo-squid { animation: sc-geo-gulp 8s ease-in-out infinite; }
+@keyframes sc-geo-gulp { 0% { transform: translate(-20px, 350px); opacity: 0; } 8%, 58% { transform: translate(20px, 344px); opacity: 1; } 76% { transform: translate(150px, 336px) scale(0.7); opacity: 1; } 82%, 100% { transform: translate(230px, 330px) scale(0.3); opacity: 0; } }
+.sc-geo.is-chasse .sc-geo-jaw { animation: sc-geo-gape 8s ease-in-out infinite; }
+@keyframes sc-geo-gape { 0%, 56%, 84%, 100% { transform: none; } 66%, 76% { transform: rotate(-22deg); } }
+.sc-geo-sperm.is-dort .sc-geo-swim { animation: sc-geo-stand 7s ease-in-out infinite alternate; }
+@keyframes sc-geo-stand { from { transform: translateY(-6px) rotate(88deg); } to { transform: translateY(8px) rotate(92deg); } }
+.sc-geo.is-dort .sc-geo-friends { opacity: 0.75; }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
