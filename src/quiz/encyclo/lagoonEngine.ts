@@ -3,6 +3,7 @@
 // Les espèces sont des boutons HTML (photo nette, toucher multi-doigts) que le moteur place à l'écran à chaque image.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createHerd } from './lagoonAnimals';
 import { ZONES, type ZoneId } from './zones';
 
 /** Réglages de sensation, à ajuster après essai en classe. */
@@ -179,6 +180,8 @@ export interface LagoonEngine {
   face: (id: string) => void;
   /** Éléments HTML à placer : identifiant d'espèce, ou d'escale dans la vue d'ensemble. */
   tags: Map<string, HTMLElement>;
+  /** Grand animal touché à cet endroit de l'image (pixels), sinon null. */
+  pick: (x: number, y: number) => string | null;
   pause: (paused: boolean) => void;
   dispose: () => void;
 }
@@ -299,6 +302,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   });
   school.visible = false;
   scene.add(school);
+  const herd = createHerd(scene, heightAt);
 
   // ---------- Vues ----------
   const tags = new Map<string, HTMLElement>();
@@ -342,6 +346,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     spots = next ? new Map(list.map((s) => [s.id, s.pos])) : pins;
     dirs = new Map(list.map((s) => [s.id, s.yaw]));
     school.visible = false;
+    herd.visit(null, base, 0, time);
     const v = view();
     yaw = v.yaw;
     tilt = v.tilt;
@@ -433,6 +438,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
         base.copy(flight.to);
         const { then } = flight;
         flight = null;
+        herd.visit(zone, base, yaw, time);
         then();
       }
     } else {
@@ -496,6 +502,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       });
       school.instanceMatrix.needsUpdate = true;
     }
+    herd.update(time);
     place();
     renderer.render(scene, camera);
   };
@@ -549,6 +556,16 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       nod = 0;
     },
     tags,
+    pick(x, y) {
+      const animal = flight ? null : herd.current();
+      if (!animal) return null;
+      const dist = animal.at.distanceTo(camera.position);
+      v3.copy(animal.at).project(camera);
+      if (v3.z > 1) return null;
+      const reach = ((animal.reach / dist / Math.tan((camera.fov * D) / 2)) * size.h) / 2;
+      const gap = Math.hypot(((v3.x + 1) / 2) * size.w - x, ((1 - v3.y) / 2) * size.h - y);
+      return gap < Math.max(reach, 34) ? animal.id : null;
+    },
     pause(next) {
       paused = next;
       last = 0;
@@ -558,12 +575,15 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost', lost);
       scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.geometry.dispose();
+        if (o instanceof THREE.Mesh) {
+          o.geometry.dispose();
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            (m as THREE.MeshLambertMaterial).map?.dispose();
+            m.dispose();
+          }
+        }
         if (o instanceof THREE.InstancedMesh) o.dispose();
       });
-      solid.dispose();
-      waterMat.dispose();
-      ripples.dispose();
       renderer.dispose();
       if (!canvas.isConnected) renderer.forceContextLoss();
     },

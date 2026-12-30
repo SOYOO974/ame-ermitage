@@ -60,6 +60,7 @@
 }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .la-pin { min-height: 2.4em; }
+  .la-hint { top: 4.2em; right: 0.5em; }
   .la-top { top: 0.4em; left: 0.5em; }
   .la-say { padding: 0.35em 0.9em; }
   .la-say h3 { font-size: 1.2em; }
