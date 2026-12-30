@@ -39,13 +39,14 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
 
   // La page du jeu ne doit pas défiler derrière l'encyclopédie.
   useEffect(() => {
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const page = document.documentElement;
+    const before = page.style.overflow;
+    page.style.overflow = 'hidden';
     root.current?.focus();
     const onFull = () => setFull(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', onFull);
     return () => {
-      document.body.style.overflow = before;
+      page.style.overflow = before;
       document.removeEventListener('fullscreenchange', onFull);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     };
