@@ -1,5 +1,5 @@
 // Schéma « poisson type » : un seul dessin et un seul texte, aux couleurs de chaque espèce.
-// Réservé aux poissons ovales classiques. Murène, poisson-pierre, chirurgien… auront le leur.
+// Réservé aux poissons ovales classiques. Murènes, poisson-pierre, chirurgiens : schema-particuliers.tsx.
 // Textes à faire relire (Mme Pavion, Nicolas, puis RNMR) avant diffusion.
 import type { CSSProperties, ReactNode } from 'react';
 import { TriangleAlert, Waves, Wind } from 'lucide-react';

@@ -155,6 +155,86 @@
 .is-nuit .sc-lantern { animation: sc-gnaw 0.8s ease-in-out infinite alternate; }
 @keyframes sc-gnaw { to { transform: translateY(8px); } }
 
+/* Poisson-pierre (schema-particuliers.tsx) */
+.sc-dart { transform: rotate(var(--a)); transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.sc-trap, .sc-shovel { transform-box: fill-box; }
+.sc-trap { transform-origin: 90% 60%; }
+.sc-shovel { transform-origin: 10% 20%; }
+.sc-sandpile { transition: transform 1.4s ease-in-out; }
+.sc-stone:not(.is-cache) .sc-sandpile { transform: translateY(44px); }
+.is-cache .sc-shovel { animation: sc-dig 1s ease-in-out 3 alternate; }
+@keyframes sc-dig { to { transform: rotate(14deg); } }
+.sc-stone-prey, .sc-shoe { opacity: 0; }
+/* La proie passe, la bouche s'ouvre d'un coup : une seule horloge de 6 s. */
+.is-chasse .sc-stone-prey { animation: sc-gone 6s linear infinite; }
+@keyframes sc-gone { 0% { transform: translate(-160px, 190px); opacity: 0; } 8% { opacity: 1; } 30% { transform: translate(-40px, 226px); } 58% { transform: translate(40px, 246px); opacity: 1; } 61% { transform: translate(112px, 326px) scale(0.4); opacity: 1; } 62%, 100% { transform: translate(120px, 336px) scale(0.3); opacity: 0; } }
+.sc-maw { opacity: 0; }
+.is-chasse .sc-maw { animation: sc-maw 6s linear infinite; }
+@keyframes sc-maw { 0%, 56%, 67%, 100% { opacity: 0; } 57%, 65% { opacity: 1; } }
+.is-chasse .sc-trap { animation: sc-snap 6s linear infinite; }
+@keyframes sc-snap { 0%, 56%, 68%, 100% { transform: none; } 58%, 62% { transform: rotate(-34deg) translate(-8px, 10px); } }
+/* Le pied approche, les épines se dressent, le pied recule. */
+.is-pied .sc-shoe { animation: sc-near 6s ease-in-out infinite; }
+@keyframes sc-near { 0% { transform: translateY(-260px); opacity: 1; } 34%, 60% { transform: translateY(24px); opacity: 1; } 90%, 100% { transform: translateY(-260px); opacity: 1; } }
+.is-pied .sc-dart { animation: sc-raise 6s ease-in-out infinite; }
+@keyframes sc-raise { 0%, 16%, 96%, 100% { transform: rotate(var(--a)); } 28%, 80% { transform: rotate(var(--b)); } }
+
+/* Murènes : « souffle » et « attrape » ouvrent la mâchoire du bas. */
+.sc-jaw-low { transform-origin: 218px 312px; }
+.sc-moray-prey, .sc-moray-flow { opacity: 0; }
+.is-repos .sc-moray-fish { animation: sc-peek 5s ease-in-out infinite alternate; }
+@keyframes sc-peek { from { transform: translateX(0); } to { transform: translateX(10px); } }
+.is-repos .sc-jaw-low { animation: sc-yawn 3.2s ease-in-out infinite alternate; --o: -5deg; }
+.is-souffle .sc-jaw-low { animation: sc-yawn 1.6s ease-in-out infinite alternate; --o: -17deg; }
+@keyframes sc-yawn { from { transform: none; } to { transform: rotate(var(--o)); } }
+.is-souffle .sc-moray-flow { opacity: 1; }
+.is-souffle .sc-moray-flow circle { animation: sc-through 4.2s linear infinite var(--d); }
+@keyframes sc-through {
+  0% { transform: translate(-50px, calc(306px + var(--y) * 3)); fill: #d8f7ff; opacity: 0; }
+  12% { opacity: 1; }
+  34% { transform: translate(110px, 306px); fill: #d8f7ff; }
+  70% { transform: translate(400px, calc(300px + var(--y))); fill: #d8f7ff; }
+  78% { transform: translate(462px, 300px); fill: #5c8fa3; }
+  90% { opacity: 1; }
+  100% { transform: translate(500px, calc(440px + var(--y))); fill: #5c8fa3; opacity: 0; }
+}
+.is-souffle .sc-gill-hole { transform-box: fill-box; transform-origin: center; animation: sc-puff 1.6s ease-in-out infinite alternate-reverse; }
+@keyframes sc-puff { from { transform: scale(1.2); } to { transform: scale(0.75); } }
+/* Morsure, puis deuxième mâchoire qui avance et ramène la proie : une horloge de 7 s. */
+.is-attrape .sc-jaw-low { animation: sc-bite1 7s linear infinite; }
+@keyframes sc-bite1 { 0%, 8% { transform: none; } 18%, 27% { transform: rotate(-24deg); } 31%, 46% { transform: rotate(-11deg); } 50%, 58% { transform: rotate(-20deg); } 70%, 100% { transform: none; } }
+.is-attrape .sc-jaw-deep { animation: sc-bite2 7s ease-in-out infinite; }
+@keyframes sc-bite2 { 0%, 36% { transform: none; } 48%, 52% { transform: translate(-176px, 6px); } 72%, 100% { transform: none; } }
+.is-attrape .sc-moray-prey { animation: sc-prey 7s linear infinite; }
+@keyframes sc-prey { 0% { transform: translate(-120px, 330px); opacity: 0; } 8% { opacity: 1; } 27%, 52% { transform: translate(112px, 312px); opacity: 1; } 72% { transform: translate(286px, 304px) scale(0.8); opacity: 1; } 82% { transform: translate(410px, 300px) scale(0.6); opacity: 0; } 100% { transform: translate(410px, 300px); opacity: 0; } }
+
+/* Chirurgiens */
+.sc-blade, .sc-nip, .sc-swipe, .sc-sail-top, .sc-sail-low, .sc-weeds path { transform-box: fill-box; }
+.sc-blade { transform-origin: 100% 50%; }
+.sc-nip { transform-origin: 100% 0; }
+.sc-swipe { transform-origin: 0 50%; }
+.sc-weeds path { transform-origin: 50% 100%; }
+.sc-bully { opacity: 0; }
+.is-promene .sc-surgeon-fish { animation: sc-bob 3s ease-in-out infinite alternate; }
+.has-sail .sc-sail-top { transform-origin: 50% 100%; }
+.has-sail .sc-sail-low { transform-origin: 50% 0; }
+.is-broute .sc-surgeon-fish { animation: sc-peck 0.7s ease-in-out infinite alternate; }
+@keyframes sc-peck { from { transform: translateX(8px); } to { transform: translate(-14px, 6px); } }
+.is-broute .sc-nip { animation: sc-nibble 0.35s ease-in-out infinite alternate; }
+@keyframes sc-nibble { to { transform: rotate(-22deg); } }
+.is-broute .sc-weeds path { animation: sc-mow 8s linear infinite var(--d); }
+@keyframes sc-mow { 0%, 6% { transform: scaleY(1); } 26%, 72% { transform: scaleY(0.18); } 96%, 100% { transform: scaleY(1); } }
+/* L'intrus arrive, la lame sort, la queue frappe, l'intrus recule : une horloge de 6 s. */
+.is-defend .sc-bully { animation: sc-bully 6s ease-in-out infinite; }
+@keyframes sc-bully { 0% { transform: translate(420px, 290px) scale(0.55); opacity: 0; } 20% { opacity: 0.9; } 44%, 50% { transform: translate(146px, 266px) scale(0.55); opacity: 0.9; } 62% { transform: translate(230px, 280px) scale(0.55); opacity: 0.9; } 82%, 100% { transform: translate(420px, 300px) scale(0.55); opacity: 0; } }
+.is-defend .sc-blade { animation: sc-draw 6s ease-in-out infinite; }
+@keyframes sc-draw { 0%, 22% { transform: none; } 32%, 72% { transform: rotate(46deg) scale(1.15); } 84%, 100% { transform: none; } }
+.is-defend .sc-swipe { animation: sc-swipe 6s ease-in-out infinite; }
+@keyframes sc-swipe { 0%, 44%, 66%, 100% { transform: none; } 48%, 56% { transform: rotate(-16deg); } 52%, 60% { transform: rotate(16deg); } }
+.is-defend.has-sail .sc-sail-top { animation: sc-spread 6s ease-in-out infinite; --s: 1.24; }
+.is-defend.has-sail .sc-sail-low { animation: sc-spread 6s ease-in-out infinite; --s: 1.26; }
+@keyframes sc-spread { 0%, 16%, 90%, 100% { transform: scaleY(1); } 28%, 76% { transform: scaleY(var(--s)); } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
