@@ -104,7 +104,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
     if (f?.id !== e.pointerId) return;
     finger.current = null;
     engine.current?.release();
-    // Appui simple dans le décor : la tortue, la raie ou la baleine ouvre sa fiche.
+    // Appui simple dans le décor : un animal en 3D ouvre sa fiche.
     if (f.on || e.type !== 'pointerup' || !(e.target instanceof HTMLCanvasElement)) return;
     const box = e.target.getBoundingClientRect();
     const id = engine.current?.pick(e.clientX - box.left, e.clientY - box.top);

@@ -1,5 +1,5 @@
-// Grands animaux du lagon en 3D, modelés par le code : tortue verte, raie aigle, baleine à bosse.
-// Un seul par escale. Il tourne autour du plongeur et entre dans la vue à son arrivée.
+// Animaux du lagon en 3D, modelés par le code : tortue verte, raie aigle, baleine à bosse, zourite, dauphins à long bec, paille-en-queue.
+// Ils tournent autour du plongeur et entrent dans sa vue à son arrivée. Table `HOME` : qui vit dans quelle escale.
 import * as THREE from 'three';
 import { ball, dye, fbm, fuse, plain, seeded, smooth, type Matter } from './lagoonShapes';
 import type { ZoneId } from './zones';
@@ -36,8 +36,13 @@ interface Animal {
   /** Fiche ouverte quand on le touche. */
   id: string;
   root: THREE.Object3D;
-  /** Rayon du cercle, hauteur par rapport aux yeux, vitesse (rad/s), demi-longueur (pour le toucher), inclinaison vers le plongeur. */
-  path: { radius: number; up: number; speed: number; reach: number; lean: number };
+  /** Partie à toucher, si elle bouge dans `root` (sinon `root`). */
+  at?: THREE.Object3D;
+  /**
+   * Rayon du cercle, hauteur par rapport aux yeux, vitesse (rad/s), demi-longueur (pour le toucher), inclinaison vers le plongeur.
+   * `level` : sous l'eau, à la surface ou dans le ciel. `lead` : angle de départ, en radians avant le centre de la vue.
+   */
+  path: { radius: number; up: number; speed: number; reach: number; lean: number; level: 'eau' | 'surface' | 'ciel'; lead: number };
   move: (time: number) => void;
 }
 
@@ -140,7 +145,7 @@ function turtle(matter: Matter): Animal {
   return {
     id: 'tortue-verte',
     root,
-    path: { radius: 6.2, up: 0.1, speed: 0.13, reach: 1.5, lean: 0.38 },
+    path: { radius: 6.2, up: 0.1, speed: 0.13, reach: 1.5, lean: 0.38, level: 'eau', lead: -0.35 },
     move(t) {
       const beat = Math.sin(t * 1.7);
       front.forEach((m, i) => {
@@ -230,7 +235,7 @@ function eagleRay(matter: Matter): Animal {
   return {
     id: 'raie-aigle-tachetee',
     root,
-    path: { radius: 6.8, up: 0.1, speed: 0.13, reach: 1.7, lean: 0.75 },
+    path: { radius: 6.8, up: 0.1, speed: 0.13, reach: 1.7, lean: 0.75, level: 'eau', lead: -0.35 },
     move(t) {
       rest.forEach((r, i) => {
         const y = Math.sin(t * 2 - r.a * 1.6) * r.a ** 1.5 * 0.78;
@@ -326,7 +331,7 @@ function whale(matter: Matter): Animal {
   return {
     id: 'baleine-a-bosse',
     root,
-    path: { radius: 18, up: 0, speed: 0.055, reach: 5, lean: 0 },
+    path: { radius: 18, up: 0, speed: 0.055, reach: 5, lean: 0, level: 'surface', lead: -0.35 },
     move(t) {
       // Elle monte respirer, montre son dos, puis replonge doucement.
       const k = (t % CYCLE) / CYCLE;
@@ -347,54 +352,449 @@ function whale(matter: Matter): Animal {
   };
 }
 
-const HOME: Partial<Record<ZoneId, 'tortue' | 'raie' | 'baleine'>> = { herbier: 'tortue', corail: 'raie', habitants: 'raie', large: 'baleine' };
+function octopus(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.scale.setScalar(0.56);
+  root.add(body);
+  // Peau tachetée, dessinée en clair : la matière la teinte, et cette teinte change au fil du temps.
+  const hide = painted(512, 512, (g) => {
+    g.fillStyle = '#d9cbbd';
+    g.fillRect(0, 0, 512, 512);
+    const r = seeded(77);
+    for (let i = 0; i < 1500; i++) {
+      const [x, y, s] = [r() * 512, r() * 512, 2 + r() ** 3 * 17];
+      g.fillStyle = i % 3 ? `rgb(112 74 56 / ${0.12 + r() * 0.3})` : `rgb(255 248 232 / ${0.2 + r() * 0.45})`;
+      for (const dx of [-512, 0, 512]) {
+        g.beginPath();
+        g.ellipse(x + dx, y, s, s * (0.6 + r() * 0.5), r() * 3, 0, 7);
+        g.fill();
+      }
+    }
+  });
+  // Bras : deux rangées de ventouses au milieu de l'image, donc du côté intérieur.
+  const suckers = painted(128, 1024, (g) => {
+    g.fillStyle = '#cdb9a8';
+    g.fillRect(0, 0, 128, 1024);
+    const r = seeded(5);
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = i % 2 ? 'rgb(105 68 52 / 0.3)' : 'rgb(255 246 230 / 0.35)';
+      g.beginPath();
+      g.arc(r() * 128, r() * 1024, 2 + r() * 7, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = '#f3e6d8';
+    g.fillRect(38, 0, 52, 1024);
+    for (let i = 0; i < 40; i++)
+      for (const s of [-1, 1]) {
+        const y = 12 + i * 25.4 + s * 6;
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.ellipse(64 + s * 12, y, 9.5, 9.5, 0, 0, 7);
+        g.fill();
+        g.fillStyle = '#a8806e';
+        g.beginPath();
+        g.ellipse(64 + s * 12, y, 4.5, 4.5, 0, 0, 7);
+        g.fill();
+      }
+  });
+  const skin = matter.skin(hide, THREE.DoubleSide);
+  const armSkin = matter.skin(suckers);
+
+  // Grand sac (le manteau) devant, taille étroite, puis la tête.
+  const outline: [number, number][] = [[0.01, -0.42], [0.2, -0.38], [0.3, -0.2], [0.32, 0], [0.3, 0.16], [0.36, 0.36], [0.48, 0.66], [0.52, 0.98], [0.44, 1.3], [0.26, 1.54], [0.01, 1.64]];
+  const curve = new THREE.SplineCurve(outline.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(38).map((v) => new THREE.Vector2(Math.max(v.x, 0.005), v.y));
+  const sack = new THREE.LatheGeometry(curve, 36).rotateX(Math.PI / 2);
+  const sp = sack.getAttribute('position');
+  for (let i = 0; i < sp.count; i++) {
+    const [x, y, z] = [sp.getX(i), sp.getY(i), sp.getZ(i)];
+    // Petites bosses de peau.
+    const k = 1 + (fbm(z * 5 + 9, Math.abs(Math.atan2(y, x)) * 3 + 9, 3) - 0.45) * 0.12;
+    sp.setXYZ(i, x * k, y * k * 0.86, z);
+  }
+  sack.computeVertexNormals();
+  const mantle = new THREE.Mesh(sack, skin);
+  body.add(mantle);
+
+  // Yeux hauts sur la tête : pupille en trait couché.
+  const lids = [1, -1].map((s) => mapFromAbove(ball(0.15, 0.17, 0.18, s * 0.2, 0.2, -0.06, 4), 1, 1));
+  for (const g of lids) body.add(new THREE.Mesh(g, skin));
+  const eyes = [1, -1].flatMap((s) => [plain(ball(0.07, 0.1, 0.11, s * 0.29, 0.24, -0.06, 3), 0xe2b64a), plain(ball(0.03, 0.026, 0.085, s * 0.342, 0.245, -0.06, 2), 0x0b0d10)]);
+  body.add(new THREE.Mesh(fuse(eyes), matter.solid));
+  // Siphon : c'est par là qu'il chasse l'eau pour avancer.
+  const siphon = mapFromAbove(smooth(new THREE.CylinderGeometry(0.06, 0.11, 0.42, 12, 3).rotateX(-1.25)).translate(0, -0.3, -0.1), 1, 1);
+  body.add(new THREE.Mesh(siphon, skin));
+
+  // Huit bras et la peau tendue entre eux, recalculés à chaque image.
+  const ROWS = 26;
+  const SIDES = 8;
+  const LONG = 2.35;
+  const armPos = new Float32Array(8 * (ROWS + 1) * (SIDES + 1) * 3);
+  const armUv: number[] = [];
+  const armIdx: number[] = [];
+  for (let a = 0; a < 8; a++)
+    for (let i = 0; i <= ROWS; i++)
+      for (let k = 0; k <= SIDES; k++) {
+        armUv.push(k / SIDES, i / ROWS);
+        if (i === ROWS || k === SIDES) continue;
+        const o = a * (ROWS + 1) * (SIDES + 1) + i * (SIDES + 1) + k;
+        armIdx.push(o, o + 1, o + SIDES + 1, o + 1, o + SIDES + 2, o + SIDES + 1);
+      }
+  const arms = new THREE.BufferGeometry();
+  arms.setAttribute('position', new THREE.BufferAttribute(armPos, 3));
+  arms.setAttribute('uv', new THREE.Float32BufferAttribute(armUv, 2));
+  arms.setIndex(armIdx);
+  body.add(new THREE.Mesh(arms, armSkin));
+  const WEB = 9;
+  const FOLD = 4;
+  const webPos = new Float32Array((WEB + 1) * (8 * FOLD + 1) * 3);
+  const webUv: number[] = [];
+  const webIdx: number[] = [];
+  for (let i = 0; i <= WEB; i++)
+    for (let k = 0; k <= 8 * FOLD; k++) {
+      webUv.push(k / 16, i / WEB / 2);
+      if (i === WEB || k === 8 * FOLD) continue;
+      const o = i * (8 * FOLD + 1) + k;
+      webIdx.push(o, o + 1, o + 8 * FOLD + 1, o + 1, o + 8 * FOLD + 2, o + 8 * FOLD + 1);
+    }
+  const web = new THREE.BufferGeometry();
+  web.setAttribute('position', new THREE.BufferAttribute(webPos, 3));
+  web.setAttribute('uv', new THREE.Float32BufferAttribute(webUv, 2));
+  web.setIndex(webIdx);
+  body.add(new THREE.Mesh(web, skin));
+
+  const spine = Array.from({ length: 8 * (ROWS + 1) }, () => new THREE.Vector3());
+  const ahead = new THREE.Vector3();
+  const outward = new THREE.Vector3();
+  const across = new THREE.Vector3();
+  const brown = new THREE.Color(0xa8583c);
+  const sandy = new THREE.Color(0xe6cfa6);
+  const PULSE = 3.4;
+  return {
+    id: 'zourite',
+    root,
+    // Tout près du plongeur : les rochers du tombant commencent juste derrière.
+    path: { radius: 3.3, up: 0.45, speed: 0.13, reach: 1.05, lean: 0.12, level: 'eau', lead: -0.45 },
+    move(t) {
+      // Un coup d'eau : les bras s'ouvrent lentement puis se referment d'un coup, et il file.
+      const k = (t % PULSE) / PULSE;
+      const open = 0.1 + 0.9 * THREE.MathUtils.smoothstep(k, 0.08, 0.68) * (1 - THREE.MathUtils.smoothstep(k, 0.72, 0.98));
+      const swell = 0.94 + open * 0.13;
+      mantle.scale.set(swell, swell, 1.03 - open * 0.05);
+      body.position.z = 0.3 - open * 0.6;
+      for (let a = 0; a < 8; a++) {
+        const phi = ((a + 0.5) / 8) * Math.PI * 2;
+        for (let i = 0; i <= ROWS; i++) {
+          const s = i / ROWS;
+          const wave = Math.sin(t * 2.1 - s * 5 + a * 1.9) * s * 0.17;
+          const wide = 0.2 + open * 1.05 * Math.sin(s * 2.3) + (1 - open) * 0.16 * Math.sin(s * 3);
+          const turn = phi + Math.sin(t * 1.3 + a * 2.4 - s * 3) * s * 0.22;
+          spine[a * (ROWS + 1) + i].set(Math.cos(turn) * (wide + wave), Math.sin(turn) * (wide + wave) * 0.9, -0.24 - s * LONG * (1 - open * 0.3) + open * 0.3 * s * s);
+        }
+      }
+      let n = 0;
+      for (let a = 0; a < 8; a++)
+        for (let i = 0; i <= ROWS; i++) {
+          const o = a * (ROWS + 1);
+          const c = spine[o + i];
+          ahead.subVectors(spine[o + Math.min(i + 1, ROWS)], spine[o + Math.max(i - 1, 0)]).normalize();
+          outward.set(c.x, c.y, 0).normalize().addScaledVector(ahead, -(c.x * ahead.x + c.y * ahead.y) / Math.max(Math.hypot(c.x, c.y), 0.01)).normalize();
+          across.crossVectors(ahead, outward);
+          const r = 0.115 * (1 - i / ROWS) ** 0.8 + 0.006;
+          for (let q = 0; q <= SIDES; q++) {
+            const b = (q / SIDES) * Math.PI * 2;
+            const [u, v] = [Math.cos(b) * r, Math.sin(b) * r];
+            armPos[n++] = c.x + outward.x * u + across.x * v;
+            armPos[n++] = c.y + outward.y * u + across.y * v;
+            armPos[n++] = c.z + outward.z * u + across.z * v;
+          }
+        }
+      n = 0;
+      for (let i = 0; i <= WEB; i++)
+        for (let q = 0; q <= 8 * FOLD; q++) {
+          const a = Math.floor(q / FOLD) % 8;
+          const f = (q % FOLD) / FOLD;
+          // Entre deux bras, la peau se creuse et s'arrête plus tôt.
+          const dip = Math.sin(f * Math.PI);
+          const row = i * (1 - dip * 0.28);
+          const low = Math.floor(row);
+          const mix = row - low;
+          ahead.lerpVectors(spine[a * (ROWS + 1) + low], spine[a * (ROWS + 1) + low + 1], mix);
+          outward.lerpVectors(spine[((a + 1) % 8) * (ROWS + 1) + low], spine[((a + 1) % 8) * (ROWS + 1) + low + 1], mix);
+          ahead.lerp(outward, f);
+          webPos[n++] = ahead.x;
+          webPos[n++] = ahead.y;
+          webPos[n++] = ahead.z;
+        }
+      for (const g of [arms, web]) {
+        g.getAttribute('position').needsUpdate = true;
+        g.computeVertexNormals();
+      }
+      // Il change de couleur.
+      skin.color.copy(brown).lerp(sandy, THREE.MathUtils.smoothstep(Math.sin(t * 0.55), -0.35, 0.75));
+      armSkin.color.copy(skin.color);
+    },
+  };
+}
+
+/** Dauphins à long bec : un petit groupe, qui saute en tournant sur lui-même. */
+function spinners(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const cape = new THREE.Color(0x3b4752);
+  const flank = new THREE.Color(0x8d9ba5);
+  const belly = new THREE.Color(0xf3f2ee);
+  const outline: [number, number][] = [[0.01, -1.72], [0.055, -1.6], [0.1, -1.36], [0.185, -0.98], [0.28, -0.5], [0.335, 0], [0.335, 0.36], [0.29, 0.7], [0.235, 0.93], [0.165, 1.1], [0.098, 1.24], [0.08, 1.38], [0.066, 1.56], [0.04, 1.66], [0.01, 1.69]];
+  const curve = new THREE.SplineCurve(outline.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(56).map((v) => new THREE.Vector2(Math.max(v.x, 0.005), v.y));
+  const trunk = smooth(new THREE.LatheGeometry(curve, 30).rotateX(Math.PI / 2), (p) => {
+    // Front bombé au-dessus du bec, bec un peu plus bas, queue pincée sur les côtés.
+    const brow = Math.exp(-(((p.z - 0.98) / 0.17) ** 2));
+    if (p.y > 0) p.y *= 1 + brow * 0.17;
+    p.y -= THREE.MathUtils.smoothstep(p.z, 0.95, 1.25) * 0.055;
+    if (p.z > 1.2) p.y *= 0.92;
+    if (p.z < -0.8) p.x *= 1 - Math.min(0.5, (-0.8 - p.z) * 0.6);
+  });
+  dye(trunk, (x, y, z, c) => {
+    const bend = 0.1 - Math.exp(-(((z + 0.1) / 0.45) ** 2)) * 0.07;
+    c.copy(belly)
+      .lerp(flank, THREE.MathUtils.smoothstep(y, -0.17, -0.11))
+      .lerp(cape, THREE.MathUtils.smoothstep(y, bend, bend + 0.05));
+    // Dessus et pointe du bec sombres, trait de l'œil à la nageoire.
+    if (z > 1.16) c.copy(y > -0.055 ? cape : belly).lerp(cape, THREE.MathUtils.smoothstep(z, 1.6, 1.68));
+    if (z > 0.5 && z < 0.94 && Math.abs(y - (0.02 - (0.94 - z) * 0.28)) < 0.028 && Math.abs(x) > 0.1) c.lerp(cape, 0.8);
+  });
+  const eyes = [1, -1].map((s) => plain(ball(0.025, 0.036, 0.042, s * 0.226, 0.03, 0.9, 3), 0x070a0d));
+  // Aileron haut et droit.
+  const dorsal = plain(smooth(new THREE.ConeGeometry(0.26, 0.46, 14, 6).scale(0.17, 1, 1), (p) => (p.z -= (p.y + 0.23) * 0.42)).translate(0, 0.5, -0.1), 0x3b4752);
+  /** Nageoire pointue, large à la base. */
+  const blade = (length: number, width: number, sweep: number) =>
+    dye(
+      smooth(new THREE.IcosahedronGeometry(1, 7), (p) => {
+        const f = (p.x + 1) / 2;
+        p.set(f * length, p.y * 0.035 * (1.15 - f), p.z * (width / 2) * ((1 - f) ** 0.6 + 0.06) * 1.25 - f ** 1.4 * sweep);
+      }),
+      (_x, _y, _z, c) => c.copy(cape),
+    );
+  const flippers = [1, -1].map((s) => {
+    const g = blade(0.5, 0.26, 0.26).rotateZ(-0.5);
+    if (s < 0) mirror(g);
+    return g.translate(s * 0.22, -0.16, 0.6);
+  });
+  const shape = fuse([trunk, ...eyes, dorsal, ...flippers]);
+  const lobes = [1, -1].map((s) => {
+    const g = blade(0.46, 0.34, 0.26).translate(-0.03, 0, 0);
+    if (s < 0) mirror(g);
+    return g;
+  });
+  const tail = fuse(lobes);
+  const drop = painted(64, 64, (g) => {
+    const r = seeded(3);
+    for (let i = 0; i < 46; i++) {
+      const [a, d] = [r() * 6.3, r() ** 0.8 * 26];
+      g.fillStyle = `rgb(255 255 255 / ${0.35 + r() * 0.6})`;
+      g.beginPath();
+      g.arc(32 + Math.cos(a) * d, 32 + Math.sin(a) * d, 1 + r() * 4.5, 0, 7);
+      g.fill();
+    }
+  });
+  const CYCLE = 10;
+  const LEAP = 0.18;
+  const pod = [[0, 0, 0.88], [-1.5, -1.9, 0.52], [1.3, -2.9, 0.2]].map(([x, z, late], i) => {
+    const body = new THREE.Group();
+    body.scale.setScalar([1, 0.95, 0.88][i]);
+    const fluke = new THREE.Mesh(tail, matter.solid);
+    fluke.position.z = -1.58;
+    body.add(new THREE.Mesh(shape, matter.solid), fluke);
+    const splash = new THREE.Sprite(new THREE.SpriteMaterial({ map: drop, transparent: true, depthWrite: false }));
+    root.add(body, splash);
+    return { body, fluke, splash, x, z, late };
+  });
+  return {
+    id: 'dauphin-long-bec',
+    root,
+    at: pod[0].body,
+    path: { radius: 10, up: 0, speed: 0.17, reach: 2, lean: 0, level: 'surface', lead: -0.45 },
+    move(t) {
+      for (const { body, fluke, splash, x, z, late } of pod) {
+        const k = (t / CYCLE + late) % 1;
+        let y: number;
+        let pitch: number;
+        let roll = 0;
+        if (k < LEAP) {
+          // Le saut : presque trois tours sur lui-même.
+          const s = k / LEAP;
+          y = -0.8 + 4 * 3.2 * s * (1 - s);
+          pitch = Math.cos(s * Math.PI) * (0.45 + 0.75 * Math.sin(s * Math.PI));
+          roll = THREE.MathUtils.smootherstep(s, 0.02, 0.98) * Math.PI * 6;
+        } else {
+          const u = ((k - LEAP) / (1 - LEAP)) * Math.PI * 5;
+          y = -0.8 - 0.5 * Math.sin(u);
+          pitch = -0.45 * Math.cos(u);
+        }
+        body.position.set(x, y, z);
+        body.rotation.set(-pitch, 0, roll);
+        fluke.rotation.x = Math.sin(t * 5 + late * 9) * 0.38;
+        // Gerbe d'eau à la sortie, puis à la retombée.
+        const [out, back] = [(k - LEAP * 0.07) * CYCLE, (k - LEAP * 0.93) * CYCLE];
+        const b = back >= 0 ? back / 0.9 : out / 0.7;
+        splash.visible = b > 0 && b < 1;
+        if (splash.visible) {
+          splash.position.set(x, 0.15 + b * (1 - b) * 2.4, z);
+          splash.scale.setScalar(0.9 + b * 2);
+          splash.material.opacity = 1 - b;
+        }
+      }
+    },
+  };
+}
+
+function tropicbird(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const white = new THREE.Color(0xffffff);
+  const outline: [number, number][] = [[0.01, -0.82], [0.05, -0.7], [0.11, -0.45], [0.165, -0.12], [0.175, 0.12], [0.14, 0.34], [0.112, 0.46], [0.118, 0.58], [0.09, 0.69], [0.035, 0.75], [0.01, 0.76]];
+  const curve = new THREE.SplineCurve(outline.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(36).map((v) => new THREE.Vector2(Math.max(v.x, 0.004), v.y));
+  const trunk = dye(smooth(new THREE.LatheGeometry(curve, 24).rotateX(Math.PI / 2)), (_x, _y, _z, c) => c.copy(white));
+  // Trait noir devant et derrière l'œil.
+  const eyes = [1, -1].flatMap((s) => [plain(ball(0.02, 0.026, 0.085, s * 0.098, 0.045, 0.61, 4), 0x14181c), plain(ball(0.006, 0.007, 0.007, s * 0.119, 0.056, 0.63, 1), 0xffffff)]);
+  const bill = plain(smooth(new THREE.ConeGeometry(0.042, 0.24, 12, 4).scale(0.7, 1, 1).rotateX(Math.PI / 2), (p) => (p.y -= Math.max(0, p.z) ** 2 * 1.6)).translate(0, -0.005, 0.82), 0xf0a52a);
+  body.add(new THREE.Mesh(fuse([trunk, ...eyes, bill]), matter.solid));
+
+  // Ailes étroites et pointues : une grille qui bat, comme pour la raie.
+  const top = new THREE.PlaneGeometry(2, 2, 36, 6).rotateX(-Math.PI / 2);
+  const under = top.clone();
+  const p = top.getAttribute('position');
+  const q = under.getAttribute('position');
+  const rest = Array.from({ length: p.count }, (_, i) => {
+    const s = p.getX(i);
+    const v = p.getZ(i);
+    const a = Math.abs(s);
+    const chord = 0.2 * (1 - a ** 2.4) ** 0.8 + 0.006;
+    // Poignet avancé, main tirée vers l'arrière.
+    const lead = 0.17 * Math.sin(Math.min(a / 0.42, 1) * 1.57) - Math.max(0, a - 0.42) ** 1.25 * 0.85;
+    return { x: s * 1.32, z: v * chord + lead + 0.02, a, thick: 0.03 * (1 - a) * Math.sqrt(Math.max(0, 1 - v * v)) + 0.003 };
+  });
+  const plumage = (above: boolean) =>
+    painted(1024, 256, (g) => {
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 1024, 256);
+      for (const s of [-1, 1]) {
+        g.save();
+        // Bas de l'image : bord avant de l'aile.
+        g.translate(512, 256);
+        g.scale(s, -1);
+        // Plumes.
+        g.strokeStyle = 'rgb(150 168 180 / 0.45)';
+        g.lineWidth = 2;
+        for (let i = 0; i < 26; i++) {
+          g.beginPath();
+          g.moveTo(60 + i * 18, 110);
+          g.lineTo(74 + i * 18, 256);
+          g.stroke();
+        }
+        if (above) {
+          g.fillStyle = '#14181c';
+          // Barre noire en biais près du corps, puis bout d'aile noir.
+          g.beginPath();
+          g.moveTo(70, 256);
+          g.lineTo(150, 256);
+          g.quadraticCurveTo(210, 150, 262, 104);
+          g.quadraticCurveTo(180, 110, 70, 226);
+          g.fill();
+          g.beginPath();
+          g.moveTo(278, 40);
+          g.lineTo(500, 40);
+          g.lineTo(500, 128);
+          g.lineTo(440, 140);
+          g.lineTo(290, 98);
+          g.fill();
+        }
+        g.restore();
+      }
+    });
+  body.add(new THREE.Mesh(top, matter.skin(plumage(true))), new THREE.Mesh(under, matter.skin(plumage(false), THREE.BackSide)));
+
+  // Les deux « pailles » : de longues plumes souples.
+  const straws = plain(fuse([1, -1].map((s) => plain(smooth(new THREE.CylinderGeometry(0.004, 0.02, 1.75, 5, 18).scale(1, 1, 0.6).rotateX(-Math.PI / 2)).translate(s * 0.022, 0, -1.55), 0xffffff))), 0xffffff);
+  const fan = plain(smooth(new THREE.IcosahedronGeometry(1, 5).scale(0.11, 0.014, 0.26)).translate(0, 0, -0.82), 0xffffff);
+  const sp = straws.getAttribute('position');
+  const still = Float32Array.from(sp.array);
+  body.add(new THREE.Mesh(straws, matter.solid), new THREE.Mesh(fan, matter.solid));
+  return {
+    id: 'paille-en-queue',
+    root,
+    path: { radius: 7.4, up: 2.1, speed: 0.24, reach: 1.2, lean: 0.35, level: 'ciel', lead: -0.6 },
+    move(t) {
+      // Des battements rapides, puis un moment à planer.
+      const beat = THREE.MathUtils.smoothstep(Math.sin(t * 0.8 + 0.6), -0.45, 0.25);
+      rest.forEach((r, i) => {
+        const y = r.a ** 1.2 * (0.16 + Math.sin(t * 11 - r.a * 1.1) * 0.52 * beat) - r.a ** 3 * 0.12;
+        p.setXYZ(i, r.x * (1 - Math.abs(y) * 0.12), y + r.thick + 0.05, r.z);
+        q.setXYZ(i, r.x * (1 - Math.abs(y) * 0.12), y - r.thick + 0.05, r.z);
+      });
+      p.needsUpdate = q.needsUpdate = true;
+      top.computeVertexNormals();
+      under.computeVertexNormals();
+      body.position.y = -Math.sin(t * 11) * 0.045 * beat;
+      for (let i = 0; i < sp.count; i++) {
+        const back = Math.max(0, -still[i * 3 + 2] - 0.7);
+        const side = Math.sign(still[i * 3]) || 1;
+        sp.setX(i, still[i * 3] + side * back * 0.07 + Math.sin(t * 2.3 - back * 2 + side) * back * back * 0.05);
+        sp.setY(i, still[i * 3 + 1] - back * back * 0.05 + Math.sin(t * 3 - back * 2.4) * back * 0.05);
+      }
+      sp.needsUpdate = true;
+    },
+  };
+}
+
+type Kind = 'tortue' | 'raie' | 'baleine' | 'zourite' | 'dauphins' | 'oiseau';
+const HOME: Partial<Record<ZoneId, Kind[]>> = { herbier: ['tortue'], corail: ['raie'], habitants: ['raie'], tresors: ['zourite'], large: ['baleine', 'dauphins', 'oiseau'] };
 
 export interface Herd {
-  /** Le plongeur arrive : l'animal de l'escale entre dans sa vue. `null` : tous s'en vont. */
+  /** Le plongeur arrive : les animaux de l'escale entrent dans sa vue. `null` : tous s'en vont. */
   visit: (zone: ZoneId | null, eye: THREE.Vector3, yaw: number, time: number) => void;
   update: (time: number) => void;
-  /** Animal présent, pour le toucher. */
-  current: () => { id: string; at: THREE.Vector3; reach: number } | null;
+  /** Animaux présents, pour le toucher. */
+  current: () => { id: string; at: THREE.Vector3; reach: number }[];
 }
 
 export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: number, z: number) => number): Herd {
-  const all = { tortue: turtle(matter), raie: eagleRay(matter), baleine: whale(matter) };
+  const all: Record<Kind, Animal> = { tortue: turtle(matter), raie: eagleRay(matter), baleine: whale(matter), zourite: octopus(matter), dauphins: spinners(matter), oiseau: tropicbird(matter) };
   for (const a of Object.values(all)) {
     a.root.visible = false;
     a.root.traverse((o) => (o.frustumCulled = false));
     scene.add(a.root);
   }
-  let here: Animal | null = null;
+  let here: Animal[] = [];
   const eye = new THREE.Vector3();
-  let start = 0;
+  let front = 0;
   let since = 0;
 
   const update = (time: number) => {
-    if (!here) return;
-    const { root, path } = here;
     const t = time - since;
-    const a = start + t * path.speed;
-    const x = eye.x + Math.sin(a) * path.radius;
-    const z = eye.z + Math.cos(a) * path.radius;
-    const y = here.id === 'baleine-a-bosse' ? 0 : Math.min(Math.max(eye.y + path.up + Math.sin(t * 0.5) * 0.35, heightAt(x, z) + 1.4), -0.9);
-    root.position.set(x, y, z);
-    root.rotation.set(0, a + Math.PI / 2, -path.lean, 'YXZ');
-    here.move(t);
+    for (const { root, path, move } of here) {
+      const a = front + path.lead + t * path.speed;
+      const x = eye.x + Math.sin(a) * path.radius;
+      const z = eye.z + Math.cos(a) * path.radius;
+      const float = eye.y + path.up + Math.sin(t * 0.5) * 0.35;
+      const y = path.level === 'surface' ? 0 : path.level === 'ciel' ? float : Math.min(Math.max(float, heightAt(x, z) + 1.4), -0.9);
+      root.position.set(x, y, z);
+      root.rotation.set(0, a + Math.PI / 2, -path.lean, 'YXZ');
+      move(t);
+    }
   };
   return {
     visit(zone, at, yaw, time) {
-      if (here) here.root.visible = false;
-      const kind = zone ? HOME[zone] : undefined;
-      here = kind ? all[kind] : null;
-      if (!here) return;
+      for (const a of here) a.root.visible = false;
+      here = ((zone && HOME[zone]) || []).map((kind) => all[kind]);
       eye.copy(at);
       since = time;
-      // Droit devant (angle π − yaw), avec un peu de recul pour qu'on le voie arriver.
-      start = Math.PI - yaw - 0.35;
-      here.root.visible = true;
+      // Droit devant : angle π − yaw.
+      front = Math.PI - yaw;
+      for (const a of here) a.root.visible = true;
       update(time);
     },
     update,
-    current: () => (here ? { id: here.id, at: here.root.position, reach: here.path.reach } : null),
+    current: () => here.map((a) => ({ id: a.id, at: (a.at ?? a.root).getWorldPosition(new THREE.Vector3()), reach: a.path.reach })),
   };
 }

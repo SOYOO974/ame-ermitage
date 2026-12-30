@@ -136,7 +136,7 @@ export interface LagoonEngine {
   face: (id: string) => void;
   /** Éléments HTML à placer : identifiant d'espèce, ou d'escale dans la vue d'ensemble. */
   tags: Map<string, HTMLElement>;
-  /** Grand animal touché à cet endroit de l'image (pixels), sinon null. */
+  /** Animal en 3D touché à cet endroit de l'image (pixels), sinon null. */
   pick: (x: number, y: number) => string | null;
   pause: (paused: boolean) => void;
   dispose: () => void;
@@ -598,7 +598,18 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   raf = requestAnimationFrame(frame);
 
   // Mesures pendant le développement : window.__lagon().
-  if (import.meta.env.DEV) Object.assign(window, { __lagon: () => ({ ...renderer.info.render, quality, moteur: renderer.info.programs?.length }) });
+  if (import.meta.env.DEV)
+    Object.assign(window, {
+      __lagon: () => ({
+        ...renderer.info.render,
+        quality,
+        moteur: renderer.info.programs?.length,
+        animaux: herd.current().map(({ id, at }) => {
+          const v = at.clone().project(camera);
+          return { id, x: ((v.x + 1) / 2) * size.w, y: ((1 - v.y) / 2) * size.h, devant: v.z < 1 };
+        }),
+      }),
+    });
 
   let moved = 0;
   return {
@@ -633,14 +644,21 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     },
     tags,
     pick(x, y) {
-      const animal = flight ? null : herd.current();
-      if (!animal) return null;
-      const dist = animal.at.distanceTo(camera.position);
-      v3.copy(animal.at).project(camera);
-      if (v3.z > 1) return null;
-      const reach = ((animal.reach / dist / Math.tan((camera.fov * D) / 2)) * size.h) / 2;
-      const gap = Math.hypot(((v3.x + 1) / 2) * size.w - x, ((1 - v3.y) / 2) * size.h - y);
-      return gap < Math.max(reach, 34) ? animal.id : null;
+      if (flight) return null;
+      // Le mieux visé, si plusieurs animaux se croisent.
+      let best: string | null = null;
+      let score = 1;
+      for (const animal of herd.current()) {
+        const dist = animal.at.distanceTo(camera.position);
+        v3.copy(animal.at).project(camera);
+        if (v3.z > 1) continue;
+        const reach = ((animal.reach / dist / Math.tan((camera.fov * D) / 2)) * size.h) / 2;
+        const gap = Math.hypot(((v3.x + 1) / 2) * size.w - x, ((1 - v3.y) / 2) * size.h - y) / Math.max(reach, 34);
+        if (gap >= score) continue;
+        score = gap;
+        best = animal.id;
+      }
+      return best;
     },
     pause(next) {
       paused = next;
