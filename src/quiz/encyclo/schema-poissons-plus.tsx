@@ -4,7 +4,7 @@ import { Baby, Bird, Brush, Eye, EyeOff, Fish, Footprints, Leaf, Moon, Mountain,
 import { Act, Alt, bigFish, bush, crablet, DAY, DUSK, Hide, INK, limb, minnow, mode, NIGHT, only, part, Pass, PLAIN, rock, sandAt, shape, Show, sunRays, urchinet, weeds, wormlet } from './schema-outils';
 import type { PartBox, Schema, SchemaMode, SchemaPart } from './schemas';
 
-interface FishLook {
+export interface FishLook {
   title: string;
   body: string;
   skin: string;
@@ -14,6 +14,10 @@ interface FishLook {
   finSkins?: Record<string, string>;
   tail: string;
   tailFill?: string;
+  /** Pointes ou dessins posés sur la queue, les nageoires du dos, la nageoire de côté : ils bougent avec elles. */
+  tailMark?: ReactNode;
+  finMark?: ReactNode;
+  armMark?: ReactNode;
   fins: string[];
   /** Nageoire de côté et trait de l'ouïe. */
   arm?: string;
@@ -29,6 +33,8 @@ interface FishLook {
   act?: Record<string, { m: string; t?: number; o?: string }>;
   mates?: Record<string, string[]>;
   mateSkin?: string;
+  /** Ce qui change chez le compagnon (un jeune, par exemple). */
+  mateLook?: Partial<FishLook>;
   /** Place et taille du poisson dans une situation (ses numéros s'effacent). */
   place?: Record<string, string>;
   parts: SchemaPart[];
@@ -621,8 +627,8 @@ const single = (f: FishLook, m: string, P: PartBox, key: string) => {
   const fin = f.finSkins?.[m] ?? f.fin;
   return (
     <>
-      {P({ id: 'queue', children: <g className="sc-tail">{shape(f.tail, f.tailFill ?? fin)}</g> })}
-      {P({ id: 'dos', children: f.fins.map((d) => <g key={d}>{shape(d, fin)}</g>) })}
+      {P({ id: 'queue', children: <g className="sc-tail">{shape(f.tail, f.tailFill ?? fin)}{f.tailMark}</g> })}
+      {P({ id: 'dos', children: <>{f.fins.map((d) => <g key={d}>{shape(d, fin)}</g>)}{f.finMark}</> })}
       <g>{f.under?.(m, P)}</g>
       <clipPath id={clip}><path d={f.body} /></clipPath>
       {P({
@@ -639,12 +645,12 @@ const single = (f: FishLook, m: string, P: PartBox, key: string) => {
       {f.mouth && P({ id: 'bouche', children: f.mouth })}
       <g>{f.over?.(m, P)}</g>
       {f.eye && P({ id: 'oeil', children: <><circle cx={f.eye[0]} cy={f.eye[1]} r={f.eye[2]} fill="#fff" stroke={INK} strokeWidth="4.5" /><circle cx={f.eye[0] - 2} cy={f.eye[1]} r={f.eye[2] * 0.5} fill={INK} /></> })}
-      {f.arm && P({ id: 'bras', children: <g className="sc-fin">{shape(f.arm, fin, 4)}</g> })}
+      {f.arm && P({ id: 'bras', children: <g className="sc-fin">{shape(f.arm, fin, 4)}{f.armMark}</g> })}
     </>
   );
 };
 
-const drawFish =
+export const drawFish =
   (id: string, f: FishLook): Schema['draw'] =>
   (m, P) => {
     const act = f.act?.[m];
@@ -653,7 +659,7 @@ const drawFish =
     return (
       <g className={place ? 'sg-placed' : undefined}>
         <g pointerEvents="none">{f.back?.(m)}</g>
-        <g pointerEvents="none">{f.mates?.[m]?.map((t, i) => <g key={t} style={{ transform: t, transformOrigin: '300px 285px' }}><Alt m="translateY(12px)" t={3} d={i + 1}>{single(f.mateSkin ? { ...f, skin: f.mateSkin } : f, m, PLAIN, `${id}-${i}`)}</Alt></g>)}</g>
+        <g pointerEvents="none">{f.mates?.[m]?.map((t, i) => <g key={t} style={{ transform: t, transformOrigin: '300px 285px' }}><Alt m="translateY(12px)" t={3} d={i + 1}>{single({ ...f, ...(f.mateSkin && { skin: f.mateSkin }), ...f.mateLook }, m, PLAIN, `${id}-${i}`)}</Alt></g>)}</g>
         {act ? <Act {...act}><g style={place ? { transform: place, transformOrigin: '300px 285px' } : undefined}>{fish}</g></Act> : <Alt m="translateY(10px)" t={3}><g style={place ? { transform: place, transformOrigin: '300px 285px' } : undefined}>{fish}</g></Alt>}
         <g pointerEvents="none">{f.front?.(m)}</g>
       </g>

@@ -61,6 +61,7 @@ const LOW = new Set([
   'benitier', 'corail-champignon', 'corail-dur-porites', 'corail-dur-cerveau', 'halimeda', 'padine', 'caulerpe', 'anemone', 'ver-sapin', 'eponge-dysidea', 'murene-etoilee', 'murene-javanaise', 'poisson-pierre', 'merou-tapis', 'poisson-lion', 'bichique', 'poisson-coffre',
   'triton', 'lambi', 'porcelaine', 'cone', 'oursin-crayon', 'oursin-perforant', 'etoile-linckia', 'nudibranche', 'baleine-a-bosse', 'cachalot', 'grand-dauphin', 'dauphin-long-bec', 'dauphin-tachete', 'carangue-bleue', 'barracuda', 'physalie',
   'debris-coralliens', 'acanthaster-couronne-epines', 'oursin-diademe',
+  'requin-corail', 'requin-baleine', 'requin-marteau', 'requin-tigre', 'requin-bouledogue', 'raie-manta', 'tortue-caouanne', 'poisson-lune', 'coryphene',
 ]);
 
 export interface Spot {

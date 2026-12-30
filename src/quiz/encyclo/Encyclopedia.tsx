@@ -366,7 +366,7 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
               </ul>
               {danger}
               <p>{article.portrait}</p>
-              {info.credit && <small className="en-credit">Photo : {info.credit}, recadrée</small>}
+              {info.credit && <small className="en-credit">{info.drawn ? info.credit : `Photo : ${info.credit}, recadrée`}</small>}
             </>
           )}
           {tab === 'role' && <p>{article.role}</p>}

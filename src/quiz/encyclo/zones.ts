@@ -40,7 +40,7 @@ export const ZONES: Zone[] = [
     articles: [
       'poisson-perroquet', 'chirurgien-bagnard', 'poisson-papillon', 'idole-des-maures', 'poisson-clown', 'demoiselle-a-trois-bandes', 'demoiselle-bleue-verte', 'murene-etoilee', 'merou-tapis', 'tortue-imbriquee',
       'chirurgien-voile', 'nason-licorne', 'poisson-ange-empereur', 'poisson-coffre', 'poisson-ballon', 'poisson-porc-epic', 'poisson-lion', 'poisson-pierre', 'labre-nettoyeur',
-      'poisson-flute', 'poisson-trompette', 'poisson-oiseau', 'girelle-paon', 'sergent-major', 'poisson-soldat', 'platax', 'murene-javanaise', 'bichique',
+      'poisson-flute', 'poisson-trompette', 'poisson-oiseau', 'girelle-paon', 'sergent-major', 'poisson-soldat', 'platax', 'murene-javanaise', 'bichique', 'requin-corail', 'requin-pointes-noires',
     ],
   },
   {
@@ -55,7 +55,11 @@ export const ZONES: Zone[] = [
     title: 'Le large et le ciel',
     short: 'Large',
     text: 'Au-delà du récif, l’océan des géants et des oiseaux de mer.',
-    articles: ['baleine-a-bosse', 'cachalot', 'grand-dauphin', 'dauphin-long-bec', 'dauphin-tachete', 'carangue-bleue', 'barracuda', 'physalie', 'paille-en-queue', 'petrel-de-barau', 'puffin-tropical', 'noddi-brun'],
+    articles: [
+      'baleine-a-bosse', 'cachalot', 'grand-dauphin', 'dauphin-long-bec', 'dauphin-tachete', 'paille-en-queue', 'petrel-de-barau', 'puffin-tropical',
+      'requin-baleine', 'requin-marteau', 'requin-tigre', 'requin-bouledogue', 'raie-manta', 'tortue-caouanne', 'poisson-lune',
+      'carangue-bleue', 'barracuda', 'coryphene', 'voilier', 'poisson-volant', 'physalie', 'noddi-brun',
+    ],
   },
   {
     id: 'alerte',

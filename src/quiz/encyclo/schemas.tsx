@@ -6,6 +6,7 @@
 // Dauphins, baleine à bosse, cachalot : schema-geants.tsx. Hippocampe, holothurie, calmar : schema-fond.tsx. Crabes, langouste : schema-crustaces.tsx.
 // Triton, lambis, porcelaine : schema-coquillages.tsx. Crevette-mante, crevette boxeuse : schema-crevettes.tsx. Oiseaux : schema-oiseaux.tsx.
 // Autres poissons : schema-poissons-plus.tsx. Autres coraux, éponges : schema-coraux.tsx. Plantes et algues : schema-plantes.tsx.
+// Requins, raie manta, poissons du large : schema-large.tsx (même moteur que schema-poissons-plus.tsx).
 // Petits animaux du fond, sable, vase, débris : schema-petits.tsx (outils communs dans schema-outils.tsx).
 // Ajouter un schéma : une entrée dans SCHEMAS. Le cadre du dessin est toujours 600 × 560.
 import type { CSSProperties, ReactNode } from 'react';
@@ -19,6 +20,7 @@ import { CRUSTACEANS } from './schema-crustaces';
 import { DEFENSE_FISH } from './schema-defenses';
 import { SEABED } from './schema-fond';
 import { GIANTS } from './schema-geants';
+import { OFFSHORE } from './schema-large';
 import { OTHER_ANIMALS } from './schema-invites';
 import { SPECIAL_FISH } from './schema-particuliers';
 import { STINGERS } from './schema-piquants';
@@ -317,6 +319,7 @@ export const SCHEMAS: Record<string, Schema> = {
   ...CORALS,
   ...PLANTS,
   ...SMALL_LIFE,
+  ...OFFSHORE,
   'corail-dur-acropora': {
     title: 'Un corail, vu de tout près',
     draw: polyp,

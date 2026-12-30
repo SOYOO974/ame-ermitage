@@ -118,6 +118,18 @@ const LINKS: [string, Verb, string][] = [
   ['carangue-bleue', 'suit', 'rouget-barbet'],
   ['carangue-bleue', 'suit', 'murene-javanaise'],
   ['poisson-soldat', 'abri', 'corail-dur-acropora-tabulaire'],
+  // Requins et grands voyageurs
+  ['requin-corail', 'mange', 'zourite'],
+  ['requin-corail', 'abri', 'corail-dur-acropora-tabulaire'],
+  ['requin-pointes-noires', 'mange', 'chirurgien-bagnard'],
+  ['requin-marteau', 'mange', 'raie-fouet'],
+  ['requin-marteau', 'mange', 'calmar'],
+  ['requin-tigre', 'mange', 'tortue-verte'],
+  ['requin-bouledogue', 'mange', 'raie-aigle-tachetee'],
+  ['coryphene', 'mange', 'poisson-volant'],
+  ['voilier', 'mange', 'poisson-volant'],
+  ['tortue-caouanne', 'mange', 'physalie'],
+  ['labre-nettoyeur', 'nettoie', 'raie-manta'],
 ];
 
 export interface ArticleLink {
@@ -662,9 +674,9 @@ const QUIZ_ARTICLES: Record<string, Article> = {
 export const ARTICLES: Record<string, Article> = { ...QUIZ_ARTICLES, ...EXTRA };
 
 /** Nom, nom scientifique, photo et crédit d'une fiche, qu'elle vienne du quiz ou des espèces ajoutées. */
-export function infoOf(id: string): { name: string; scientific?: string | null; image: string; credit?: string } {
+export function infoOf(id: string): { name: string; scientific?: string | null; image: string; credit?: string; drawn?: boolean } {
   const extra = EXTRA[id];
-  if (extra) return { name: extra.name, scientific: extra.scientific, image: `/images/reef-check/${id}.webp`, credit: extra.credit };
+  if (extra) return { name: extra.name, scientific: extra.scientific, image: `/images/reef-check/${id}.webp`, credit: extra.credit, drawn: extra.drawn };
   const subject = SUBJECT_BY_ID[id];
   return { name: subject.name, scientific: subject.scientific, image: subject.image! };
 }

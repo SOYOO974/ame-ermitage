@@ -33,8 +33,9 @@
 - [ ] **Évolutions « La Crue de la Ravine »** : canicule marine à la vague 3 (blanchissement), carte piège « tuyau géant vers le large », niveau « le récif d'aujourd'hui » démarrant déjà abîmé
 - [ ] **Évolutions « La Grande Course du Lagon » (uniquement sur demande)** : musique de fond, récompenses cosmétiques à débloquer (couleurs de bolide), investigation éventuelle du signalement clavier flèches sur ordinateur
 - [ ] **Comptes légers élèves (`code classe + pseudo + PIN 4 chiffres`)** : sauvegarde multi-appareils dans Neon sans e-mail ni donnée personnelle + suivi par classe
+- [x] **Requins et grands voyageurs (31/12/2026, branche `encyclopedie`)** : 12 fiches et schémas, 120 fiches au total. Reste : photos libres à la place des dessins, avis de Mme Pavion sur les requins, relecture RNMR
 - [x] **Lagon en 3D (30/12/2026, branche `encyclopedie`)** : île, 7 escales à explorer, jeu « Chercher ». Reste : fluidité à mesurer sur les tablettes et l'écran de la classe
 - [x] **Carnet « Je l'ai vu » (30/12/2026, branche `encyclopedie`)** : observations en vrai, notées sur un plan du lagon et gardées sur l'appareil, sans XP. Reste : essai sur le grand écran de la classe
-- [x] **Encyclopédie V2 (30/12/2026, branche `encyclopedie`)** : 108 fiches, 67 espèces marines de La Réunion ajoutées avec photos libres et créditées. Reste : relecture RNMR, décision sur les requins
+- [x] **Encyclopédie V2 (30/12/2026, branche `encyclopedie`)** : 108 fiches, 67 espèces marines de La Réunion ajoutées avec photos libres et créditées. Reste : relecture RNMR
 - [x] **Mode Encyclopédie, V1 (30/12/2026, branche `encyclopedie`)** : 41 fiches tactiles, loupe, liens entre espèces, défi de 3 questions (+50 XP). Reste : relecture RNMR des textes, essai sur le grand écran de la classe
 - [ ] **Renouvellement annuel domaine `gardiensdulagon.re`** : anticiper le renouvellement avant novembre 2027 (QR codes imprimés dans les cahiers)

@@ -182,6 +182,8 @@ interface TurtleLook {
   patch: string;
   /** Bec crochu et plaques en tuiles. */
   hawk?: boolean;
+  /** Mange des animaux à coquille, pas des algues. */
+  crush?: boolean;
   title: string;
   beakText: string;
   shellText: string;
@@ -210,6 +212,17 @@ const TURTLES: Record<string, TurtleLook> = {
     shellText: 'Ses plaques se chevauchent comme des tuiles. Dessous, la carapace est soudée à ses côtes : elle ne peut pas rentrer la tête.',
     eatText: 'Elle arrache un morceau d’éponge avec son bec et l’avale sans mâcher. Suis la bouchée jusqu’à l’estomac.',
   },
+  'tortue-caouanne': {
+    shell: '#a8643a',
+    plate: '#6e3b20',
+    skin: '#dcb27a',
+    patch: '#a06a3c',
+    crush: true,
+    title: 'Des mâchoires casse-noix',
+    beakText: 'Très épais et très fort. Elle broie les coquilles et les carapaces que les autres tortues laissent.',
+    shellText: 'Brun-rouge et large à l’avant. Elle est soudée à ses côtes et à son dos : la tortue ne peut pas rentrer la tête.',
+    eatText: 'Crac ! Elle écrase un coquillage avec son bec, puis l’avale. Suis la bouchée jusqu’à l’estomac.',
+  },
 };
 
 const SHELL = 'M190 336Q206 178 372 164 526 168 578 342L546 362Q380 396 216 362z';
@@ -222,6 +235,11 @@ const turtle = (k: TurtleLook): Schema['draw'] => (mode, P) => (
           <path d="M-700 470Q-200 420 60 456 170 470 200 560H-700z" fill="#b9a68c" stroke="none" />
           <path d="M-14 480Q-24 410 0 390H28Q44 420 36 480zM40 484Q34 420 56 404H84Q100 430 88 484zM96 490Q94 446 110 436H132Q142 456 134 490z" fill="#f08a3c" />
           <path d="M0 390q14 10 28 0-14-9-28 0zM56 404q14 10 28 0-14-9-28 0zM110 436q11 8 22 0-11-7-22 0z" fill="#7a3413" />
+        </g>
+      ) : k.crush ? (
+        <g stroke={INK} strokeWidth="4" strokeLinejoin="round">
+          <path d="M6 512Q2 484 30 476 58 484 54 512zM92 516Q90 494 112 488 134 494 132 516z" fill="#e8b98a" />
+          <path d="M18 508l8-28M42 508l-8-28M30 508v-30M112 514v-24" strokeWidth="3" />
         </g>
       ) : (
         <g strokeWidth="9" strokeLinecap="round" fill="none">
@@ -345,7 +363,7 @@ const turtle = (k: TurtleLook): Schema['draw'] => (mode, P) => (
       ),
     })}
     <g className="sc-tur-bite" pointerEvents="none">
-      {k.hawk ? <path d="M-14-8L6-12 14 4-2 12z" fill="#f08a3c" stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M-14 6L10-8M-10 10L14-2" stroke="#3f9a5c" strokeWidth="7" strokeLinecap="round" />}
+      {k.hawk ? <path d="M-14-8L6-12 14 4-2 12z" fill="#f08a3c" stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : k.crush ? <path d="M-14 10Q-16-8 0-13 16-8 14 10z" fill="#e8b98a" stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M-14 6L10-8M-10 10L14-2" stroke="#3f9a5c" strokeWidth="7" strokeLinecap="round" />}
     </g>
     <g className="sc-tur-puff" fill="#fff" pointerEvents="none">
       {[[46, 256, 9], [62, 228, 13], [38, 194, 17]].map(([x, y, r]) => (

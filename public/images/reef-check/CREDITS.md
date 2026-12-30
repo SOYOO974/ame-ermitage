@@ -71,3 +71,9 @@ Photos publiées sur iNaturalist, recadrées et redimensionnées pour le jeu. Li
 | petrel-de-barau.webp | *Pterodroma baraui* | Matteo Bellucci | CC BY | oui | https://www.inaturalist.org/observations/260810119 |
 | puffin-tropical.webp | *Puffinus bailloni* | Cricket Raspet | CC BY | non | https://www.inaturalist.org/observations/373726855 |
 | noddi-brun.webp | *Anous stolidus* | Flavien Saboureau | CC BY | oui | https://www.inaturalist.org/observations/209829069 |
+
+## Images dessinées pour le jeu
+
+En attendant des photos libres, ces 12 fiches montrent un dessin tiré de leur schéma (`src/quiz/encyclo/schema-large.tsx`, tortue : `schema-invites.tsx`). Aucune source extérieure. À remplacer par des photos CC0, CC BY ou CC BY-SA : mettre alors l'auteur dans `credit` et retirer `drawn` dans `articles-plus.ts`.
+
+requin-corail, requin-pointes-noires, requin-marteau, requin-tigre, requin-bouledogue, requin-baleine, raie-manta, tortue-caouanne, poisson-lune, coryphene, voilier, poisson-volant.
