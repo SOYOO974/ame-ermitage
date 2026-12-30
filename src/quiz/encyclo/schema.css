@@ -235,6 +235,75 @@
 .is-defend.has-sail .sc-sail-low { animation: sc-spread 6s ease-in-out infinite; --s: 1.26; }
 @keyframes sc-spread { 0%, 16%, 90%, 100% { transform: scaleY(1); } 28%, 76% { transform: scaleY(var(--s)); } }
 
+/* Poisson-lion (schema-defenses.tsx) */
+.sc-quill, .sc-ray { transform: rotate(var(--a)); }
+.sc-ray { transition: transform 0.8s ease-in-out; }
+.is-plane .sc-ray { animation: sc-fan 4s ease-in-out infinite alternate; }
+@keyframes sc-fan { to { transform: rotate(calc(var(--a) * 0.6 + var(--b) * 0.4)); } }
+.is-plane .sc-lion-fish, .is-flotte .sc-puffer-fish, .is-rame .sc-box-fish { animation: sc-bob 3s ease-in-out infinite alternate; }
+.sc-lion-jaw { transform-box: fill-box; transform-origin: 100% 10%; }
+.sc-lion-prey { opacity: 0; }
+/* Les éventails s'ouvrent, la proie est coincée, puis aspirée : une horloge de 7 s. */
+.is-coince .sc-ray { animation: sc-trapfan 7s ease-in-out infinite; }
+@keyframes sc-trapfan { 0%, 10%, 100% { transform: rotate(var(--a)); } 38%, 78% { transform: rotate(var(--b)); } }
+.is-coince .sc-lion-prey { animation: sc-cornered 7s linear infinite; }
+@keyframes sc-cornered { 0% { transform: translate(150px, 476px); opacity: 0; } 10% { opacity: 1; } 36% { transform: translate(40px, 420px); } 46% { transform: translate(14px, 372px); } 54% { transform: translate(24px, 390px); } 62% { transform: translate(12px, 360px); opacity: 1; } 66% { transform: translate(84px, 318px) scale(0.4); opacity: 1; } 67%, 100% { transform: translate(90px, 318px) scale(0.3); opacity: 0; } }
+.is-coince .sc-lion-jaw { animation: sc-suck 7s linear infinite; }
+@keyframes sc-suck { 0%, 61%, 72%, 100% { transform: none; } 63%, 67% { transform: rotate(-30deg); } }
+.is-pointe .sc-lion-fish { transform-origin: 300px 290px; animation: sc-tilt 6s ease-in-out infinite; }
+@keyframes sc-tilt { 0%, 18%, 90%, 100% { transform: none; } 36%, 72% { transform: rotate(11deg); } }
+.is-pointe .sc-quill { animation: sc-raise 6s ease-in-out infinite; }
+.is-pointe .sc-bully { animation: sc-bully-top 6s ease-in-out infinite; }
+@keyframes sc-bully-top { 0% { transform: translate(420px, -150px) scale(0.55); opacity: 0; } 20% { opacity: 0.9; } 44%, 52% { transform: translate(136px, -96px) scale(0.55); opacity: 0.9; } 66% { transform: translate(230px, -120px) scale(0.55); opacity: 0.9; } 84%, 100% { transform: translate(420px, -150px) scale(0.55); opacity: 0; } }
+
+/* Poissons qui se gonflent : corps, estomac, épines et nageoires suivent la même horloge de 7 s. */
+.sc-balloon { transform-origin: 300px 280px; }
+.sc-stomach { transform-origin: 318px 304px; transform: scale(0.3, 0.2); }
+.sc-spike { transform: var(--p); }
+.sc-shell, .sc-shards path, .sc-gulps circle { opacity: 0; }
+.is-gonfle .sc-balloon { animation: sc-inflate 7s ease-in-out infinite; }
+@keyframes sc-inflate { 0%, 16%, 96%, 100% { transform: none; } 24% { transform: scaleY(1.18); } 27% { transform: scaleY(1.15); } 34% { transform: scaleY(1.4); } 37% { transform: scaleY(1.37); } 44%, 78% { transform: scaleY(1.6); } }
+.is-gonfle .sc-stomach { animation: sc-fill 7s ease-in-out infinite; }
+@keyframes sc-fill { 0%, 16%, 96%, 100% { transform: scale(0.3, 0.2); } 24%, 27% { transform: scale(0.55, 0.45); } 34%, 37% { transform: scale(0.8, 0.75); } 44%, 78% { transform: scale(1); } }
+.is-gonfle .sc-pleats { animation: sc-unfold 7s linear infinite; }
+@keyframes sc-unfold { 0%, 16%, 96%, 100% { opacity: 1; } 24%, 88% { opacity: 0; } }
+.is-gonfle .sc-spike { animation: sc-bristle 7s ease-in-out infinite; }
+@keyframes sc-bristle { 0%, 16%, 96%, 100% { transform: var(--p); } 44%, 78% { transform: var(--q); } }
+.is-gonfle .sc-puff-up { animation: sc-shift 7s ease-in-out infinite; --s: -48px; }
+.is-gonfle .sc-puff-down { animation: sc-shift 7s ease-in-out infinite; --s: 48px; }
+@keyframes sc-shift { 0%, 16%, 96%, 100% { transform: none; } 44%, 78% { transform: translateY(var(--s)); } }
+.is-gonfle .sc-gulps circle { animation: sc-drink 7s linear infinite var(--d); }
+@keyframes sc-drink { 0%, 14% { transform: translate(-50px, calc(284px + var(--y))); opacity: 0; } 17% { opacity: 1; } 28% { transform: translate(84px, 284px); opacity: 1; } 29%, 100% { transform: translate(100px, 284px); opacity: 0; } }
+.is-gonfle .sc-bully, .is-bave .sc-bully { animation: sc-bully-low 7s ease-in-out infinite; }
+@keyframes sc-bully-low { 0% { transform: translate(420px, 300px) scale(0.55); opacity: 0; } 18% { opacity: 0.9; } 40%, 54% { transform: translate(150px, 284px) scale(0.55); opacity: 0.9; } 74%, 100% { transform: translate(420px, 310px) scale(0.55); opacity: 0; } }
+/* La coquille arrive, le bec la brise. */
+.sc-beak-low { transform-box: fill-box; transform-origin: 100% 0; }
+.is-croque .sc-shell { animation: sc-serve 5s linear infinite; }
+@keyframes sc-serve { 0% { transform: translate(-60px, 300px); opacity: 0; } 12% { opacity: 1; } 34%, 43% { transform: translate(58px, 292px); opacity: 1; } 44%, 100% { transform: translate(58px, 292px); opacity: 0; } }
+.is-croque .sc-beak-low { animation: sc-crack 5s linear infinite; }
+@keyframes sc-crack { 0%, 22%, 44%, 54%, 64%, 100% { transform: none; } 32%, 41% { transform: rotate(-26deg); } 49%, 59% { transform: rotate(-12deg); } }
+.is-croque .sc-shards path { animation: sc-shatter 5s ease-in infinite var(--d); }
+@keyframes sc-shatter { 0%, 43% { transform: translate(58px, 300px); opacity: 0; } 44% { opacity: 1; } 74% { transform: translate(calc(58px + var(--dx)), 500px) rotate(200deg); opacity: 1; } 88%, 100% { transform: translate(calc(58px + var(--dx)), 504px) rotate(200deg); opacity: 0; } }
+
+/* Poisson-coffre */
+.sc-row-top, .sc-row-low { transform-box: fill-box; }
+.sc-row-top { transform-origin: 40% 100%; animation: sc-row 0.6s ease-in-out infinite alternate; }
+.sc-row-low { transform-origin: 40% 0; animation: sc-row 0.6s ease-in-out infinite alternate-reverse; }
+@keyframes sc-row { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+.sc-look { animation: sc-glance 5s ease-in-out infinite; }
+@keyframes sc-glance { 0%, 40%, 100% { transform: none; } 48%, 62% { transform: translateX(8px); } 70%, 88% { transform: translateX(-6px); } }
+.sc-slime { opacity: 0.32; }
+.sc-jet circle, .sc-puffs { opacity: 0; }
+.sc-worm { opacity: 0; }
+.is-fouille .sc-jet circle { animation: sc-spit 6s linear infinite var(--d); }
+@keyframes sc-spit { 0%, 10% { transform: translate(58px, 318px); opacity: 0; } 11% { opacity: 1; } 22% { transform: translate(calc(40px + var(--x)), 464px); opacity: 1; } 23%, 24% { transform: translate(58px, 318px); opacity: 0; } 25% { opacity: 1; } 36% { transform: translate(calc(40px + var(--x)), 464px); opacity: 1; } 37%, 100% { transform: translate(40px, 464px); opacity: 0; } }
+.is-fouille .sc-puffs { transform-origin: 40px 480px; animation: sc-cloud 6s ease-out infinite; }
+@keyframes sc-cloud { 0%, 20% { transform: scale(0.3); opacity: 0; } 32%, 42% { transform: scale(1); opacity: 0.95; } 60%, 100% { transform: translateY(-30px) scale(1.25); opacity: 0; } }
+.is-fouille .sc-worm { animation: sc-found 6s linear infinite; }
+@keyframes sc-found { 0%, 40% { transform: none; opacity: 0; } 46%, 68% { transform: none; opacity: 1; } 80% { transform: translate(34px, -146px) scale(0.5); opacity: 1; } 82%, 100% { transform: translate(34px, -146px) scale(0.4); opacity: 0; } }
+.is-bave .sc-slime { transform-origin: 280px 290px; animation: sc-ooze 7s ease-in-out infinite; }
+@keyframes sc-ooze { 0%, 26% { transform: scale(0.94); opacity: 0.2; } 48%, 66% { transform: scale(1.16); opacity: 0.9; } 92%, 100% { transform: scale(1.3); opacity: 0; } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
