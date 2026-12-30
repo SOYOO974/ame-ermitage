@@ -893,7 +893,7 @@ const HERMIT: Schema = {
   ],
   modes: [
     { id: 'marche', label: 'Il nettoie', icon: Utensils, water: DAY, text: 'Il se promène avec sa maison sur le dos. Il ramasse les débris avec ses pinces et les mange.' },
-    { id: 'rentre', label: 'Un danger !', icon: ShieldAlert, water: DUSK, text: 'Hop ! Il rentre tout entier dans sa coquille. Sa grosse pince ferme la porte, et le chasseur repart.' },
+    { id: 'rentre', label: 'Un danger\u00a0!', icon: ShieldAlert, water: DUSK, text: 'Hop ! Il rentre tout entier dans sa coquille. Sa grosse pince ferme la porte, et le chasseur repart.' },
     { id: 'demenage', label: 'Il déménage', icon: House, water: DAY, text: 'Il a grandi : sa coquille est trop petite. Il sort et se glisse très vite dans une plus grande. Voilà pourquoi je laisse les coquillages vides sur la plage.' },
   ],
 };

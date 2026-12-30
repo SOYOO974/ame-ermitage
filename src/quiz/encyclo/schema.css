@@ -813,6 +813,135 @@
 .sc-lan.is-oeufs .sc-lan-eggs { opacity: 1; animation: sc-lan-fan-eggs 1.6s ease-in-out infinite alternate; }
 @keyframes sc-lan-fan-eggs { from { transform: translateX(-3px); } to { transform: translateX(4px); } }
 
+/* Triton géant (schema-coquillages.tsx) */
+.sc-tri-soft, .sc-tri-siphon { transform-origin: 190px 390px; }
+.sc-tri-trunk { transform-origin: 140px 446px; }
+.sc-tri-siphon, .sc-tri-feel { animation: sc-tri-sniff 3s ease-in-out infinite alternate; }
+.sc-tri-feel { transform-origin: 150px 408px; animation-duration: 2.2s; }
+@keyframes sc-tri-sniff { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.sc-tri-star, .sc-tri-eggs, .sc-tri-mouth { opacity: 0; }
+/* L'étoile fuit, le triton la rattrape, la salive l'endort : une horloge de 8 s. */
+.sc-tri.is-chasse .sc-tri-star { animation: sc-tri-flee 8s ease-in-out infinite; }
+@keyframes sc-tri-flee { 0% { transform: translate(120px, 456px) scale(0.6); opacity: 0; } 8% { opacity: 1; } 46%, 84% { transform: translate(18px, 462px) scale(0.6); opacity: 1; } 96%, 100% { transform: translate(18px, 462px) scale(0.6); opacity: 0; } }
+.sc-tri.is-chasse .sc-tri-body { animation: sc-tri-crawl 8s ease-in-out infinite; }
+@keyframes sc-tri-crawl { 0%, 100% { transform: translateX(62px); } 56%, 88% { transform: translateX(28px); } }
+.sc-tri.is-chasse .sc-tri-trunk { animation: sc-tri-reach 8s ease-in-out infinite; }
+@keyframes sc-tri-reach { 0%, 52%, 94%, 100% { transform: scaleX(0.8); } 62%, 72%, 82% { transform: scaleX(1.35); } 67%, 77% { transform: scaleX(1.2); } }
+.sc-tri.is-porte .sc-tri-soft { animation: sc-tri-hide 7s ease-in-out infinite; }
+@keyframes sc-tri-hide { 0%, 14%, 92%, 100% { transform: none; } 32%, 76% { transform: scale(0.1); } }
+.sc-tri.is-porte .sc-tri-body { animation: sc-tri-drop 7s ease-in-out infinite; }
+@keyframes sc-tri-drop { 0%, 18%, 90%, 100% { transform: none; } 34%, 76% { transform: translateY(76px); } }
+.sc-tri.is-porte .sc-tri-mouth { animation: sc-tri-show 7s linear infinite; }
+@keyframes sc-tri-show { 0%, 24%, 86%, 100% { opacity: 0; } 32%, 78% { opacity: 1; } }
+.sc-tri-door { transform-origin: 426px 462px; }
+.sc-tri.is-porte .sc-tri-door { animation: sc-tri-shut 7s ease-in-out infinite; }
+@keyframes sc-tri-shut { 0%, 14%, 92%, 100% { transform: none; } 36%, 76% { transform: translate(-230px, -84px) rotate(-44deg) scale(1.1, 1.2); } }
+.sc-tri.is-porte ~ .sc-spot { animation: sc-tri-spots 7s linear infinite; }
+@keyframes sc-tri-spots { 0%, 14%, 94%, 100% { opacity: 1; } 20%, 88% { opacity: 0; } }
+.sc-tri.is-oeufs .sc-tri-eggs { opacity: 1; }
+.sc-tri.is-oeufs .sc-tri-body { transform: translateX(56px); }
+.sc-tri-larva { animation: sc-tri-drift 7s ease-in infinite var(--d); }
+@keyframes sc-tri-drift { 0% { transform: none; opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--x), -440px); opacity: 0; } }
+
+/* Lambis */
+.sc-lam-eye { transform-origin: 226px 372px; animation: sc-lam-peer 3.4s ease-in-out infinite alternate var(--d); }
+@keyframes sc-lam-peer { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.sc-lam-foot { transform-origin: 350px 360px; }
+.sc-lam-trunk { transform-origin: 236px 372px; }
+.sc-lam-body { transform-origin: 340px 500px; }
+/* La griffe se plante, le pied pousse, la coquille saute : une horloge de 4 s. */
+.sc-lam.is-saute .sc-lam-body { animation: sc-lam-hop 4s ease-in-out infinite; }
+@keyframes sc-lam-hop { 0%, 20% { transform: translateX(26px); } 34% { transform: translate(-6px, -58px) rotate(-5deg); } 46%, 64% { transform: translateX(-24px); } 100% { transform: translateX(26px); } }
+.sc-lam.is-saute .sc-lam-foot { animation: sc-lam-kick 4s ease-in-out infinite; }
+@keyframes sc-lam-kick { 0%, 100% { transform: scaleY(0.86); } 20% { transform: rotate(6deg) scaleY(0.84); } 34% { transform: rotate(-12deg) scaleY(1.16); } 48%, 64% { transform: scaleY(0.9); } }
+.sc-lam.is-mange .sc-lam-trunk { animation: sc-lam-graze 1.6s ease-in-out infinite alternate; }
+@keyframes sc-lam-graze { from { transform: rotate(-9deg); } to { transform: rotate(15deg); } }
+.sc-lam.is-grandit .sc-lam-body { animation: sc-lam-grow 9s ease-in-out infinite; }
+@keyframes sc-lam-grow { 0%, 10% { transform: scale(0.5); opacity: 1; } 44%, 94% { transform: none; opacity: 1; } 98% { transform: none; opacity: 0; } 99% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(0.5); opacity: 1; } }
+.sc-lam.is-grandit .sc-lam-finger { animation: sc-lam-sprout 9s ease-in-out infinite; }
+@keyframes sc-lam-sprout { 0%, 42% { transform: scale(0.04); } 66%, 98% { transform: none; } 99%, 100% { transform: scale(0.04); } }
+.sc-lam.is-grandit ~ .sc-spot { animation: sc-lam-spots 9s linear infinite; }
+@keyframes sc-lam-spots { 0%, 66% { opacity: 0; } 72%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+
+/* Porcelaine : le manteau monte ou descend sur la coquille. */
+.sc-cow-mantle { transform-origin: 314px 470px; transform: scaleY(0.4); transition: transform 1.2s ease-in-out; }
+.sc-cow-soft { transform-origin: 314px 450px; }
+.sc-cow-feel { transform-origin: 128px 446px; animation: sc-tri-sniff 2.4s ease-in-out infinite alternate; }
+.sc-cow-papilla { animation: sc-cow-wave 2.6s ease-in-out infinite alternate var(--d); }
+@keyframes sc-cow-wave { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
+.sc-cow-eggs, .sc-cow-hand { opacity: 0; }
+.sc-cow-shine { opacity: 0.75; }
+.sc-cow.is-nuit .sc-cow-mantle { animation: sc-cow-spread 9s ease-in-out infinite; }
+@keyframes sc-cow-spread { 0%, 8%, 100% { transform: scaleY(0.12); } 40%, 78% { transform: scaleY(1.01); } }
+.sc-cow.is-nuit .sc-cow-body { animation: sc-cow-glide 9s ease-in-out infinite; }
+@keyframes sc-cow-glide { 0%, 100% { transform: translateX(16px); } 50% { transform: translateX(-12px); } }
+.sc-cow.is-main .sc-cow-hand { opacity: 1; animation: sc-cow-touch 7s ease-in-out infinite; }
+@keyframes sc-cow-touch { 0% { transform: translate(-50px, -160px); } 26%, 40% { transform: translate(-50px, 40px); } 66%, 100% { transform: translate(-50px, -160px); } }
+.sc-cow.is-main .sc-cow-mantle { animation: sc-cow-pull 7s ease-in-out infinite; }
+@keyframes sc-cow-pull { 0%, 22%, 100% { transform: scaleY(0.8); } 32%, 78% { transform: scaleY(0); } }
+.sc-cow.is-main .sc-cow-soft { animation: sc-cow-tuck 7s ease-in-out infinite; }
+@keyframes sc-cow-tuck { 0%, 22%, 100% { transform: none; } 34%, 78% { transform: scale(0.6, 0.2); } }
+.sc-cow.is-main .sc-cow-body { animation: sc-cow-sit 7s ease-in-out infinite; }
+@keyframes sc-cow-sit { 0%, 24%, 98%, 100% { transform: none; } 36%, 78% { transform: translateY(36px); } }
+.sc-cow.is-main ~ .sc-spot { animation: sc-cow-spots 7s linear infinite; }
+@keyframes sc-cow-spots { 0%, 20%, 100% { opacity: 1; } 28%, 90% { opacity: 0; } }
+.sc-cow.is-oeufs .sc-cow-eggs { opacity: 1; }
+.sc-cow.is-oeufs .sc-cow-body { animation: sc-cow-brood 5s ease-in-out infinite; }
+@keyframes sc-cow-brood { 0%, 100% { transform: translateY(-20px); } 50% { transform: translateY(-34px); } }
+
+/* Crevette-mante (schema-crevettes.tsx) */
+.sc-man-feel { transform-origin: 180px 266px; animation: sc-lan-flick 0.9s ease-in-out infinite alternate; }
+.sc-man-paddle { animation: sc-man-row 0.7s ease-in-out infinite alternate var(--d); }
+@keyframes sc-man-row { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+.sc-man-eye { animation: sc-man-scan 6s ease-in-out infinite var(--d); }
+@keyframes sc-man-scan { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
+.sc-man.is-regarde .sc-man-eye { animation: sc-man-roll 5s ease-in-out infinite var(--d); }
+@keyframes sc-man-roll { 0%, 12%, 100% { transform: rotate(-38deg); } 26%, 40% { transform: rotate(48deg); } 54%, 66% { transform: rotate(6deg); } 80%, 90% { transform: rotate(82deg); } }
+.sc-man-snail, .sc-man-shards path, .sc-man-bubble, .sc-man-eggs { opacity: 0; }
+.sc-man-club { transform-origin: 164px 362px; }
+.sc-man-arm { transform-origin: 256px 324px; }
+.sc-man-bubble { transform-origin: 84px 430px; }
+/* Le ressort se serre, la massue part, la bulle éclate, la coquille casse : une horloge de 5 s. */
+.sc-man.is-frappe .sc-man-club { animation: sc-man-punch 5s linear infinite; }
+@keyframes sc-man-punch { 0%, 38% { transform: none; } 41%, 48% { transform: rotate(118deg); } 62%, 100% { transform: none; } }
+.sc-man.is-frappe .sc-man-arm { animation: sc-man-cock 5s ease-in-out infinite; }
+@keyframes sc-man-cock { 0%, 10%, 70%, 100% { transform: none; } 34%, 38% { transform: translateX(12px); } 41%, 48% { transform: translate(-16px, 6px); } }
+.sc-man-spring { transform-box: fill-box; transform-origin: center; }
+.sc-man.is-frappe .sc-man-spring { animation: sc-man-coil 5s linear infinite; }
+@keyframes sc-man-coil { 0%, 10%, 60%, 100% { transform: none; } 34%, 39% { transform: scaleX(0.6); } 42% { transform: scaleX(1.12); } }
+.sc-man.is-frappe .sc-man-snail { animation: sc-man-target 5s linear infinite; }
+@keyframes sc-man-target { 0% { opacity: 0; } 8%, 42% { opacity: 1; } 43%, 100% { opacity: 0; } }
+.sc-man.is-frappe .sc-man-bubble { animation: sc-man-pop 5s linear infinite; }
+@keyframes sc-man-pop { 0%, 40% { transform: scale(0.2); opacity: 0; } 42% { opacity: 1; } 47% { transform: scale(1.2); opacity: 1; } 51%, 100% { transform: scale(1.5); opacity: 0; } }
+.sc-man.is-frappe .sc-man-shards path { animation: sc-man-break 5s ease-out infinite; }
+@keyframes sc-man-break { 0%, 42% { transform: none; opacity: 0; } 43% { transform: none; opacity: 1; } 66% { transform: translate(var(--dx), var(--dy)) rotate(80deg); opacity: 1; } 84%, 100% { transform: translate(var(--dx), var(--dy)) rotate(80deg); opacity: 0; } }
+.sc-man-walk { transform-origin: 296px 336px; }
+.sc-man.is-regarde .sc-man-walk { animation: sc-cra-step 1.4s ease-in-out infinite alternate var(--d); }
+.sc-man.is-oeufs .sc-man-eggs { opacity: 1; transform-origin: 134px 410px; animation: sc-man-turn 3s ease-in-out infinite alternate; }
+@keyframes sc-man-turn { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+
+/* Crevette boxeuse */
+.sc-box2-feel { transform-origin: 288px 208px; animation: sc-box2-call 2.6s ease-in-out infinite alternate var(--d); }
+@keyframes sc-box2-call { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.sc-box2-arm { transform-origin: 262px 288px; animation: sc-box2-guard 3s ease-in-out infinite alternate var(--d); }
+@keyframes sc-box2-guard { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+.sc-box2-pick { transform-origin: 284px 236px; }
+.sc-box2-mate, .sc-box2-bud, .sc-box2-fish { opacity: 0; }
+.sc-box2-body, .sc-box2-mate { transform-origin: 300px 300px; }
+.sc-box2.is-nettoie .sc-box2-fish { opacity: 1; animation: sc-bob 3s ease-in-out infinite alternate; }
+.sc-box2.is-nettoie .sc-box2-pick { animation: sc-box2-pluck 0.7s ease-in-out infinite alternate var(--d); }
+@keyframes sc-box2-pluck { from { transform: rotate(-5deg); } to { transform: rotate(9deg) scaleY(1.1); } }
+.sc-box2-bug { animation: sc-box2-eat 6s ease-in-out infinite var(--d); }
+@keyframes sc-box2-eat { 0%, 20% { transform: none; opacity: 1; } 42% { transform: translate(var(--x), var(--y)); opacity: 1; } 46%, 90% { transform: translate(var(--x), var(--y)); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-box2.is-couple .sc-box2-mate { opacity: 1; transform: translate(160px, 60px) scale(0.56); }
+.sc-box2.is-couple .sc-box2-body { transform: translate(-120px, 0) scale(0.64); transition: transform 0.9s ease-in-out; }
+.sc-box2.is-couple ~ .sc-spot { opacity: 0; }
+/* La pince se détache et tombe, une petite repousse : une horloge de 9 s. */
+.sc-box2.is-pince .sc-box2-arm.is-lost { animation: sc-box2-drop 9s ease-in infinite; }
+@keyframes sc-box2-drop { 0%, 14% { transform: none; opacity: 1; } 34% { transform: translate(-40px, 180px) rotate(-40deg); opacity: 1; } 44%, 96% { transform: translate(-40px, 220px) rotate(-46deg); opacity: 0; } 97% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-box2.is-pince .sc-box2-bud { transform-origin: 338px 288px; animation: sc-box2-regrow 9s ease-in-out infinite; }
+@keyframes sc-box2-regrow { 0%, 48% { transform: scale(0.1); opacity: 0; } 52% { opacity: 1; } 78%, 94% { transform: none; opacity: 1; } 98%, 100% { transform: none; opacity: 0; } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }

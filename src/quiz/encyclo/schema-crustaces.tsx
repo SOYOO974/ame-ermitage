@@ -404,7 +404,7 @@ const LOBSTER: Schema = {
   ],
   modes: [
     { id: 'nuit', label: 'La nuit', icon: Moon, water: NIGHT, text: 'Elle sort de sa grotte et marche sur le récif. Elle mange des coquillages, des oursins et des débris.' },
-    { id: 'recule', label: 'Un danger !', icon: ShieldAlert, water: DUSK, text: 'Clac ! Elle replie sa queue d’un coup et part en arrière, comme une flèche. Le jour, elle préfère rester au fond de sa grotte.' },
+    { id: 'recule', label: 'Un danger\u00a0!', icon: ShieldAlert, water: DUSK, text: 'Clac ! Elle replie sa queue d’un coup et part en arrière, comme une flèche. Le jour, elle préfère rester au fond de sa grotte.' },
     { id: 'oeufs', label: 'Les œufs', icon: Egg, water: DAY, text: 'La femelle porte des milliers d’œufs sous sa queue. À La Réunion, il est interdit de la pêcher quand elle a des œufs, et la pêche à la langouste est interdite dans le lagon.' },
   ],
 };
