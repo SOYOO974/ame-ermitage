@@ -4,11 +4,12 @@
 // Poisson-pierre, murènes, chirurgiens : schema-particuliers.tsx. Poisson-lion, ballon, porc-épic, coffre : schema-defenses.tsx.
 // Zourite, tortues, étoiles de mer : schema-invites.tsx. Cône, physalie, anémone, raies : schema-piquants.tsx.
 // Dauphins, baleine à bosse, cachalot : schema-geants.tsx. Hippocampe, holothurie, calmar : schema-fond.tsx. Crabes, langouste : schema-crustaces.tsx.
-// Triton, lambis, porcelaine : schema-coquillages.tsx. Crevette-mante, crevette boxeuse : schema-crevettes.tsx.
+// Triton, lambis, porcelaine : schema-coquillages.tsx. Crevette-mante, crevette boxeuse : schema-crevettes.tsx. Oiseaux : schema-oiseaux.tsx.
 // Ajouter un schéma : une entrée dans SCHEMAS. Le cadre du dessin est toujours 600 × 560.
 import type { CSSProperties, ReactNode } from 'react';
 import { Moon, Sun, Thermometer, TriangleAlert, Utensils, Waves, type LucideIcon } from 'lucide-react';
 import { BIG_SHELLS } from './schema-coquillages';
+import { BIRDS } from './schema-oiseaux';
 import { SHRIMPS } from './schema-crevettes';
 import { CRUSTACEANS } from './schema-crustaces';
 import { DEFENSE_FISH } from './schema-defenses';
@@ -305,6 +306,7 @@ export const SCHEMAS: Record<string, Schema> = {
   ...CRUSTACEANS,
   ...BIG_SHELLS,
   ...SHRIMPS,
+  ...BIRDS,
   'corail-dur-acropora': {
     title: 'Un corail, vu de tout près',
     draw: polyp,
