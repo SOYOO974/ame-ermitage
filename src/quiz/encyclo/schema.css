@@ -304,6 +304,100 @@
 .is-bave .sc-slime { transform-origin: 280px 290px; animation: sc-ooze 7s ease-in-out infinite; }
 @keyframes sc-ooze { 0%, 26% { transform: scale(0.94); opacity: 0.2; } 48%, 66% { transform: scale(1.16); opacity: 0.9; } 92%, 100% { transform: scale(1.3); opacity: 0; } }
 
+/* Zourite (schema-invites.tsx) */
+.sc-zou-skin { fill: #b8663f; transition: fill 1.2s; }
+.sc-zou-spot { fill: #8f4529; transition: fill 1.2s; }
+.sc-zou-arm, .sc-zou-grab { transform-origin: 280px 330px; }
+.sc-zou-arm { animation: sc-zou-sway 3.4s ease-in-out infinite alternate var(--d); }
+@keyframes sc-zou-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+.sc-zou-heart { animation: sc-zou-beat 1.3s ease-in-out infinite var(--d); }
+@keyframes sc-zou-beat { 0%, 50%, 100% { transform: scale(1); } 20% { transform: scale(1.2); } }
+.sc-zou-rock, .sc-zou-bumps, .sc-zou-crab, .sc-zou-hunter, .sc-zou-ink circle { opacity: 0; }
+.sc-zou-rock, .sc-zou-bumps, .sc-zou-inside { transition: opacity 1.2s; }
+/* Un bras et le crabe tournent ensemble autour de la bouche. */
+.sc-zou.is-chasse .sc-zou-crab { transform-origin: 280px 330px; animation: sc-zou-catch 7s ease-in-out infinite; }
+@keyframes sc-zou-catch { 0% { transform: translateX(-160px); opacity: 0; } 8% { opacity: 1; } 30%, 40% { transform: none; opacity: 1; } 58% { transform: rotate(-26deg) scale(0.66); opacity: 1; } 72% { transform: translate(-32px, -4px) rotate(-26deg) scale(0.16); opacity: 1; } 74%, 100% { transform: translate(-32px, -4px) rotate(-26deg) scale(0.1); opacity: 0; } }
+.sc-zou.is-chasse .sc-zou-grab { animation: sc-zou-reach 7s ease-in-out infinite; }
+@keyframes sc-zou-reach { 0%, 20% { transform: rotate(7deg); } 32%, 40% { transform: none; } 58% { transform: rotate(-26deg) scale(0.66); } 72% { transform: rotate(-26deg) scale(0.46); } 90%, 100% { transform: rotate(7deg); } }
+.sc-zou.is-chasse .sc-zou-beak-l { animation: sc-zou-nip-l 7s linear infinite; }
+.sc-zou.is-chasse .sc-zou-beak-r { animation: sc-zou-nip-r 7s linear infinite; }
+@keyframes sc-zou-nip-l { 0%, 60%, 76%, 84%, 92%, 100% { transform: none; } 68%, 72%, 80%, 88% { transform: translateX(-6px); } }
+@keyframes sc-zou-nip-r { 0%, 60%, 76%, 84%, 92%, 100% { transform: none; } 68%, 72%, 80%, 88% { transform: translateX(6px); } }
+.sc-zou.is-cache .sc-zou-rock, .sc-zou.is-cache .sc-zou-bumps { opacity: 1; }
+.sc-zou.is-cache .sc-zou-inside { opacity: 0.28; }
+.sc-zou.is-cache .sc-zou-skin { animation: sc-zou-blend 8s ease-in-out infinite; }
+@keyframes sc-zou-blend { 0%, 12%, 100% { fill: #b8663f; } 26%, 88% { fill: #8c8a5c; } }
+.sc-zou.is-cache .sc-zou-spot { animation: sc-zou-blot 8s ease-in-out infinite; }
+@keyframes sc-zou-blot { 0%, 12%, 100% { fill: #8f4529; } 26%, 88% { fill: #b3a878; } }
+.sc-zou.is-cache .sc-zou-bumps { animation: sc-zou-bump 8s ease-in-out infinite; }
+@keyframes sc-zou-bump { 0%, 14%, 100% { opacity: 0; } 28%, 86% { opacity: 1; } }
+/* Le chasseur arrive, l'encre part, le zourite file, corps en avant : une horloge de 6 s, comme le poisson type. */
+.sc-zou.is-encre .sc-zou-hunter { animation: sc-zou-hunt 6s ease-in-out infinite; }
+@keyframes sc-zou-hunt { 0% { transform: translateX(-200px); opacity: 0; } 30%, 46% { transform: translateX(130px); opacity: 0.95; } 66% { transform: translateX(300px); opacity: 0.95; } 86%, 100% { transform: translateX(-260px); opacity: 0; } }
+.sc-zou.is-encre .sc-zou-ink circle { transform-box: fill-box; transform-origin: 100% 50%; animation: sc-zou-squirt 6s ease-out infinite var(--d); }
+@keyframes sc-zou-squirt { 0%, 34% { transform: scale(0.1); opacity: 0; } 38% { opacity: 0.95; } 50%, 66% { transform: scale(1.35); opacity: 0.9; } 88%, 100% { transform: scale(1.8); opacity: 0; } }
+.sc-zou.is-encre .sc-zou-body { animation: sc-zou-jet 6s ease-in infinite; }
+@keyframes sc-zou-jet { 0%, 40% { transform: none; opacity: 1; } 58% { transform: translate(860px, -120px); opacity: 1; } 59%, 90% { transform: translate(860px, -120px); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-zou.is-encre ~ .sc-spot { animation: sc-zou-hide 6s linear infinite; }
+@keyframes sc-zou-hide { 0%, 38% { opacity: 1; } 42%, 91% { opacity: 0; } 100% { opacity: 1; } }
+
+/* Tortues marines */
+.sc-tur-sky, .sc-tur-cave, .sc-tur-lid, .sc-tur-bite, .sc-tur-puff circle, .sc-tur-tear { opacity: 0; }
+.sc-tur-cave, .sc-tur-lid { transition: opacity 0.9s; }
+.sc-tur-flip { transform-origin: 262px 376px; animation: sc-tur-flap 2.6s ease-in-out infinite alternate; }
+.sc-tur-far { transform-origin: 270px 380px; animation: sc-tur-flap 2.6s ease-in-out infinite alternate-reverse; }
+@keyframes sc-tur-flap { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.sc-tur-rear { transform-origin: 480px 382px; animation: sc-tur-flap 3.4s ease-in-out infinite alternate; }
+.sc-tur-head { transform-origin: 236px 330px; }
+.sc-tur-jaw { transform-box: fill-box; transform-origin: 100% 0; }
+.sc-tur-lung { transform-origin: 350px 290px; }
+.sc-tur.is-mange .sc-tur-head { animation: sc-tur-dip 7s ease-in-out infinite; }
+@keyframes sc-tur-dip { 0%, 34%, 100% { transform: none; } 10%, 22% { transform: rotate(-19deg); } }
+.sc-tur.is-mange .sc-tur-jaw { animation: sc-tur-snap 7s linear infinite; }
+@keyframes sc-tur-snap { 0%, 4%, 16%, 24%, 100% { transform: none; } 9%, 13%, 20% { transform: rotate(-20deg); } }
+.sc-tur.is-mange .sc-tur-bite { animation: sc-tur-swallow 7s linear infinite; }
+@keyframes sc-tur-swallow { 0%, 20% { transform: translate(62px, 384px); opacity: 0; } 22% { transform: translate(62px, 382px); opacity: 1; } 34% { transform: translate(74px, 316px); opacity: 1; } 50% { transform: translate(150px, 311px) scale(0.8); } 66% { transform: translate(270px, 343px) scale(0.75); } 78% { transform: translate(350px, 344px) scale(0.75); opacity: 1; } 90%, 100% { transform: translate(376px, 348px) scale(0.4); opacity: 0; } }
+.sc-tur.is-respire .sc-tur-sky { opacity: 1; animation: sc-tur-surface 9s ease-in-out infinite; }
+@keyframes sc-tur-surface { 0%, 100% { transform: translateY(-420px); } 26%, 68% { transform: none; } 36%, 54% { transform: translateY(5px); } 92% { transform: translateY(-420px); } }
+.sc-tur.is-respire .sc-tur-floor { animation: sc-tur-deep 9s ease-in-out infinite; }
+@keyframes sc-tur-deep { 0%, 92%, 100% { transform: none; } 26%, 68% { transform: translateY(260px); } }
+.sc-tur.is-respire .sc-tur-lung { animation: sc-tur-fill 9s ease-in-out infinite; }
+@keyframes sc-tur-fill { 0%, 24%, 100% { transform: scale(0.86); } 36% { transform: scale(0.7); } 54%, 72% { transform: scale(1.04); } }
+.sc-tur.is-respire .sc-tur-puff circle { animation: sc-tur-blow 9s ease-out infinite; }
+@keyframes sc-tur-blow { 0%, 26% { transform: none; opacity: 0; } 30% { opacity: 0.95; } 40%, 100% { transform: translate(-30px, -34px); opacity: 0; } }
+.sc-tur.is-respire .sc-tur-tear { animation: sc-tur-cry 9s ease-in infinite; }
+@keyframes sc-tur-cry { 0%, 34% { transform: none; opacity: 0; } 40%, 50% { transform: none; opacity: 1; } 64%, 100% { transform: translateY(40px); opacity: 0; } }
+.sc-tur.is-dort .sc-tur-cave, .sc-tur.is-dort .sc-tur-lid { opacity: 1; }
+.sc-tur.is-dort .sc-tur-flip, .sc-tur.is-dort .sc-tur-far, .sc-tur.is-dort .sc-tur-rear { animation: none; }
+.sc-tur.is-dort .sc-tur-lung { transform: scale(0.92); }
+
+/* Étoiles de mer */
+.sc-star-food, .sc-star-out, .sc-star-new, .sc-star-shrimp { opacity: 0; }
+.sc-star-foot { transform-box: fill-box; transform-origin: 50% 50%; }
+.sc-star.is-marche .sc-star-foot { animation: sc-star-step 1.5s ease-in-out infinite alternate var(--d); }
+@keyframes sc-star-step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.sc-star.is-marche .sc-star-floor { animation: sc-star-glide 24s linear infinite; }
+@keyframes sc-star-glide { to { transform: translate(-240px, 0); } }
+/* On voit à travers l'étoile : l'estomac sort, se pose, puis rentre. */
+.sc-star.is-estomac .sc-star-food { opacity: 1; }
+.sc-star.is-estomac .sc-star-body { animation: sc-star-clear 8s ease-in-out infinite; }
+@keyframes sc-star-clear { 0%, 8%, 88%, 100% { opacity: 1; } 20%, 76% { opacity: 0.3; } }
+.sc-star.is-estomac .sc-star-out { transform-origin: 300px 296px; animation: sc-star-evert 8s ease-in-out infinite; }
+@keyframes sc-star-evert { 0%, 18% { transform: scale(0.25); opacity: 0; } 22% { opacity: 1; } 40%, 58% { transform: scale(1.04); opacity: 1; } 74% { transform: scale(0.25); opacity: 1; } 78%, 100% { transform: scale(0.25); opacity: 0; } }
+.sc-star-eaten { opacity: 0; }
+.sc-star.is-estomac .sc-star-eaten { animation: sc-star-trace 8s linear infinite; }
+@keyframes sc-star-trace { 0%, 42% { opacity: 0; } 56%, 92% { opacity: 1; } 100% { opacity: 0; } }
+/* Le bras tombe, il repousse ; le bras tombé devient une comète. */
+.sc-star.is-bras .sc-star-new { opacity: 1; }
+.sc-star.is-bras .sc-star-lost, .sc-star.is-bras .sc-star-comet { animation: sc-star-drop 10s ease-in-out infinite; }
+@keyframes sc-star-drop { 0%, 10% { transform: none; } 24%, 94% { transform: translate(-80px, -88px); } 94% { opacity: 1; } 97% { transform: translate(-80px, -88px); opacity: 0; } 98% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sc-star-bud { transform-box: fill-box; }
+.sc-star-bud { transform-origin: 50% 100%; }
+.sc-star.is-bras .sc-star-bud { animation: sc-star-grow 10s ease-in-out infinite; }
+@keyframes sc-star-grow { 0%, 34% { transform: scale(0); opacity: 0; } 36% { opacity: 1; } 78%, 94% { transform: scale(1); opacity: 1; } 97%, 100% { transform: scale(1); opacity: 0; } }
+.sc-star.is-invitee .sc-star-shrimp { animation: sc-star-visit 9s ease-in-out infinite; }
+@keyframes sc-star-visit { 0% { transform: translate(500px, 430px) scale(-1.5, 1.5) rotate(-8deg); opacity: 0; } 8% { opacity: 1; } 34%, 52% { transform: translate(400px, 402px) scale(-1.5, 1.5) rotate(-8deg); opacity: 1; } 74%, 84% { transform: translate(326px, 396px) scale(-1.5, 1.5); opacity: 1; } 96%, 100% { transform: translate(316px, 440px) scale(-1.5, 1.5) rotate(70deg); opacity: 0; } }
+
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en-schema { grid-template: 'art' minmax(0, 1.25fr) 'side' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
