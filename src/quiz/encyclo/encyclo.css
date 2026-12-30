@@ -42,20 +42,21 @@
 .en-btn.is-main.is-known { background: #0a5d7a; box-shadow: 0 0.22em 0 #06324a; }
 .en-head .en-btn { background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; min-height: 2.7em; width: 2.7em; }
 
-/* ---------- Le récif : cinq escales côte à côte ---------- */
+/* ---------- Le récif : les pages des escales côte à côte ---------- */
 .en-view { position: relative; overflow: hidden; }
 .en-track { display: flex; height: 100%; transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1); will-change: transform; }
-.en-zone { position: relative; flex: 1; height: 100%; overflow: hidden; }
+.en-zone { position: relative; flex: 1; height: 100%; overflow: hidden; background: #0a5d7a; }
 .en-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .en-grid {
   --cols: 4;
-  position: absolute; inset: 0; padding: 0.8em 2.5em 0.4em;
+  position: absolute; inset: 0; padding: 0.8em 2.5em 3.6em;
   /* demi-colonnes : une dernière rangée incomplète reste centrée */
   display: grid; grid-template-columns: repeat(calc(var(--cols) * 2), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 0.2em 0.6em;
 }
-.en-grid.n10 { --cols: 5; }
+.en-grid.n5, .en-grid.n6 { --cols: 3; }
+.en-grid.n9, .en-grid.n10 { --cols: 5; }
 .en-grid > * { grid-column-end: span 2; }
-@media (min-aspect-ratio: 1/1) { .en-grid.n7 > :nth-child(5) { grid-column-start: 2; } }
+@media (min-aspect-ratio: 1/1) { .en-grid.n5 > :nth-child(4), .en-grid.n7 > :nth-child(5), .en-grid.n9 > :nth-child(6) { grid-column-start: 2; } }
 .en-bubble {
   container-type: size;
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0;
@@ -82,13 +83,22 @@
   background: #06324a; color: #fff; font-size: 1.1em; line-height: 1.12; text-align: center; text-wrap: balance;
 }
 
+/* Pages d'une escale : flèches et points, sous les bulles */
+.en-pager { position: absolute; left: 50%; bottom: 0.4em; z-index: 1; transform: translateX(-50%); display: flex; align-items: center; gap: 1em; color: #fff; }
+.en-pager button { display: grid; place-items: center; width: 4.4em; height: 3em; border-radius: 1em; background: #06415c; box-shadow: 0 0 0 0.12em rgb(255 255 255 / 0.55); }
+.en-pager button:active { background: #0a5d7a; }
+.en-pager button:disabled { opacity: 0.35; }
+.en-dots { display: flex; justify-content: center; gap: 0.6em; min-width: 4.8em; padding: 0.55em 0.8em; border-radius: 1em; background: #06415c; }
+.en-dots i { width: 0.8em; height: 0.8em; border-radius: 50%; box-shadow: inset 0 0 0 0.14em #fff; }
+.en-dots .is-on { background: #fbd679; box-shadow: none; }
+
 /* ---------- Navigation basse ---------- */
-.en-nav { display: grid; grid-template-columns: 0.8fr repeat(5, 1fr); gap: 0.5em; padding: 0.6em 1em 0.7em; background: #06415c; color: #fff; }
+.en-nav { display: grid; grid-template-columns: 0.85fr repeat(7, 1fr); gap: 0.45em; padding: 0.6em 1em 0.7em; background: #06415c; color: #fff; }
 .en-nav button {
   display: flex; align-items: center; justify-content: center; gap: 0.5em; min-width: 0; min-height: 3.6em; border-radius: 1em;
-  background: rgb(255 255 255 / 0.12); font-size: 1.1em;
+  background: rgb(255 255 255 / 0.12); font-size: 1.1em; line-height: 1.1; text-align: left;
 }
-.en-nav small { font-size: 0.8em; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.en-nav small { display: block; font-size: 0.75em; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .en-nav .is-on { background: #fbd679; color: #06324a; }
 .en-nav button:active { filter: brightness(1.15); }
 
@@ -137,6 +147,10 @@
 .en-bar { grid-area: bar; display: flex; gap: 0.7em; padding: 0.7em 1em 0.8em; background: #06415c; font-size: 1.1em; }
 .en-bar .is-main { margin-left: auto; min-width: 14em; }
 
+.en-sign.is-danger { background: #b3261e; color: #fff; }
+.en-panel > .is-danger { font-size: 1.3em; }
+.en-credit { margin-top: auto; font-size: 0.85em; color: #46606e; }
+
 /* ---------- Défi ---------- */
 .en-quiz-wrap { position: absolute; inset: 0; z-index: 3; }
 .en-quiz-wrap[hidden] { display: none; }
@@ -175,11 +189,11 @@
 /* ---------- Portrait : tablette debout et téléphone ---------- */
 @media (max-aspect-ratio: 1/1) {
   .en { --u: clamp(13.5px, min(2.3vw, 1.75vh), 24px); }
-  .en-grid, .en-grid.n10 { --cols: 3; padding-inline: 0.8em; }
+  .en-grid, .en-grid.n5, .en-grid.n6, .en-grid.n9, .en-grid.n10 { --cols: 3; padding-inline: 0.8em; }
   .en-grid.n10 > :nth-child(10), .en-grid.n7 > :nth-child(7) { grid-column-start: 3; }
-  .en-grid.n8 > :nth-child(7) { grid-column-start: 2; }
+  .en-grid.n5 > :nth-child(4), .en-grid.n8 > :nth-child(7) { grid-column-start: 2; }
   .en-bubble-name { font-size: 1em; }
-  .en-nav button { flex-direction: column; gap: 0.1em; font-size: 0.95em; }
+  .en-nav button { flex-direction: column; gap: 0.1em; font-size: 0.95em; text-align: center; }
   .en-sheet { grid-template: 'photo' minmax(0, 0.62fr) 'text' minmax(0, 1fr) 'bar' auto / minmax(0, 1fr); }
   .en-sheet-text { padding: 1em 1.1em 0; gap: 0.7em; }
   .en-name h3 { font-size: 1.8em; }
@@ -191,7 +205,8 @@
   .en-title p, .en-nav small, .en-head .is-icon { display: none; }
   .en-title h2 { font-size: 1.35em; }
   .en-nav button { font-size: 0.86em; }
-  .en-nav { gap: 0.3em; padding-inline: 0.4em; }
+  .en-nav { grid-template-columns: repeat(4, 1fr); gap: 0.3em; padding-inline: 0.4em; }
+  .en-nav button { flex-direction: row; gap: 0.35em; min-height: 2.9em; }
   .en-tabs svg:not(.en-scene) { display: none; }
   .en-tabs button { min-height: 3.6em; font-size: 0.95em; }
   .en-bar { gap: 0.4em; padding-inline: 0.5em; font-size: 1em; }
@@ -207,7 +222,14 @@
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .en { --u: 12.5px; }
   .en-title p { display: none; }
-  .en-grid { --cols: 4; }
+  .en-grid, .en-grid.n6 { --cols: 4; padding-bottom: 0.3em; }
+  .en-grid.n5, .en-grid.n9, .en-grid.n10 { --cols: 5; }
+  .en-grid.n5 > *, .en-grid.n6 > * { grid-column-start: auto !important; }
+  .en-pager { left: 0; right: 0; top: 0; bottom: 0; transform: none; justify-content: space-between; pointer-events: none; }
+  .en-pager button { width: 2.6em; height: 4.4em; pointer-events: auto; }
+  .en-dots { display: none; }
+  .en-nav button { min-height: 2.8em; }
+  .en-nav button > svg:not(.en-scene) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .en *, .en { animation: none !important; transition: none !important; }

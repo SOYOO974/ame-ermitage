@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, Fish, Hand, HeartPulse, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Fish, Gem, Hand, HeartPulse, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
-import { SUBJECT_BY_ID } from '../questions';
 import { TimerPill } from '../PlayTimer';
-import { ARTICLE_COUNT, ARTICLES, KIND_LABEL, linksOf, zoneOf, ZONES, type Tab, type ZoneId } from './articles';
+import { ARTICLES, infoOf, KIND_LABEL, linksOf, type Tab } from './articles';
 import { Challenge } from './Challenge';
 import { Loupe } from './Loupe';
 import { Scene } from './Scene';
 import { slop, tap } from './tap';
+import { ARTICLE_COUNT, firstPage, pageOf, PAGES, zoneOf, ZONES, type ZoneId } from './zones';
 
-const ZONE_ICON: Record<ZoneId, LucideIcon> = { jardin: TreePalm, herbier: Sprout, corail: Shell, habitants: Fish, alerte: TriangleAlert };
+const ZONE_ICON: Record<ZoneId, LucideIcon> = { jardin: TreePalm, herbier: Sprout, corail: Shell, habitants: Fish, tresors: Gem, large: Waves, alerte: TriangleAlert };
 const mini = (id: string) => `/images/reef-check/mini/${id}.webp`;
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
@@ -31,7 +31,8 @@ interface Props {
 export default function Encyclopedia({ mastered, remainingMs, onMastered, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const [zone, setZone] = useState(0);
+  const [page, setPage] = useState(0);
+  const zone = PAGES[page].zone;
   /** Fiches ouvertes l'une depuis l'autre : « Revenir » remonte la piste. */
   const [trail, setTrail] = useState<string[]>([]);
   const openId = trail[trail.length - 1] ?? null;
@@ -55,21 +56,26 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setTrail((t) => (t.length ? t.slice(0, -1) : t));
-      if (!openId && e.key === 'ArrowRight') setZone((z) => Math.min(z + 1, ZONES.length - 1));
-      if (!openId && e.key === 'ArrowLeft') setZone((z) => Math.max(z - 1, 0));
+      if (!openId && e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, PAGES.length - 1));
+      if (!openId && e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [openId]);
 
-  // Glisser d'une escale à l'autre : le décor suit le doigt (écrit directement dans le style, sans re-rendu).
+  // Glisser d'une page à l'autre : le décor suit le doigt (écrit directement dans le style, sans re-rendu).
   const drag = useRef<{ id: number; x: number; dx: number } | null>(null);
   const place = (dx: number, animate: boolean) => {
     if (!track.current) return;
     track.current.style.transition = animate ? '' : 'none';
-    track.current.style.transform = `translate3d(calc(${(-zone * 100) / ZONES.length}% + ${dx}px), 0, 0)`;
+    track.current.style.transform = `translate3d(calc(${(-page * 100) / PAGES.length}% + ${dx}px), 0, 0)`;
   };
-  useEffect(() => place(0, true));
+  // Page voisine : le décor glisse. Plus loin (menu du bas) : on y arrive d'un coup, sans faire défiler tout le récif.
+  const shown = useRef(0);
+  useEffect(() => {
+    place(0, Math.abs(page - shown.current) <= 1);
+    shown.current = page;
+  });
   const onDown = (e: PointerEvent) => {
     if (!drag.current && e.button === 0) drag.current = { id: e.pointerId, x: e.clientX, dx: 0 };
   };
@@ -81,7 +87,7 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
       if (Math.abs(dx) < slop()) return;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    const edge = (zone === 0 && dx > 0) || (zone === ZONES.length - 1 && dx < 0);
+    const edge = (page === 0 && dx > 0) || (page === PAGES.length - 1 && dx < 0);
     d.dx = edge ? dx * 0.25 : dx;
     place(d.dx, false);
   };
@@ -91,9 +97,9 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
     drag.current = null;
     if (!d.dx) return;
     const step = Math.abs(d.dx) > window.innerWidth * 0.12 ? -Math.sign(d.dx) : 0;
-    const next = Math.min(Math.max(zone + step, 0), ZONES.length - 1);
-    if (next === zone) place(0, true);
-    else setZone(next);
+    const next = Math.min(Math.max(page + step, 0), PAGES.length - 1);
+    if (next === page) place(0, true);
+    else setPage(next);
   };
 
   const canFull = typeof document !== 'undefined' && document.fullscreenEnabled;
@@ -125,14 +131,15 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
       </header>
 
       <div className="en-view" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div ref={track} className="en-track" style={{ width: `${ZONES.length * 100}%` }}>
-          {ZONES.map((z, zi) => (
-            <section key={z.id} className="en-zone" aria-hidden={zi !== zone} inert={zi !== zone}>
-              <Scene zone={z.id} />
-              {/* Seules l'escale affichée et ses voisines chargent leurs photos. */}
-              {Math.abs(zi - zone) <= 1 && (
-                <div className={`en-grid n${z.articles.length}`}>
-                  {z.articles.map((id, i) => {
+        <div ref={track} className="en-track" style={{ width: `${PAGES.length * 100}%` }}>
+          {PAGES.map((p, pi) => (
+            <section key={pi} className="en-zone" aria-hidden={pi !== page} inert={pi !== page}>
+              {/* Seules la page affichée et ses voisines existent vraiment : décor et photos. */}
+              {Math.abs(pi - page) <= 1 && (
+                <>
+                <Scene zone={ZONES[p.zone].id} />
+                <div className={`en-grid n${p.articles.length}`}>
+                  {p.articles.map((id, i) => {
                     const known = mastered.includes(id);
                     return (
                       <button key={id} type="button" className={`en-bubble${known ? ' is-known' : ''}`} style={{ animationDelay: `${-i * 0.9}s` }} {...tap(() => setTrail([id]))}>
@@ -145,16 +152,30 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
                           )}
                         </span>
                         <span className="en-bubble-name">
-                          {SUBJECT_BY_ID[id].name}
+                          {infoOf(id).name}
                           {known && <span className="sr-only"> (fiche maîtrisée)</span>}
                         </span>
                       </button>
                     );
                   })}
                 </div>
+                </>
               )}
             </section>
           ))}
+        </div>
+        <div className="en-pager" onPointerDown={(e) => e.stopPropagation()}>
+          <button type="button" aria-label="Page précédente" disabled={page === 0} {...tap(() => setPage((p) => Math.max(p - 1, 0)))}>
+            <ChevronLeft strokeWidth={3} aria-hidden="true" />
+          </button>
+          <span className="en-dots" role="img" aria-label={`Page ${PAGES[page].part + 1} sur ${PAGES[page].parts}`}>
+            {Array.from({ length: PAGES[page].parts }, (_, i) => (
+              <i key={i} className={i === PAGES[page].part ? 'is-on' : ''} />
+            ))}
+          </span>
+          <button type="button" aria-label="Page suivante" disabled={page === PAGES.length - 1} {...tap(() => setPage((p) => Math.min(p + 1, PAGES.length - 1)))}>
+            <ChevronRight strokeWidth={3} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
@@ -167,12 +188,14 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           const Icon = ZONE_ICON[z.id];
           const got = z.articles.filter((id) => mastered.includes(id)).length;
           return (
-            <button key={z.id} type="button" className={i === zone ? 'is-on' : ''} aria-current={i === zone} {...tap(() => setZone(i))}>
+            <button key={z.id} type="button" className={i === zone ? 'is-on' : ''} aria-current={i === zone} {...tap(() => setPage(firstPage(i)))}>
               <Icon aria-hidden="true" />
-              <span>{z.short}</span>
-              <small>
-                {got}/{z.articles.length}
-              </small>
+              <span>
+                {z.short}
+                <small>
+                  {got}/{z.articles.length}
+                </small>
+              </span>
             </button>
           );
         })}
@@ -187,7 +210,7 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           onMastered={() => onMastered(openId)}
           onBack={() => setTrail((t) => t.slice(0, -1))}
           onClose={() => {
-            setZone(zoneOf(openId));
+            setPage(pageOf(openId));
             setTrail([]);
           }}
           onOpen={(id) => setTrail((t) => [...t, id])}
@@ -211,24 +234,33 @@ interface SheetProps {
 
 function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, onSwap }: SheetProps) {
   const article = ARTICLES[id];
-  const subject = SUBJECT_BY_ID[id];
+  const info = infoOf(id);
   const [tab, setTab] = useState<Tab>('portrait');
   const [quiz, setQuiz] = useState<'non' | 'oui' | 'relit'>('non');
-  const links = linksOf(id);
+  // Six liens au plus : tout tient à l'écran sans faire défiler.
+  const links = linksOf(id).slice(0, 6);
   const tabs = TABS.filter((t) => t.id !== 'sante' || article.good || article.bad);
   const list = ZONES[zoneOf(id)].articles;
   const at = list.indexOf(id);
+  const danger = article.danger && (
+    <p className="en-sign is-danger">
+      <TriangleAlert strokeWidth={2.4} aria-hidden="true" />
+      <span>
+        <b>Attention.</b> {article.danger}
+      </span>
+    </p>
+  );
 
   return (
     <div className="en-sheet">
       <div className="en-sheet-photo">
-        <Loupe src={subject.image!} alt={subject.name} />
+        <Loupe src={info.image} alt={info.name} />
       </div>
 
       <div className="en-sheet-text">
         <div className="en-name">
-          <h3>{subject.name}</h3>
-          {subject.scientific && <em>{subject.scientific}</em>}
+          <h3>{info.name}</h3>
+          {info.scientific && <em>{info.scientific}</em>}
         </div>
         <div className="en-tabs" role="tablist">
           {tabs.map(({ id: t, label, icon: Icon }) => (
@@ -256,7 +288,9 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
                   </li>
                 )}
               </ul>
+              {danger}
               <p>{article.portrait}</p>
+              {info.credit && <small className="en-credit">Photo : {info.credit}, recadrée</small>}
             </>
           )}
           {tab === 'role' && <p>{article.role}</p>}
@@ -281,10 +315,13 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
             </>
           )}
           {tab === 'geste' && (
-            <p className="en-sign is-act">
-              <Hand strokeWidth={2.2} aria-hidden="true" />
-              <span>{article.gesture}</span>
-            </p>
+            <>
+              <p className="en-sign is-act">
+                <Hand strokeWidth={2.2} aria-hidden="true" />
+                <span>{article.gesture}</span>
+              </p>
+              {danger}
+            </>
           )}
           {tab === 'role' && links.length > 0 && (
             <div className="en-links">
@@ -293,7 +330,7 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
                   <img src={mini(l.to)} alt="" draggable={false} />
                   <span>
                     <small>{l.label}</small>
-                    {SUBJECT_BY_ID[l.to].name}
+                    {infoOf(l.to).name}
                   </span>
                 </button>
               ))}

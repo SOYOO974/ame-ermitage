@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { BookOpen, Check, Gift, RotateCcw, X } from 'lucide-react';
 import { XP_ARTICLE_MASTERED } from '../config';
-import { articleBankQuestions, shuffle, SUBJECT_BY_ID } from '../questions';
-import { ARTICLES, KIND_LABEL, type Tab } from './articles';
+import { articleBankQuestions, shuffle } from '../questions';
+import { ARTICLES, infoOf, KIND_LABEL, type Tab } from './articles';
 import { tap } from './tap';
 
 interface Item {
@@ -112,7 +112,7 @@ export function Challenge({ id, mastered, onMastered, onReread, onClose }: Props
       <p className="en-quiz-prompt">
         <small>
           <img src={`/images/reef-check/mini/${id}.webp`} alt="" draggable={false} />
-          {SUBJECT_BY_ID[id].name}
+          {infoOf(id).name}
         </small>
         {current.prompt.replace(/ ([?!:;…])/g, '\u00a0$1')}
       </p>

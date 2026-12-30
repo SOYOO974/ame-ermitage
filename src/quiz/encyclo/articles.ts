@@ -1,7 +1,9 @@
-// Encyclopédie du lagon : une fiche par sujet du quiz (même identifiant, même photo).
+// Encyclopédie du lagon : une fiche par sujet du quiz (même identifiant, même photo), plus les espèces de articles-plus.ts.
 // Les faits viennent de data/ecole/cartes-reef-check.json et des explications du quiz. Les « gestes » sont rédigés
 // pour l'encyclopédie. Ensemble à faire relire par la RNMR avant diffusion large.
-// Ajouter une fiche : une entrée dans ARTICLES (avec 2 questions dont la réponse se lit sur la fiche) et sa place dans ZONES.
+// Ajouter une fiche : une entrée dans ARTICLES (avec 2 questions dont la réponse se lit sur la fiche) et sa place dans zones.ts.
+import { SUBJECT_BY_ID } from '../questions';
+import { EXTRA } from './articles-plus';
 
 export type Tab = 'portrait' | 'role' | 'sante' | 'geste';
 export type Kind = 'animal' | 'plante' | 'algue' | 'inerte';
@@ -24,56 +26,10 @@ export interface Article {
   good?: string;
   bad?: string;
   gesture: string;
+  /** Danger pour l'élève (piqûre, brûlure…) : affiché en rouge sur le portrait et sur le geste. */
+  danger?: string;
   questions: [ArticleQuestion, ArticleQuestion];
 }
-
-export type ZoneId = 'jardin' | 'herbier' | 'corail' | 'habitants' | 'alerte';
-export interface Zone {
-  id: ZoneId;
-  title: string;
-  short: string;
-  text: string;
-  articles: string[];
-}
-
-/** Les cinq escales, de la plage vers le récif. */
-export const ZONES: Zone[] = [
-  {
-    id: 'jardin',
-    title: 'Le jardin de la plage',
-    short: 'Plage',
-    text: 'Ces plantes retiennent le sable et protègent le lagon.',
-    articles: ['raisin-bord-de-mer', 'patate-a-durand', 'porcher', 'liane-cochon', 'veloutier-bord-de-mer', 'filao', 'pourpier-bord-de-mer', 'bernard-l-ermite'],
-  },
-  {
-    id: 'herbier',
-    title: 'Le sable et l’herbier',
-    short: 'Herbier',
-    text: 'Ici, l’eau est calme et peu profonde.',
-    articles: ['herbier-marin', 'tortue-verte', 'sable', 'holothurie-concombre-de-mer', 'raie-fouet', 'raie-aigle-tachetee', 'baliste-picasso', 'vase'],
-  },
-  {
-    id: 'corail',
-    title: 'Le jardin de corail',
-    short: 'Coraux',
-    text: 'Ils ressemblent à des rochers ou à des plantes, mais ce sont des animaux.',
-    articles: ['corail-dur-acropora', 'corail-dur-acropora-tabulaire', 'corail-dur-cerveau', 'corail-dur-porites', 'corail-mou', 'eponge', 'eponge-dysidea', 'benitier'],
-  },
-  {
-    id: 'habitants',
-    title: 'Les habitants du récif',
-    short: 'Habitants',
-    text: 'Chacun a son métier : jardinier, chasseur, fabricant de sable…',
-    articles: ['poisson-perroquet', 'chirurgien-bagnard', 'poisson-papillon', 'idole-des-maures', 'poisson-clown', 'demoiselle-a-trois-bandes', 'demoiselle-bleue-verte', 'murene-etoilee', 'merou-tapis', 'tortue-imbriquee'],
-  },
-  {
-    id: 'alerte',
-    title: 'Les signaux d’alerte',
-    short: 'Alerte',
-    text: 'Quand ils sont trop nombreux, le récif demande de l’aide.',
-    articles: ['corail-recemment-mort', 'debris-coralliens', 'algues-sur-coraux-morts', 'macroalgues-molles', 'demoiselle-noire-gregoire', 'acanthaster-couronne-epines', 'oursin-diademe'],
-  },
-];
 
 export const KIND_LABEL: Record<Kind, string> = {
   animal: 'Un animal',
@@ -83,7 +39,7 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 
 // Liens entre fiches : [départ, verbe, arrivée]. Le lien inverse est calculé.
-type Verb = 'mange' | 'abri' | 'vit' | 'retient' | 'gene' | 'abime' | 'devient' | 'remplace';
+type Verb = 'mange' | 'abri' | 'vit' | 'retient' | 'gene' | 'abime' | 'devient' | 'remplace' | 'nettoie' | 'protege' | 'suit';
 const VERBS: Record<Verb, [string, string]> = {
   mange: ['Mange', 'Nourrit'],
   abri: ['S’abrite dans', 'Sert d’abri à'],
@@ -93,6 +49,9 @@ const VERBS: Record<Verb, [string, string]> = {
   abime: ['Peut étouffer', 'Peut être étouffé par'],
   devient: ['Peut devenir', 'Avant, c’était'],
   remplace: ['Peut prendre la place de', 'Peut perdre sa place face à'],
+  nettoie: ['Nettoie', 'Se fait nettoyer par'],
+  protege: ['Protège', 'Protégé par'],
+  suit: ['Suit parfois', 'Suivi parfois par'],
 };
 const LINKS: [string, Verb, string][] = [
   ['tortue-verte', 'mange', 'herbier-marin'],
@@ -125,6 +84,40 @@ const LINKS: [string, Verb, string][] = [
   ['corail-recemment-mort', 'devient', 'debris-coralliens'],
   ['corail-mou', 'remplace', 'corail-dur-acropora'],
   ['eponge', 'remplace', 'corail-dur-porites'],
+  // Espèces ajoutées (articles-plus.ts)
+  ['crabe-fantome', 'vit', 'sable'],
+  ['heron-strie', 'mange', 'crabe-de-rocher'],
+  ['synapte', 'vit', 'herbier-marin'],
+  ['hippocampe', 'abri', 'herbier-marin'],
+  ['oursin-blanc', 'mange', 'herbier-marin'],
+  ['grande-nacre', 'vit', 'sable'],
+  ['grondin-volant', 'vit', 'sable'],
+  ['rouget-barbet', 'vit', 'sable'],
+  ['poisson-lezard', 'vit', 'sable'],
+  ['etoile-coussin', 'mange', 'corail-chou-fleur'],
+  ['crabe-corail', 'protege', 'corail-chou-fleur'],
+  ['poisson-clown', 'abri', 'anemone'],
+  ['crabe-porcelaine', 'abri', 'anemone'],
+  ['ver-sapin', 'vit', 'corail-dur-porites'],
+  ['halimeda', 'devient', 'sable'],
+  ['turbinaria', 'remplace', 'corail-dur-acropora'],
+  ['nason-licorne', 'mange', 'turbinaria'],
+  ['chirurgien-voile', 'mange', 'algues-sur-coraux-morts'],
+  ['oursin-perforant', 'mange', 'algues-sur-coraux-morts'],
+  ['oursin-crayon', 'mange', 'algues-sur-coraux-morts'],
+  ['poisson-ange-empereur', 'mange', 'eponge'],
+  ['nudibranche', 'mange', 'eponge'],
+  ['lievre-de-mer', 'mange', 'macroalgues-molles'],
+  ['poisson-porc-epic', 'mange', 'oursin-perforant'],
+  ['langouste', 'mange', 'oursin-perforant'],
+  ['triton', 'mange', 'acanthaster-couronne-epines'],
+  ['murene-javanaise', 'mange', 'zourite'],
+  ['labre-nettoyeur', 'nettoie', 'murene-javanaise'],
+  ['labre-nettoyeur', 'nettoie', 'merou-tapis'],
+  ['crevette-boxeuse', 'nettoie', 'murene-etoilee'],
+  ['carangue-bleue', 'suit', 'rouget-barbet'],
+  ['carangue-bleue', 'suit', 'murene-javanaise'],
+  ['poisson-soldat', 'abri', 'corail-dur-acropora-tabulaire'],
 ];
 
 export interface ArticleLink {
@@ -139,7 +132,7 @@ export function linksOf(id: string): ArticleLink[] {
   });
 }
 
-export const ARTICLES: Record<string, Article> = {
+const QUIZ_ARTICLES: Record<string, Article> = {
   // ---------- Le jardin de la plage ----------
   'raisin-bord-de-mer': {
     kind: 'plante',
@@ -662,5 +655,12 @@ export const ARTICLES: Record<string, Article> = {
   },
 };
 
-export const ARTICLE_COUNT = ZONES.reduce((n, z) => n + z.articles.length, 0);
-export const zoneOf = (id: string): number => ZONES.findIndex((z) => z.articles.includes(id));
+export const ARTICLES: Record<string, Article> = { ...QUIZ_ARTICLES, ...EXTRA };
+
+/** Nom, nom scientifique, photo et crédit d'une fiche, qu'elle vienne du quiz ou des espèces ajoutées. */
+export function infoOf(id: string): { name: string; scientific?: string | null; image: string; credit?: string } {
+  const extra = EXTRA[id];
+  if (extra) return { name: extra.name, scientific: extra.scientific, image: `/images/reef-check/${id}.webp`, credit: extra.credit };
+  const subject = SUBJECT_BY_ID[id];
+  return { name: subject.name, scientific: subject.scientific, image: subject.image! };
+}

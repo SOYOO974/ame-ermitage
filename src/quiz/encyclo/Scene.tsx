@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ZoneId } from './articles';
+import type { ZoneId } from './zones';
 
 // Décors dessinés par le code : légers, nets sur un très grand écran, sans image à charger.
 const Rays = () => (
@@ -77,6 +77,34 @@ const SCENES: Record<ZoneId, { sky: [string, string]; draw: ReactNode }> = {
             <path key={i} transform={`translate(${380 + i * 42} ${70 + ((i * 29) % 52)})`} d="M0 0q12-9 24 0q-12 9-24 0zM1 0l-9-6v12z" />
           ))}
         </g>
+      </>
+    ),
+  },
+  tresors: {
+    sky: ['#1a7f9c', '#0a3550'],
+    draw: (
+      <>
+        <path d="M0 0h1000v70q-120 70-260 26T500 92 250 84 0 120z" fill="#082b40" />
+        <path d="M0 0v600h90q50-120 6-230T70 150 120 0zM1000 0v600h-90q-60-130-10-250t10-220-40-130z" fill="#0b4058" />
+        <path d="M0 520q240-60 500-14t500-16v110H0z" fill="#d9bf8c" />
+        <path d="M190 600q0-62 74-62t76 62zM660 600q0-80 96-80t92 80z" fill="#0b4058" />
+        <Coral x={60} s={0.9} c="#e0719a" />
+        <Coral x={945} s={1.05} c="#f5b83d" />
+      </>
+    ),
+  },
+  large: {
+    sky: ['#8fd3ec', '#e4f6f7'],
+    draw: (
+      <>
+        <circle cx="140" cy="90" r="42" fill="#fbd679" />
+        <g fill="#fff" opacity="0.85">
+          <path d="M640 110q6-34 44-30 18-36 58-20 34-10 40 26 40-2 38 24zM330 70q4-22 30-20 14-22 40-10 24-4 26 16 24 0 22 14z" />
+        </g>
+        <path d="M0 260h1000v340H0z" fill="#12789a" />
+        <path d="M0 268q83-22 167 0t167 0 166 0 167 0 167 0 166 0v70H0z" fill="#2f9dba" />
+        <path d="M0 380q125-26 250 0t250 0 250 0 250 0v220H0z" fill="#0d5f80" />
+        <path d="M0 490q125-24 250 0t250 0 250 0 250 0v110H0z" fill="#083f5a" />
       </>
     ),
   },

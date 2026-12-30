@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { BookOpen, Check, Flame, Gamepad2, HelpCircle, Lightbulb, Lock, Play, X } from 'lucide-react';
 import { cardThreshold, XP_ARTICLE_MASTERED, XP_FLAT, XP_PER_GAME_STAR, XP_STREAK, XP_WHO } from './config';
-import { ARTICLE_COUNT } from './encyclo/articles';
+import { ARTICLE_COUNT } from './encyclo/zones';
 import { XpGauge } from './LagoonRoute';
 import { CardBack } from './PokemonCard';
 import { StarIcon } from './icons';
