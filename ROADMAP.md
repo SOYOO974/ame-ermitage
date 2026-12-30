@@ -33,5 +33,5 @@
 - [ ] **Évolutions « La Crue de la Ravine »** : canicule marine à la vague 3 (blanchissement), carte piège « tuyau géant vers le large », niveau « le récif d'aujourd'hui » démarrant déjà abîmé
 - [ ] **Évolutions « La Grande Course du Lagon » (uniquement sur demande)** : musique de fond, récompenses cosmétiques à débloquer (couleurs de bolide), investigation éventuelle du signalement clavier flèches sur ordinateur
 - [ ] **Comptes légers élèves (`code classe + pseudo + PIN 4 chiffres`)** : sauvegarde multi-appareils dans Neon sans e-mail ni donnée personnelle + suivi par classe
-- [ ] **Mode Encyclopédie** : articles courts issus des fiches Reef Check (+50 XP par fiche maîtrisée, `XP_ARTICLE_MASTERED` déjà prêt)
+- [x] **Mode Encyclopédie, V1 (30/12/2026, branche `encyclopedie`)** : 41 fiches tactiles, loupe, liens entre espèces, défi de 3 questions (+50 XP). Reste : relecture RNMR des textes, essai sur le grand écran de la classe
 - [ ] **Renouvellement annuel domaine `gardiensdulagon.re`** : anticiper le renouvellement avant novembre 2027 (QR codes imprimés dans les cahiers)

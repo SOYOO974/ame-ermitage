@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BookOpen, Check, Flame, Gamepad2, HelpCircle, Lightbulb, Lock, Play, X } from 'lucide-react';
 import { cardThreshold, XP_ARTICLE_MASTERED, XP_FLAT, XP_PER_GAME_STAR, XP_STREAK, XP_WHO } from './config';
+import { ARTICLE_COUNT } from './encyclo/articles';
 import { XpGauge } from './LagoonRoute';
 import { CardBack } from './PokemonCard';
 import { StarIcon } from './icons';
@@ -24,7 +25,9 @@ interface Props {
   answered: number;
   streak: number;
   games: XpGame[];
+  articles: number;
   onPlay: () => void;
+  onEncyclo: () => void;
   onGame: (id: string) => void;
   onClose: () => void;
 }
@@ -35,7 +38,7 @@ const MAX_STARS = 3;
  * Fenêtre ouverte en touchant le compteur d'XP de l'en-tête : où j'en suis (jauge jusqu'à la prochaine carte, prochain
  * mini-jeu), puis chaque façon de gagner des XP avec son bouton pour y aller tout de suite.
  */
-export function XpDialog({ xp, cards, good, answered, streak, games, onPlay, onGame, onClose }: Props) {
+export function XpDialog({ xp, cards, good, answered, streak, games, articles, onPlay, onEncyclo, onGame, onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -167,17 +170,20 @@ export function XpDialog({ xp, cards, good, answered, streak, games, onPlay, onG
             </li>
           ))}
 
-          <li className="xp-way is-locked">
+          <li className="xp-way">
             <span className="xp-way-icon" aria-hidden="true">
               <BookOpen className="h-5 w-5" strokeWidth={1.8} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-bold leading-snug text-ocean-900">Encyclopédie du lagon</p>
               <p className="mt-0.5 text-sm leading-snug text-ocean-700">
-                Lis un article puis réussis ses 3 questions : +{XP_ARTICLE_MASTERED} XP.
+                Lis une fiche puis réussis ses 3 questions : +{XP_ARTICLE_MASTERED} XP. {articles} sur {ARTICLE_COUNT} maîtrisée{articles > 1 ? 's' : ''}.
               </p>
             </div>
-            <span className="xp-soon">Bientôt</span>
+            <button type="button" onClick={() => go(onEncyclo)} className="xp-cta">
+              <BookOpen className="h-4 w-4" strokeWidth={2} />
+              Ouvrir
+            </button>
           </li>
         </ul>
           </section>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { cardThreshold, streakBonus, RECENT_QUESTIONS_MEMORY, RECENT_SUBJECTS_MEMORY, STORAGE_KEY, XP_PER_GAME_STAR } from './config';
+import { cardThreshold, streakBonus, RECENT_QUESTIONS_MEMORY, RECENT_SUBJECTS_MEMORY, STORAGE_KEY, XP_ARTICLE_MASTERED, XP_PER_GAME_STAR } from './config';
 import { POKEMON_CARDS } from './data.generated';
 import { isBankExhausted } from './questions';
 import type { Question } from './types';
@@ -52,9 +52,11 @@ export interface GameState {
   raceBest: number;
   /** Meilleur résultat à la crue de la ravine (0 à 3 étoiles selon le corail sauvé). */
   reefBest: number;
+  /** Fiches de l'encyclopédie maîtrisées (identifiants de sujets). */
+  articles: string[];
 }
 
-const EMPTY: GameState = { xp: 0, good: 0, answered: 0, unlocked: [], streak: 0, seen: [], recentQuestions: [], recentSubjects: [], mastered: [], history: [], turtleBest: 0, raceBest: 0, reefBest: 0 };
+const EMPTY: GameState = { xp: 0, good: 0, answered: 0, unlocked: [], streak: 0, seen: [], recentQuestions: [], recentSubjects: [], mastered: [], history: [], turtleBest: 0, raceBest: 0, reefBest: 0, articles: [] };
 
 function load(): GameState {
   try {
@@ -128,6 +130,17 @@ export function useGameState() {
     [state],
   );
 
+  /** Fiche de l'encyclopédie maîtrisée : XP une seule fois par fiche. */
+  const recordArticle = useCallback(
+    (id: string): Gain => {
+      if (state.articles.includes(id)) return { xp: 0, cards: [] };
+      const { cards, ...won } = grant(state, XP_ARTICLE_MASTERED);
+      setState({ ...state, ...won, articles: [...state.articles, id] });
+      return { xp: XP_ARTICLE_MASTERED, cards };
+    },
+    [state],
+  );
+
   // Mode démo : tout est débloqué et déjà « vu » (pas de pluie de badges « Nouveau »).
   const unlockAll = useCallback(() => setState((s) => ({ ...s, unlocked: [...UNLOCK_ORDER], seen: [...UNLOCK_ORDER], xp: Math.max(s.xp, cardThreshold(UNLOCK_ORDER.length - 1)) })), []);
   const markSeen = useCallback((id: string) => setState((s) => (s.seen.includes(id) ? s : { ...s, seen: [...s.seen, id] })), []);
@@ -141,5 +154,5 @@ export function useGameState() {
     [],
   );
 
-  return { state, recordAnswer, recordGame, unlockAll, markSeen, reset };
+  return { state, recordAnswer, recordGame, recordArticle, unlockAll, markSeen, reset };
 }

@@ -10,7 +10,8 @@ export const XP_STREAK = 10;
 export const streakBonus = (streak: number): number => (streak === 3 || (streak > 0 && streak % 5 === 0) ? XP_STREAK : 0);
 // Mini-jeux : seulement pour une étoile de record jamais obtenue (rejouer sans progresser ne rapporte rien).
 export const XP_PER_GAME_STAR = 30;
-// Encyclopédie (à venir) : article maîtrisé = 3 questions liées réussies. Lire seul ne rapporte rien.
+// Encyclopédie : fiche maîtrisée = 3 questions liées réussies, une seule fois par fiche. Lire seul ne rapporte rien.
+// Même effort qu'au quiz (3 questions = 60 XP) : les 41 fiches relèvent le plafond d'XP sans accélérer les paliers.
 export const XP_ARTICLE_MASTERED = 50;
 
 // XP cumulés pour la carte n° `index` + 1 : 45, 95, 155, 210, 275… 905 pour la 13e, 2 655 pour la 28e.

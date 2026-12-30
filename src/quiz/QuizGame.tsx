@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Check, Gamepad2, Layers, Lock, Play, RotateCcw, Settings2, Unlock, Wand2, X } from 'lucide-react';
+import { BookOpen, Check, Gamepad2, Layers, Lock, Play, RotateCcw, Settings2, Unlock, Wand2, X } from 'lucide-react';
 import './quiz.css';
 import './minigames/turtle.css';
 import { DEMO_PASSWORD, QUESTIONS_PER_NEW_GAME, RACE_GAME_UNLOCK_AT_CARDS, RACE_GAME_WAITS_FOR_QUESTIONS, REEF_GAME_UNLOCK_AT_CARDS, REEF_GAME_WAITS_FOR_QUESTIONS, TURTLE_GAME_UNLOCK_AT_CARDS } from './config';
@@ -26,6 +26,7 @@ type View = 'accueil' | 'quiz' | 'collection' | 'jeux';
 const TurtleGame = lazy(() => import('./minigames/TurtleGame'));
 const RaceGame = lazy(() => import('./minigames/RaceGame'));
 const RavineGame = lazy(() => import('./minigames/RavineGame'));
+const Encyclopedia = lazy(() => import('./encyclo/Encyclopedia'));
 
 type GameId = 'tortue' | 'course' | 'ravine';
 const GAMES: Record<GameId, { title: string; cover: string; preview: string; unlockAt: number; pitch: string; announce: string; waitsForQuestions?: boolean }> = {
@@ -391,7 +392,7 @@ const STEPS = [
 ];
 
 export default function QuizGame() {
-  const { state, recordAnswer, recordGame, unlockAll, markSeen, reset } = useGameState();
+  const { state, recordAnswer, recordGame, recordArticle, unlockAll, markSeen, reset } = useGameState();
   const playTime = usePlayTime();
   const best: Record<GameId, number> = { tortue: state.turtleBest, course: state.raceBest, ravine: state.reefBest };
   // Jeux débloqués mais pas encore réussis : ils portent la pastille « nouveau » de l'onglet Jeux.
@@ -419,6 +420,7 @@ export default function QuizGame() {
   const [demoAuthorized, setDemoAuthorized] = useState(false);
   const [timeInfoOpen, setTimeInfoOpen] = useState(false);
   const [xpInfoOpen, setXpInfoOpen] = useState(false);
+  const [encycloOpen, setEncycloOpen] = useState(false);
 
   /** Ouvre un mini-jeu, ou explique le défi des questions s'il les attend encore (sauf pour l'enseignant). */
   const requestGame = (id: GameId) => {
@@ -508,6 +510,23 @@ export default function QuizGame() {
     }
   };
 
+  /** Fiche de l'encyclopédie maîtrisée : les cartes gagnées s'ouvriront à la sortie, comme après un mini-jeu. */
+  const masterArticle = (id: string): boolean => {
+    const gain = recordArticle(id);
+    if (gain.xp) track({ kind: 'fiche', item: id, detail: SUBJECT_BY_ID[id]?.name });
+    trackCards(gain.cards);
+    if (gain.cards.length) setGameCards((c) => [...c, ...gain.cards]);
+    return gain.cards.length > 0;
+  };
+
+  const closeEncyclo = () => {
+    setEncycloOpen(false);
+    if (gameCards.length) {
+      openCards(gameCards);
+      setGameCards([]);
+    }
+  };
+
   const handleNext = () => {
     if (pendingCards.length) {
       openCards(pendingCards);
@@ -534,7 +553,7 @@ export default function QuizGame() {
   return (
     <div className="flex min-h-screen flex-col bg-sable text-ocean-900">
       <header className="sticky top-0 z-30 bg-ocean-800 text-white shadow-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <button type="button" onClick={() => setView('accueil')} className="flex items-center gap-3 text-left">
             <LagoonEmblem className="h-10 w-10 text-soleil-300" />
             {/* Téléphone, en plein quiz : l'en-tête tient sur une ligne pour laisser la place aux réponses. */}
@@ -570,6 +589,10 @@ export default function QuizGame() {
               <Gamepad2 className="h-4 w-4" strokeWidth={2} />
               <span className="hidden sm:inline">Jeux</span>
               {freshGames > 0 && <span className="new-dot" aria-label={`${freshGames} mini-jeu${freshGames > 1 ? 'x' : ''} à essayer`}>{freshGames}</span>}
+            </button>
+            <button type="button" onClick={() => setEncycloOpen(true)} className={tabClass(false)} aria-label="Encyclopédie du lagon">
+              <BookOpen className="h-4 w-4" strokeWidth={2} />
+              <span className="hidden lg:inline">Encyclopédie</span>
             </button>
             <TimerPill remainingMs={playTime.remainingMs} onOpen={() => setTimeInfoOpen(true)} />
             <button
@@ -613,6 +636,10 @@ export default function QuizGame() {
                     <button type="button" onClick={() => setView('collection')} className="hidden items-center gap-2 rounded-xl px-4 py-3 text-lg font-bold text-white ring-1 sm:inline-flex ring-white/50 transition hover:bg-white/15">
                       <Layers className="h-5 w-5" strokeWidth={1.8} />
                       Mes cartes {state.unlocked.length}/{TOTAL}
+                    </button>
+                    <button type="button" onClick={() => setEncycloOpen(true)} className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-lg font-bold text-white ring-1 ring-white/50 transition hover:bg-white/15">
+                      <BookOpen className="h-5 w-5" strokeWidth={1.8} />
+                      Encyclopédie
                     </button>
                   </div>
                 </div>
@@ -791,7 +818,9 @@ export default function QuizGame() {
           answered={state.answered}
           streak={state.streak}
           games={GAME_IDS.map((id) => ({ id, title: GAMES[id].title, cover: GAMES[id].cover, unlockAt: GAMES[id].unlockAt, best: best[id], waiting: !!GAMES[id].waitsForQuestions && !demoAuthorized }))}
+          articles={state.articles.length}
           onPlay={play}
+          onEncyclo={() => setEncycloOpen(true)}
           onGame={(id) => requestGame(id as GameId)}
           onClose={() => setXpInfoOpen(false)}
         />
@@ -808,6 +837,12 @@ export default function QuizGame() {
           ) : (
             <RaceGame best={state.raceBest} unlocked={state.unlocked} onFinish={finishGame('raceBest')} onClose={closeGame} />
           )}
+        </Suspense>
+      )}
+
+      {encycloOpen && !playTime.expired && (
+        <Suspense fallback={null}>
+          <Encyclopedia mastered={state.articles} remainingMs={playTime.remainingMs} onMastered={masterArticle} onClose={closeEncyclo} />
         </Suspense>
       )}
 

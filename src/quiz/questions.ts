@@ -186,6 +186,14 @@ export function setStoredQuestions(list: StoredQuestion[]) {
   questionBank = withStored(list);
 }
 
+/** Questions à choix du back-office liées à un sujet, pour le défi de l'encyclopédie (sauf celles qui ont leur propre photo). */
+export function articleBankQuestions(subjectId: string) {
+  return questionBank
+    .filter((t) => t.mechanic === 'diagnostic' && t.subjectId === subjectId)
+    .map((t) => t.build())
+    .flatMap((q) => (q.mechanic === 'diagnostic' && !q.image ? [{ prompt: q.prompt, answer: q.answer, options: q.options, explanation: q.explanation }] : []));
+}
+
 const MECHANICS: Mechanic[] = ['qui-suis-je', 'diagnostic', 'defi-visuel'];
 
 /** Vrai quand toutes les questions de la banque ont déjà été réussies : l'historique peut repartir de zéro. */

@@ -15,7 +15,7 @@ type Row = Record<string, unknown>;
 type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
 
 const TZ = 'Indian/Reunion';
-const KINDS = new Set(['visite', 'reponse', 'partie', 'session', 'carte']);
+const KINDS = new Set(['visite', 'reponse', 'partie', 'session', 'carte', 'fiche']);
 const GAMES = new Set(['quiz', 'tortue', 'course', 'ravine']);
 const MAX_EVENTS = 50;
 

@@ -4,9 +4,9 @@
 export type StatGame = 'quiz' | 'tortue' | 'course' | 'ravine';
 
 export interface StatEvent {
-  kind: 'visite' | 'reponse' | 'partie' | 'session' | 'carte';
+  kind: 'visite' | 'reponse' | 'partie' | 'session' | 'carte' | 'fiche';
   game?: StatGame;
-  /** Question (id) ou carte (id). */
+  /** Question (id), carte (id) ou fiche d'encyclopédie (id). */
   item?: string;
   /** Sujet de la question, type d'appareil… */
   detail?: string;
