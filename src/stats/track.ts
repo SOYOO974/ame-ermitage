@@ -1,7 +1,7 @@
 // Statistiques anonymes : le jeu note ce qui se passe (réponses, parties, cartes) et l'envoie par lots à /api/stats.
 // Aucune donnée personnelle : un identifiant tiré au hasard par appareil, ni nom, ni pseudo, ni position.
 
-export type StatGame = 'quiz' | 'tortue' | 'course' | 'ravine';
+export type StatGame = 'quiz' | 'memo' | 'tortue' | 'course' | 'ravine';
 
 export interface StatEvent {
   kind: 'visite' | 'reponse' | 'partie' | 'session' | 'carte' | 'fiche';

@@ -16,7 +16,7 @@ type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
 
 const TZ = 'Indian/Reunion';
 const KINDS = new Set(['visite', 'reponse', 'partie', 'session', 'carte', 'fiche']);
-const GAMES = new Set(['quiz', 'tortue', 'course', 'ravine']);
+const GAMES = new Set(['quiz', 'memo', 'tortue', 'course', 'ravine']);
 const MAX_EVENTS = 50;
 
 let ready: Promise<Query> | null = null;
@@ -157,7 +157,7 @@ async function adminStats(q: Query) {
       coalesce(p.duree_partie, 0)::int as duree_partie,
       p.etoiles_moyennes::float as etoiles_moyennes,
       coalesce(p.trois_etoiles, 0)::int as trois_etoiles
-    from (values ('tortue'), ('course'), ('ravine')) as g(game)
+    from (values ('memo'), ('tortue'), ('course'), ('ravine')) as g(game)
     left join (select game, count(*) as sessions, count(distinct player) as joueurs, avg(seconds) as duree_moyenne,
                  count(*) filter (where coalesce(count, 0) = 0) as abandons
                from play_events where kind = 'session' group by game) s on s.game = g.game

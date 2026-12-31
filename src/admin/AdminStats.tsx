@@ -17,6 +17,7 @@ interface AdminData {
 }
 
 const GAME_TITLE: Record<string, string> = {
+  memo: 'Le Mémo du Lagon',
   tortue: 'La Traversée de la Tortue',
   course: 'La Grande Course du Lagon',
   ravine: 'La Crue de la Ravine',

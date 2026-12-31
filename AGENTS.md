@@ -20,7 +20,7 @@
 ## 2. Synthèse du Projet
 
 - **Routes principales** :
-  - `/` : jeu **Les Gardiens du Lagon** (`src/quiz/`) — quiz à 3 mécaniques, collection des cartes Pokémon de la classe, mini-jeux débloqués (Tortue, Grande Course du Lagon 3D Three.js, La Crue de la Ravine 2D), sauvegarde `localStorage` (`ame_gardiens_lagon_v1`), Mode Démo Enseignant en pied de page.
+  - `/` : jeu **Les Gardiens du Lagon** (`src/quiz/`) — quiz à 3 mécaniques, collection des cartes Pokémon de la classe, mini-jeux débloqués (Mémo du Lagon, Tortue, Grande Course du Lagon 3D Three.js, La Crue de la Ravine 2D), sauvegarde `localStorage` (`ame_gardiens_lagon_v1`), Mode Démo Enseignant en pied de page.
   - `/admin` : back-office gestionnaires (questions, photos Vercel Blob, statistiques — connecté à Neon).
   - `/projets` : catalogue des 5 projets d'atelier + votes classe.
   - `/presentation` : diaporama 16/9 de l'atelier découverte CM2 (octobre 2026).

@@ -277,6 +277,14 @@ Jeu d'action 2D (canvas, comme la tortue), parties de 2 à 3 minutes, tactile au
 * Équilibre mesuré avec un pilote automatique qui vise toutes les 0,7 s (`__ravine.debug.setAutopilot(true)` puis `__ravine.debug.simulate(secondes)`) : sans jouer, 0 étoile (40 à 52 % de corail) ; pilote automatique, 2 à 3 étoiles (78 à 94 %) ; les cartes « haies » ou « oursins » ajoutent quelques points. **Pas encore essayé par des enfants** : régler `TUNE` après le premier essai en classe. Le combo devient très long dès qu'on enchaîne (plus de 1 000 avec le pilote automatique) : à surveiller.
 * Aperçu de la page Mini-jeux et captures de contrôle : `python scratch/qa-renders/capture_ravine.py [url du serveur de dev]` (écrit `apercu-ravine.webp` et `apercu-ravine.mp4`, captures téléphone dans `scratch/qa-renders/ravine/`).
 
+### « Le Mémo du Lagon » (31/12/2026, idée n° 4 des élèves)
+* Fichiers : `memoDeck.ts` (tirage, étoiles, réglages dans `TUNE`), `memoDetail.ts` (détail agrandi d'un dessin), `MemoGame.tsx`, `memo.css`. S'ouvre à la 1re carte gagnée (`MEMO_GAME_UNLOCK_AT_CARDS`).
+* **Aucune liste à tenir** : les dessins viennent de `POKEMON_CARDS`, les espèces de `ZONES` et `ARTICLES`. Suivre § 7 pour un dessin (JSON puis `node scripts/build-quiz-data.mjs`), ou ajouter une fiche avec sa photo dans `reef-check/mini/`, suffit. Ce qui n'a jamais été tiré sur l'appareil passe en premier (`ame_memo_vus_v1`).
+* Trois choix : dessins, espèces ou mélange ; Mode Apprenti (deux cartes pareilles, toutes montrées au départ) ou Confirmé (photo et nom ; dessin et illustration de la carte) ; 12, 20 ou 30 cartes.
+* Une carte pas encore gagnée garde sa surprise : en Confirmé, son dessin va avec un détail agrandi, pas avec l'illustration. La zone est trouvée par le code (la plus dessinée).
+* Étoiles au nombre de coups, sans chronomètre. Mesuré avec des joueurs simulés : au hasard, 1 étoile ; joueur moyen, 2 à 3. Record général (`memoBest`, seul à rapporter des XP, 90 au plus) et record par niveau (`memoLevels`).
+* **Pas encore essayé par des enfants.** Ne pas l'appeler « Memory », nom déposé d'un éditeur.
+
 ---
 
 ## 10. Règles de conception des mini-jeux (leçons de « La Grande Course du Lagon » et de « La Crue de la Ravine », 22/11/2026)

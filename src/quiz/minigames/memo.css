@@ -1,0 +1,619 @@
+/* Mini-jeu « Le Mémo du Lagon ». Plein écran et panneaux communs : turtle.css. */
+.mm-root {
+  background: radial-gradient(120% 80% at 50% 0%, #2fb9c6 0%, #0e7a99 45%, #06415c 100%);
+  touch-action: manipulation;
+}
+.mm-root img {
+  -webkit-user-drag: none;
+}
+
+/* ---------- Table de jeu ---------- */
+/* Téléphone : le temps de jeu restant s'affiche sous les boutons, la table commence en dessous. */
+.mm-table {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 5.9rem minmax(0, 1fr) 6.2rem;
+  gap: 0.4rem;
+  padding: 0.6rem max(0.6rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
+}
+.mm-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 0.15rem 0.9rem;
+  max-width: 13rem;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.mm-score b {
+  font-family: Fredoka, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.mm-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.mm-grid {
+  display: grid;
+}
+.mm-message {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem;
+  background: rgba(6, 50, 74, 0.78);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.mm-big {
+  font-family: Fredoka, sans-serif;
+  font-size: 1.3em;
+  color: #fbd679;
+}
+.mm-streak {
+  position: absolute;
+  top: -0.7em;
+  right: 1em;
+  padding: 0.1em 0.7em;
+  border-radius: 99px;
+  background: #dc4f33;
+  color: #fff;
+  font-family: Fredoka, sans-serif;
+}
+.mm-pop {
+  animation: mm-pop 0.3s ease both;
+}
+@keyframes mm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (min-width: 640px) {
+  .mm-table {
+    grid-template-rows: 3.4rem minmax(0, 1fr) 5.4rem;
+    gap: 0.7rem;
+    padding: 0.8rem 1rem;
+  }
+  .mm-score {
+    flex-wrap: nowrap;
+    max-width: 40vw;
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+  .mm-message {
+    font-size: 1.15rem;
+  }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+  .mm-message {
+    font-size: 1.5rem;
+  }
+  .mm-table {
+    grid-template-rows: 3.6rem minmax(0, 1fr) 7.6rem;
+  }
+}
+/* Téléphone couché : le message passe à gauche pour laisser la hauteur aux cartes. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mm-table {
+    grid-template: 3rem minmax(0, 1fr) / 10.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-block: 0.7rem 0.5rem;
+  }
+  .mm-score {
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+  }
+  .mm-message {
+    grid-area: 2 / 1;
+    padding: 0.5rem;
+    font-size: 0.95rem;
+    hyphens: auto;
+  }
+  .mm-board {
+    grid-area: 2 / 2;
+  }
+}
+
+/* ---------- Cartes ---------- */
+.mm-card {
+  position: relative;
+  display: block;
+  perspective: 700px;
+  border-radius: 9%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.mm-card.is-open .mm-inner {
+  transform: rotateY(180deg);
+}
+.mm-back,
+.mm-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9% / 8%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 4px 10px rgba(4, 34, 52, 0.35);
+}
+.mm-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid rgba(251, 214, 121, 0.85);
+  background: repeating-radial-gradient(circle at 50% 120%, #0a5d7a 0 9%, #06415c 9% 18%);
+  color: #fbd679;
+}
+.mm-emblem {
+  width: 52%;
+  height: auto;
+}
+.mm-card:active .mm-back {
+  filter: brightness(1.25);
+}
+.mm-front {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+  background: #fff;
+  transform: rotateY(180deg);
+  container-type: inline-size;
+}
+.mm-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mm-paper {
+  filter: blur(8px) opacity(0.45);
+  transform: scale(1.3);
+}
+.mm-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mm-detail {
+  flex-shrink: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+}
+.mm-lens {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  width: 26%;
+  height: auto;
+  padding: 4%;
+  border-radius: 99px;
+  background: #06415c;
+  color: #fbd679;
+}
+.mm-name {
+  padding: 0 3%;
+  color: #06324a;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  line-height: 1.08;
+  text-align: center;
+}
+.mm-front:has(.mm-name) {
+  background: #fff3d1;
+}
+.mm-card.is-found .mm-front {
+  border-color: #63c777;
+  box-shadow: 0 0 0 2px #63c777, 0 4px 14px rgba(4, 34, 52, 0.35);
+}
+.mm-card.is-found {
+  animation: mm-found 0.5s 0.25s ease both;
+}
+@keyframes mm-found {
+  40% {
+    transform: scale(1.1);
+  }
+}
+.mm-card.is-missed .mm-front {
+  border-color: #f6846b;
+}
+
+/* ---------- Choix et fin ---------- */
+.mm-overlay {
+  background: none;
+  backdrop-filter: none;
+}
+.mm-panel {
+  max-width: 58rem;
+}
+.mm-title {
+  margin-top: 0.2rem;
+  color: #06324a;
+  font-family: Fredoka, sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.mm-choices {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.mm-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem;
+  border: 3px solid transparent;
+  border-radius: 1.1rem;
+  background: #f7f5f0;
+  text-align: left;
+  touch-action: manipulation;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.mm-choice:hover {
+  border-color: #19b8c4;
+}
+.mm-choice:active {
+  transform: scale(0.98);
+  border-color: #f2674a;
+}
+.mm-choice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  color: #0a5d7a;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.mm-choice-text b {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #06324a;
+  font-family: Fredoka, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.mm-fan {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 7rem;
+  height: 5.4rem;
+}
+.mm-fan > * {
+  width: 3.9rem;
+  height: 4.9rem;
+  border: 3px solid #fff;
+  border-radius: 0.6rem;
+  background: #fff;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(6, 50, 74, 0.28);
+}
+.mm-fan > :first-child {
+  transform: rotate(-9deg) translateX(0.4rem);
+}
+.mm-fan > :last-child {
+  transform: rotate(9deg) translateX(-0.4rem);
+}
+.mm-fan.is-flat {
+  gap: 0.3rem;
+}
+.mm-fan.is-flat > * {
+  width: 3.4rem;
+  height: 4.3rem;
+  transform: none;
+}
+.mm-crop {
+  overflow: hidden;
+}
+.mm-crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.7);
+}
+.mm-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff3d1;
+  color: #06324a;
+  font-family: Fredoka, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.mm-mini {
+  display: grid;
+  flex-shrink: 0;
+  gap: 3px;
+  width: 6.6rem;
+}
+.mm-mini i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: #0a5d7a;
+}
+.mm-foot {
+  margin-top: 0.8rem;
+  color: #0a5d7a;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.mm-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 0.8rem;
+  color: #06415c;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(6, 50, 74, 0.25);
+  touch-action: manipulation;
+}
+.mm-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+.mm-gallery button {
+  width: clamp(3.3rem, 8vw, 5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 0.7rem;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(6, 50, 74, 0.3);
+}
+.mm-gallery button.is-on {
+  border-color: #f2674a;
+}
+.mm-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mm-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 5rem;
+  margin-top: 0.7rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.9rem;
+  background: #f7f5f0;
+  color: #06415c;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.mm-reading b {
+  font-family: Fredoka, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.mm-danger {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  color: #b8391f;
+  font-weight: 700;
+  text-align: left;
+}
+@media (min-width: 768px) and (min-height: 501px) {
+  .mm-choices {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .mm-choices.is-two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mm-choice {
+    flex-direction: column;
+    padding: 1.3rem 1rem;
+    text-align: center;
+  }
+  .mm-choice-text {
+    align-items: center;
+    font-size: 1.1rem;
+  }
+  .mm-choice-text b {
+    font-size: 1.4rem;
+  }
+  .mm-fan {
+    width: 100%;
+    height: 9rem;
+  }
+  .mm-fan > *,
+  .mm-fan.is-flat > * {
+    width: 6.4rem;
+    height: 8rem;
+  }
+  .mm-word {
+    font-size: 1.05rem;
+  }
+  .mm-mini {
+    align-content: center;
+    width: 9rem;
+    height: 8rem;
+  }
+}
+/* Téléphone couché : trois choix côte à côte, sans défilement. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mm-overlay {
+    padding-top: 3.9rem;
+  }
+  .mm-panel {
+    padding: 0.8rem 1rem;
+  }
+  .mm-title {
+    font-size: 1.4rem;
+  }
+  .mm-choices {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+  .mm-choices.is-two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mm-choices:not(.is-two) .mm-choice {
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.5rem;
+    text-align: center;
+  }
+  .mm-choices:not(.is-two) .mm-choice-text {
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .mm-choice-text b {
+    font-size: 1.05rem;
+  }
+  .mm-mini {
+    width: 5rem;
+  }
+  .mm-foot,
+  .mm-back-btn {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+  }
+  /* Fin : le résultat à gauche, les images à droite. */
+  .mm-end {
+    display: grid;
+    grid-template: auto auto / 15rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.3rem 1rem;
+  }
+  .mm-end-list {
+    grid-area: 1 / 2 / 3;
+  }
+  .mm-end-score .tg-star svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .mm-end-score p {
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+  .mm-end-buttons {
+    margin-top: 0;
+    gap: 0.4rem;
+  }
+  .mm-end-buttons button {
+    padding: 0.45rem 0.9rem;
+    font-size: 1rem;
+  }
+  .mm-gallery {
+    margin-top: 0;
+  }
+  .mm-gallery button {
+    width: 3.2rem;
+  }
+  .mm-reading {
+    min-height: 4.4rem;
+    margin-top: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.9rem;
+  }
+  .mm-back-btn {
+    padding: 0.3rem 1.2rem;
+  }
+}
+@media (max-width: 380px) {
+  .mm-message {
+    font-size: 0.92rem;
+    line-height: 1.2;
+  }
+}
+/* Petit téléphone debout : tout tient sans défiler. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .mm-overlay {
+    padding: 4.1rem 0.6rem 0.5rem;
+  }
+  .mm-panel {
+    padding: 0.8rem 0.8rem 0.9rem;
+  }
+  .mm-choices {
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .mm-choice {
+    padding: 0.4rem 0.6rem;
+  }
+  .mm-mini {
+    width: 5rem;
+  }
+  .mm-foot,
+  .mm-back-btn,
+  .mm-end-buttons {
+    margin-top: 0.5rem;
+  }
+  .mm-back-btn,
+  .mm-end-buttons button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+  }
+  .mm-gallery {
+    margin-top: 0.4rem;
+  }
+  .mm-gallery button {
+    width: 3.1rem;
+  }
+  .mm-reading {
+    min-height: 4.6rem;
+    margin-top: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.92rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-inner {
+    transition: none;
+  }
+  .mm-pop,
+  .mm-card.is-found {
+    animation: none;
+  }
+}

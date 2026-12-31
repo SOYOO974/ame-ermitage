@@ -18,7 +18,7 @@ export function cardProgress(xp: number, owned: number): { have: number; need: n
   return { have: Math.min(Math.max(xp - from, 0), to - from), need: to - from, left: Math.max(to - xp, 0) };
 }
 
-export type GameKey = 'turtleBest' | 'raceBest' | 'reefBest';
+export type GameKey = 'memoBest' | 'turtleBest' | 'raceBest' | 'reefBest';
 
 /** Résultat d'une action qui rapporte des XP. */
 export interface Gain {
@@ -46,6 +46,10 @@ export interface GameState {
    * d'abord celles qu'il n'a jamais réussies. Vidé quand toute la banque y est passée.
    */
   history: string[];
+  /** Meilleur résultat au mémo, tous niveaux confondus (0 à 3 étoiles) : c'est lui qui rapporte des XP. */
+  memoBest: number;
+  /** Record en étoiles de chaque niveau du mémo (« apprenti-6 », « confirme-15 »…). */
+  memoLevels: Record<string, number>;
   /** Meilleur résultat au mini-jeu de la tortue (0 à 3 étoiles). */
   turtleBest: number;
   /** Meilleur résultat à la course du lagon (0 à 3 étoiles : 3e, 2e, 1re place). */
@@ -56,7 +60,7 @@ export interface GameState {
   articles: string[];
 }
 
-const EMPTY: GameState = { xp: 0, good: 0, answered: 0, unlocked: [], streak: 0, seen: [], recentQuestions: [], recentSubjects: [], mastered: [], history: [], turtleBest: 0, raceBest: 0, reefBest: 0, articles: [] };
+const EMPTY: GameState = { xp: 0, good: 0, answered: 0, unlocked: [], streak: 0, seen: [], recentQuestions: [], recentSubjects: [], mastered: [], history: [], memoBest: 0, memoLevels: {}, turtleBest: 0, raceBest: 0, reefBest: 0, articles: [] };
 
 function load(): GameState {
   try {
@@ -120,11 +124,15 @@ export function useGameState() {
 
   /** Fin d'un mini-jeu : XP seulement pour les étoiles de record jamais obtenues. */
   const recordGame = useCallback(
-    (key: GameKey, stars: number): Gain => {
-      if (stars <= state[key]) return { xp: 0, cards: [] };
+    (key: GameKey, stars: number, level?: string): Gain => {
+      const memoLevels = level && stars > (state.memoLevels[level] ?? 0) ? { ...state.memoLevels, [level]: stars } : state.memoLevels;
+      if (stars <= state[key]) {
+        if (memoLevels !== state.memoLevels) setState({ ...state, memoLevels });
+        return { xp: 0, cards: [] };
+      }
       const gained = (stars - state[key]) * XP_PER_GAME_STAR;
       const { cards, ...won } = grant(state, gained);
-      setState({ ...state, ...won, [key]: stars });
+      setState({ ...state, ...won, memoLevels, [key]: stars });
       return { xp: gained, cards };
     },
     [state],

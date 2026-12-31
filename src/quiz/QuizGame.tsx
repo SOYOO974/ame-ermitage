@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Gamepad2, Layers, Lock, Play, RotateCcw, Settings2, Unlock, Wand2, X } from 'lucide-react';
 import './quiz.css';
 import './minigames/turtle.css';
-import { DEMO_PASSWORD, QUESTIONS_PER_NEW_GAME, RACE_GAME_UNLOCK_AT_CARDS, RACE_GAME_WAITS_FOR_QUESTIONS, REEF_GAME_UNLOCK_AT_CARDS, REEF_GAME_WAITS_FOR_QUESTIONS, TURTLE_GAME_UNLOCK_AT_CARDS } from './config';
+import { DEMO_PASSWORD, MEMO_GAME_UNLOCK_AT_CARDS, QUESTIONS_PER_NEW_GAME, RACE_GAME_UNLOCK_AT_CARDS, RACE_GAME_WAITS_FOR_QUESTIONS, REEF_GAME_UNLOCK_AT_CARDS, REEF_GAME_WAITS_FOR_QUESTIONS, TURTLE_GAME_UNLOCK_AT_CARDS } from './config';
 import { CARD_BY_ID } from './cards';
 import { CollectionView, UnlockCeremony } from './Collection';
 import { POKEMON_CARDS } from './data.generated';
@@ -23,13 +23,22 @@ import { startTracking, track } from '../stats/track';
 type View = 'accueil' | 'quiz' | 'collection' | 'jeux';
 
 // Les mini-jeux ne sont chargés qu'à leur première ouverture.
+const MemoGame = lazy(() => import('./minigames/MemoGame'));
 const TurtleGame = lazy(() => import('./minigames/TurtleGame'));
 const RaceGame = lazy(() => import('./minigames/RaceGame'));
 const RavineGame = lazy(() => import('./minigames/RavineGame'));
 const Encyclopedia = lazy(() => import('./encyclo/Encyclopedia'));
 
-type GameId = 'tortue' | 'course' | 'ravine';
+type GameId = 'memo' | 'tortue' | 'course' | 'ravine';
 const GAMES: Record<GameId, { title: string; cover: string; preview: string; unlockAt: number; pitch: string; announce: string; waitsForQuestions?: boolean }> = {
+  memo: {
+    title: 'Le Mémo du Lagon',
+    cover: '/images/minigames/apercu-memo.webp',
+    preview: '/images/minigames/apercu-memo.mp4',
+    unlockAt: MEMO_GAME_UNLOCK_AT_CARDS,
+    pitch: 'Retrouve les paires : les dessins de la classe, les espèces du lagon, ou les deux mélangés. Six niveaux pour entraîner ta mémoire.',
+    announce: 'retrouve les paires de dessins de la classe et d’espèces du lagon.',
+  },
   tortue: {
     title: 'La Traversée de la Tortue',
     cover: '/images/minigames/apercu-tortue.webp',
@@ -394,7 +403,7 @@ const STEPS = [
 export default function QuizGame() {
   const { state, recordAnswer, recordGame, recordArticle, unlockAll, markSeen, reset } = useGameState();
   const playTime = usePlayTime();
-  const best: Record<GameId, number> = { tortue: state.turtleBest, course: state.raceBest, ravine: state.reefBest };
+  const best: Record<GameId, number> = { memo: state.memoBest, tortue: state.turtleBest, course: state.raceBest, ravine: state.reefBest };
   // Jeux débloqués mais pas encore réussis : ils portent la pastille « nouveau » de l'onglet Jeux.
   const freshGames = GAME_IDS.filter((id) => state.unlocked.length >= GAMES[id].unlockAt && best[id] === 0).length;
   const [openGame, setOpenGame] = useState<GameId | null>(null);
@@ -488,8 +497,8 @@ export default function QuizGame() {
     if (won) setAnnounce({ game: won, visible: false });
   };
 
-  const finishGame = (key: GameKey) => (stars: number) => {
-    const gain = recordGame(key, stars);
+  const finishGame = (key: GameKey) => (stars: number, level?: string) => {
+    const gain = recordGame(key, stars, level);
     if (openGame) {
       track({ kind: 'partie', game: openGame, score: stars, seconds: elapsed(gameClock.current.partStartedAt) });
       gameClock.current.partStartedAt = Date.now();
@@ -773,7 +782,7 @@ export default function QuizGame() {
             <div className="px-6 pb-6 pt-5">
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-corail-500">Mini-jeu débloqué</p>
               <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-ocean-900">{GAMES[announce.game].title}</h2>
-              <p className="mt-2 text-lg leading-snug text-ocean-700">Tes {GAMES[announce.game].unlockAt} cartes t'ouvrent un jeu : {GAMES[announce.game].announce}</p>
+              <p className="mt-2 text-lg leading-snug text-ocean-700">{GAMES[announce.game].unlockAt === 1 ? 'Ta première carte t’ouvre' : `Tes ${GAMES[announce.game].unlockAt} cartes t’ouvrent`} un jeu : {GAMES[announce.game].announce}</p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
@@ -830,7 +839,9 @@ export default function QuizGame() {
 
       {openGame && !playTime.expired && (
         <Suspense fallback={null}>
-          {openGame === 'tortue' ? (
+          {openGame === 'memo' ? (
+            <MemoGame unlocked={state.unlocked} levels={state.memoLevels} onFinish={finishGame('memoBest')} onClose={closeGame} />
+          ) : openGame === 'tortue' ? (
             <TurtleGame best={state.turtleBest} onFinish={finishGame('turtleBest')} onClose={closeGame} />
           ) : openGame === 'ravine' ? (
             <RavineGame best={state.reefBest} onFinish={finishGame('reefBest')} onClose={closeGame} />

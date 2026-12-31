@@ -24,6 +24,9 @@ export const cardThreshold = (index: number): number =>
 export const RECENT_QUESTIONS_MEMORY = 30;
 export const RECENT_SUBJECTS_MEMORY = 8;
 
+// Mini-jeu « Le Mémo du Lagon » : le plus simple, il s'ouvre dès le premier dessin gagné.
+export const MEMO_GAME_UNLOCK_AT_CARDS = 1;
+
 // Mini-jeu « La Traversée de la Tortue » : il se débloque quand ce nombre de cartes est gagné.
 export const TURTLE_GAME_UNLOCK_AT_CARDS = 3;
 

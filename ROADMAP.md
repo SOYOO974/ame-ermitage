@@ -33,6 +33,7 @@
 - [ ] **Évolutions « La Crue de la Ravine »** : canicule marine à la vague 3 (blanchissement), carte piège « tuyau géant vers le large », niveau « le récif d'aujourd'hui » démarrant déjà abîmé
 - [ ] **Évolutions « La Grande Course du Lagon » (uniquement sur demande)** : musique de fond, récompenses cosmétiques à débloquer (couleurs de bolide), investigation éventuelle du signalement clavier flèches sur ordinateur
 - [ ] **Comptes légers élèves (`code classe + pseudo + PIN 4 chiffres`)** : sauvegarde multi-appareils dans Neon sans e-mail ni donnée personnelle + suivi par classe
+- [x] **Mini-jeu « Le Mémo du Lagon » (31/12/2026, branche `encyclopedie`)** : paires de dessins de la classe et d'espèces de l'encyclopédie, 2 modes × 3 tailles, nouveautés ajoutées toutes seules. Reste : essai par des enfants, avis sur les seuils d'étoiles
 - [x] **Recherche dans l'encyclopédie (31/12/2026, branche `encyclopedie`)** : par nom, mot courant ou contenu des 120 fiches, avec clavier à l'écran pour le tableau de la classe
 - [x] **Lagon 3D de jour et de nuit, animaux 3D sur la Plage et à l'Alerte (31/12/2026, branche `encyclopedie`)** : qui dort, qui sort ; crabe fantôme, héron strié, couronne d'épines, oursins diadèmes, pétrel de Barau. Reste : fluidité sur l'écran de la classe
 - [x] **Requin-baleine et raie manta en 3D (31/12/2026, branche `encyclopedie`)** : au Large, en relais avec la baleine et les dauphins. Reste : fluidité sur l'écran de la classe

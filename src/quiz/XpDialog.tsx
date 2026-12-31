@@ -163,7 +163,7 @@ export function XpDialog({ xp, cards, good, answered, streak, games, articles, o
                 <p className="font-bold leading-snug text-ocean-900">{g.title}</p>
                 <p className="mt-0.5 text-sm leading-snug text-ocean-700">
                   S’ouvre à la {g.unlockAt}
-                  <sup>e</sup> carte, dans {xpToOpen(g)} XP. Jusqu’à +{MAX_STARS * XP_PER_GAME_STAR} XP à y gagner.
+                  <sup>{g.unlockAt === 1 ? 're' : 'e'}</sup> carte, dans {xpToOpen(g)} XP. Jusqu’à +{MAX_STARS * XP_PER_GAME_STAR} XP à y gagner.
                 </p>
               </div>
               <Lock className="h-5 w-5 flex-shrink-0 text-ocean-700/60" strokeWidth={2} aria-hidden="true" />
