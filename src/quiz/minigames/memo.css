@@ -202,23 +202,6 @@
   height: 100%;
   object-fit: contain;
 }
-.mm-detail {
-  flex-shrink: 0;
-  height: 100%;
-  aspect-ratio: 1;
-  background-repeat: no-repeat;
-}
-.mm-lens {
-  position: absolute;
-  right: 4%;
-  bottom: 4%;
-  width: 26%;
-  height: auto;
-  padding: 4%;
-  border-radius: 99px;
-  background: #06415c;
-  color: #fbd679;
-}
 .mm-name {
   padding: 0 3%;
   color: #06324a;
@@ -338,15 +321,6 @@
   height: 4.3rem;
   transform: none;
 }
-.mm-crop {
-  overflow: hidden;
-}
-.mm-crop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.7);
-}
 .mm-word {
   display: flex;
   align-items: center;
@@ -431,6 +405,18 @@
   font-family: Fredoka, sans-serif;
   font-size: 1.25rem;
   font-weight: 600;
+}
+.mm-both {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.mm-both img {
+  width: auto;
+  height: clamp(4.5rem, 15vh, 9rem);
+  max-width: 44%;
+  border-radius: 0.5rem;
+  object-fit: contain;
 }
 .mm-danger {
   display: flex;

@@ -30,7 +30,7 @@ export function starsFor(mode: Mode, pairs: number, tries: number): number {
 }
 
 export interface Face {
-  type: 'dessin' | 'detail' | 'illustration' | 'photo' | 'nom';
+  type: 'dessin' | 'illustration' | 'photo' | 'nom';
   src?: string;
   focus?: number;
 }
@@ -41,7 +41,8 @@ export interface Pair {
   note: string;
   danger?: string;
   image: string;
-  drawing: boolean;
+  /** Version améliorée d'un dessin d'élève (celle de sa carte). */
+  art?: string;
   faces: [Face, Face];
 }
 export interface MemoCard {
@@ -99,32 +100,35 @@ function pick(pool: string[], count: number, seen: string[], familyOf?: (id: str
 const shortName = (name: string) => name.replace(/\s*\(.*\)/, '');
 const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/)[0];
 
-function drawingPair(id: string, mode: Mode, unlocked: string[]): Pair {
+/** `improved` : en Apprenti, montrer la version améliorée plutôt que le dessin. */
+function drawingPair(id: string, mode: Mode, improved: boolean): Pair {
   const card = POKEMON_CARDS.find((c) => c.id === id)!;
   const drawing: Face = { type: 'dessin', src: card.original };
-  // Confirmé : retrouver l'illustration de la carte. Si elle n'est pas encore gagnée, la surprise est gardée : un détail du dessin.
-  const other: Face = mode === 'apprenti' ? drawing : unlocked.includes(id) ? { type: 'illustration', src: card.art } : { type: 'detail', src: card.original };
-  return { id: `dessin:${id}`, name: card.name, note: signature(card), image: card.original, drawing: true, faces: [drawing, other] };
+  const art: Face = { type: 'illustration', src: card.art };
+  // Confirmé : le dessin va avec sa version améliorée. Apprenti : deux fois la même image.
+  // Les 28 illustrations se montrent, même celles des cartes pas encore gagnées (choix de Nicolas, 31/12/2026).
+  const same = improved ? art : drawing;
+  return { id: `dessin:${id}`, name: card.name, note: signature(card), image: card.original, art: card.art, faces: mode === 'confirme' ? [drawing, art] : [same, same] };
 }
 
 function speciesPair(id: string, mode: Mode): Pair {
   const info = infoOf(id);
   const image = `/images/reef-check/mini/${id}.webp`;
   const photo: Face = { type: 'photo', src: image };
-  return { id: `espece:${id}`, name: shortName(info.name), note: firstSentence(ARTICLES[id].portrait), danger: ARTICLES[id].danger, image, drawing: false, faces: [photo, mode === 'apprenti' ? photo : { type: 'nom' }] };
+  return { id: `espece:${id}`, name: shortName(info.name), note: firstSentence(ARTICLES[id].portrait), danger: ARTICLES[id].danger, image, faces: [photo, mode === 'apprenti' ? photo : { type: 'nom' }] };
 }
 
 const SPECIES = ZONES.flatMap((z) => z.articles).filter((id) => ARTICLES[id]);
 const DRAWINGS = POKEMON_CARDS.map((c) => c.id);
 
 /** Tire une partie et note ce qui vient d'être tiré. */
-export function deal(theme: Theme, mode: Mode, pairs: number, unlocked: string[]): MemoCard[] {
+export function deal(theme: Theme, mode: Mode, pairs: number): MemoCard[] {
   const seen = loadSeen();
   const seenOf = (prefix: string) => seen.filter((x) => x.startsWith(prefix)).map((x) => x.slice(prefix.length));
   const wanted = theme === 'especes' ? 0 : theme === 'dessins' ? pairs : Math.ceil(pairs / 2);
   const drawings = pick(DRAWINGS, wanted, seenOf('dessin:'));
   const species = pick(SPECIES, pairs - drawings.length, seenOf('espece:'), mode === 'apprenti' ? (id) => family(infoOf(id).name) : undefined);
-  const list = [...drawings.map((id) => drawingPair(id, mode, unlocked)), ...species.map((id) => speciesPair(id, mode))];
+  const list = [...drawings.map((id, i) => drawingPair(id, mode, i % 2 === 0)), ...species.map((id) => speciesPair(id, mode))];
   const now = list.map((p) => p.id);
   try {
     localStorage.setItem(SEEN_KEY, JSON.stringify([...seen.filter((id) => !now.includes(id)), ...now]));

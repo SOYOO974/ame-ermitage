@@ -840,7 +840,7 @@ export default function QuizGame() {
       {openGame && !playTime.expired && (
         <Suspense fallback={null}>
           {openGame === 'memo' ? (
-            <MemoGame unlocked={state.unlocked} levels={state.memoLevels} onFinish={finishGame('memoBest')} onClose={closeGame} />
+            <MemoGame levels={state.memoLevels} onFinish={finishGame('memoBest')} onClose={closeGame} />
           ) : openGame === 'tortue' ? (
             <TurtleGame best={state.turtleBest} onFinish={finishGame('turtleBest')} onClose={closeGame} />
           ) : openGame === 'ravine' ? (

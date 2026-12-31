@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
-import { ArrowLeft, RotateCcw, TriangleAlert, Volume2, VolumeX, X, ZoomIn } from 'lucide-react';
+import { ArrowLeft, RotateCcw, TriangleAlert, Volume2, VolumeX, X } from 'lucide-react';
 import './turtle.css';
 import './memo.css';
 import { LagoonEmblem, StarIcon } from '../icons';
@@ -10,12 +10,9 @@ import { ARTICLE_COUNT } from '../encyclo/zones';
 import { useBack } from '../encyclo/back';
 import { tap } from '../encyclo/tap';
 import { deal, layout, levelKey, limits, starsFor, TUNE } from './memoDeck';
-import { detailOf, findDetail } from './memoDetail';
 import type { Face, MemoCard, Mode, Pair, Theme } from './memoDeck';
 
 interface Props {
-  /** Cartes gagnées : leur illustration peut se montrer, les autres restent une surprise. */
-  unlocked: string[];
   /** Record en étoiles de chaque niveau. */
   levels: Record<string, number>;
   onFinish: (stars: number, level: string) => void;
@@ -93,15 +90,11 @@ function createSound() {
 /** Attend les images de la partie, sans bloquer plus de 3 secondes si le réseau est lent. */
 function loadImages(deck: MemoCard[]): Promise<unknown> {
   const srcs = [...new Set(deck.flatMap((c) => (c.face.src ? [c.face.src] : [])))];
-  const details = new Set(deck.flatMap((c) => (c.face.type === 'detail' ? [c.face.src!] : [])));
   const all = Promise.all(
     srcs.map((src) => {
       const img = new Image();
       img.src = src;
-      return img
-        .decode()
-        .then(() => details.has(src) && findDetail(src, img))
-        .catch(() => undefined);
+      return img.decode().catch(() => undefined);
     }),
   );
   return Promise.race([all, new Promise((r) => window.setTimeout(r, 3000))]);
@@ -119,13 +112,6 @@ function FaceView({ face, pair }: { face: Face; pair: Pair }) {
       </span>
     );
   if (face.type === 'photo' || face.type === 'illustration') return <img className="mm-photo" src={face.src} alt="" draggable={false} />;
-  if (face.type === 'detail')
-    return (
-      <>
-        <span className="mm-detail" style={detailOf(face.src!)} />
-        <ZoomIn className="mm-lens" strokeWidth={2.4} />
-      </>
-    );
   // Dessin : toujours entier, jamais rogné. Le fond reprend le papier du dessin, flouté.
   return (
     <>
@@ -194,24 +180,24 @@ function Stars({ count, className }: { count: number; className: string }) {
 // ---------- Choix ----------
 const lastDrawing = POKEMON_CARDS[POKEMON_CARDS.length - 1];
 const THEMES: { id: Theme; title: string; text: string; images: string[] }[] = [
-  { id: 'dessins', title: 'Les dessins de la classe', text: `${POKEMON_CARDS.length} dessins d’élèves`, images: ['/images/pokemon-originaux/luffy.webp', lastDrawing.original] },
+  { id: 'dessins', title: 'Les dessins de la classe', text: `${POKEMON_CARDS.length} dessins d’élèves`, images: [lastDrawing.original, lastDrawing.art] },
   { id: 'especes', title: 'Les espèces du lagon', text: `${ARTICLE_COUNT} photos de l’encyclopédie`, images: ['/images/reef-check/mini/tortue-verte.webp', '/images/reef-check/mini/poisson-clown.webp'] },
-  { id: 'melange', title: 'Le grand mélange', text: 'Des dessins et des espèces', images: ['/images/pokemon-originaux/perrocrasaure.webp', '/images/reef-check/mini/poisson-perroquet.webp'] },
+  { id: 'melange', title: 'Le grand mélange', text: 'Des dessins et des espèces', images: ['/images/pokemon-ia/perrocrasaure.webp', '/images/reef-check/mini/poisson-perroquet.webp'] },
 ];
 const MODES: { id: Mode; title: string; text: string }[] = [
   { id: 'apprenti', title: 'Mode Apprenti', text: 'Trouve deux cartes pareilles. Tu les vois toutes au début : regarde bien !' },
   { id: 'confirme', title: 'Mode Confirmé', text: 'Les deux cartes sont différentes. À toi de voir lesquelles vont ensemble.' },
 ];
 const RULES: Record<Theme, string> = {
-  dessins: 'Un dessin va avec son illustration de carte, ou avec un détail agrandi.',
+  dessins: 'Le dessin d’un élève va avec sa version améliorée.',
   especes: 'Une photo va avec le nom de l’espèce.',
-  melange: 'Une photo va avec son nom, un dessin avec sa carte ou un détail agrandi.',
+  melange: 'Une photo va avec son nom, un dessin avec sa version améliorée.',
 };
 const SIZE_NAME = ['Petit', 'Moyen', 'Grand'];
 
 type Phase = 'setup' | 'loading' | 'peek' | 'play' | 'end';
 
-export default function MemoGame({ unlocked, levels, onFinish, onClose }: Props) {
+export default function MemoGame({ levels, onFinish, onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [step, setStep] = useState(0);
   const [theme, setTheme] = useState<Theme>('melange');
@@ -246,7 +232,7 @@ export default function MemoGame({ unlocked, levels, onFinish, onClose }: Props)
     setPairs(size);
     setReading(null);
     sound.wake();
-    send({ type: 'deal', deck: deal(theme, mode, size, unlocked) });
+    send({ type: 'deal', deck: deal(theme, mode, size) });
     setPhase('loading');
   };
 
@@ -418,9 +404,7 @@ export default function MemoGame({ unlocked, levels, onFinish, onClose }: Props)
                           {id === 'apprenti' ? (
                             <img src={src} alt="" draggable={false} />
                           ) : drawing ? (
-                            <span className="mm-crop">
-                              <img src={src} alt="" draggable={false} />
-                            </span>
+                            <img src="/images/pokemon-ia/luffy.webp" alt="" draggable={false} />
                           ) : (
                             <span className="mm-word">Poisson-clown</span>
                           )}
@@ -493,13 +477,19 @@ export default function MemoGame({ unlocked, levels, onFinish, onClose }: Props)
             <div className="mm-gallery">
               {foundPairs.map((p) => (
                 <button key={p.id} type="button" className={reading?.id === p.id ? 'is-on' : ''} aria-label={p.name} {...tap(() => setReading(p))}>
-                  <img src={p.image} alt="" draggable={false} style={p.drawing ? { objectFit: 'contain' } : undefined} />
+                  <img src={p.image} alt="" draggable={false} style={p.art ? { objectFit: 'contain' } : undefined} />
                 </button>
               ))}
             </div>
             <div className="mm-reading" aria-live="polite">
               {reading ? (
                 <>
+                  {reading.art && (
+                    <span className="mm-both">
+                      <img src={reading.image} alt="Le dessin" draggable={false} />
+                      <img src={reading.art} alt="Sa version améliorée" draggable={false} />
+                    </span>
+                  )}
                   <b>{reading.name}</b>
                   <span>{reading.note}</span>
                   {reading.danger && (
