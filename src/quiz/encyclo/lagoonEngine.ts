@@ -10,6 +10,8 @@ import { ZONES, type ZoneId } from './zones';
 export const TUNE = {
   /** Durée du vol entre deux vues (s). */
   fly: 1.7,
+  /** Durée du passage du jour à la nuit (s). */
+  dusk: 1.6,
   /** Freinage de la rotation quand le doigt se lève (plus grand = s'arrête plus vite). */
   brake: 4.5,
   /** Inclinaison maximale vers le haut et le bas (radians). */
@@ -139,6 +141,8 @@ export interface LagoonEngine {
   tags: Map<string, HTMLElement>;
   /** Animal en 3D touché à cet endroit de l'image (pixels), sinon null. */
   pick: (x: number, y: number) => string | null;
+  /** Passe doucement au jour ou à la nuit. */
+  night: (on: boolean) => void;
   pause: (paused: boolean) => void;
   dispose: () => void;
 }
@@ -192,11 +196,18 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   }
   ground.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   ground.computeVertexNormals();
-  const abyss = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2).translate(0, -35, 0), new THREE.MeshBasicMaterial({ color: 0x1b5f86 }));
+  const abyssMat = new THREE.MeshBasicMaterial({ color: 0x1b5f86 });
+  const abyss = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2).translate(0, -35, 0), abyssMat);
   scene.add(new THREE.Mesh(ground, matter.ground), abyss);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 24), matter.sky);
   dome.renderOrder = -1;
   scene.add(dome);
+  const stars = new THREE.Mesh(new THREE.SphereGeometry(490, 32, 24), matter.stars);
+  stars.renderOrder = -2;
+  const moon = new THREE.Sprite(matter.moon);
+  moon.renderOrder = -1;
+  moon.scale.setScalar(150);
+  scene.add(stars, moon);
 
   // Eau : une surface, vue de dessus comme de dessous.
   const ripples = rippleTexture();
@@ -250,7 +261,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       const [x, z] = where();
       const gap = Math.min(...eyes.map((e) => Math.hypot(e.x - x, e.z - z)));
       // Rien devant les yeux du plongeur.
-      if (!ok(ringOf(x, z), x, z) || gap < 4.2) continue;
+      if (!ok(ringOf(x, z), x, z) || gap < 4.2 || hides(x, z)) continue;
       const s = size[0] + rand() * (size[1] - size[0]);
       dummy.position.set(x, heightAt(x, z) - sink, z);
       dummy.rotation.set((rand() - 0.5) * 0.2, rand() * 6.3, (rand() - 0.5) * 0.2);
@@ -269,6 +280,14 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       decor.push('near' in shape ? { near: make(shape.near), far: make(shape.far), seats: spots } : { near: make(shape), far: null, seats: spots });
     }
   };
+  /** Place nette autour des animaux posés, et entre eux et le plongeur. */
+  const POSED: [ZoneId, number, number][] = [['alerte', 322, 5.6], ['alerte', 0, 5.9], ['herbier', 27, 5.6]];
+  const posed = POSED.map(([zone, cap, far]) => ({ from: STOPS[zone], dx: Math.sin(cap * D), dz: -Math.cos(cap * D), far }));
+  const hides = (x: number, z: number) =>
+    posed.some(({ from, dx, dz, far }) => {
+      const along = clamp((x - from.x) * dx + (z - from.z) * dz, 0, far);
+      return Math.hypot(x - from.x - dx * along, z - from.z - dz * along) < 0.7 + (along / far) * 1.3;
+    });
   const around = (zone: ZoneId, radius: number) => (): [number, number] => {
     const a = rand() * 6.3;
     const d = 4 + rand() * radius;
@@ -304,8 +323,10 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   scatter([[geo.fan, matter.fan]], 38, [0xd0508a, 0xe8923c, 0x9a63cc], [0.8, 1.5], around('tresors', 14), (r) => r < -38);
   // Plage
   scatter([[geo.filao.wood, solid], [geo.filao.leaves, matter.needles]], 95, [0xffffff, 0xeef6e4], [0.8, 1.25], band(150, 26, 52), (r) => r > 34 && r < 50);
-  scatter([[geo.bush, matter.leaves]], 170, [0xffffff, 0xe9f2cf], [0.7, 1.5], band(130, 24, 48), (r) => r > 29 && r < 46);
+  scatter([[geo.bush, matter.leaves]], 170, [0xffffff, 0xe9f2cf], [0.7, 1.5], band(130, 24, 48), (r, x, z) => r > 29 && r < 46 && Math.hypot(x - STOPS.jardin.x, z - STOPS.jardin.z) > 9);
   scatter([[geo.rock, solid]], 26, [0x6f6c68, 0x5b5a5e], [0.6, 1.5], () => [22 + rand() * 14, 18 + rand() * 12], (r) => r > 15 && r < 26, 0.3);
+
+  scatter([[geo.burrow, solid]], 15, [0xeedcae, 0xe4d09e], [0.42, 0.7], around('jardin', 9), (r) => r > 22.5 && r < 30, 0.03);
 
   arrange(null);
 
@@ -343,7 +364,8 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
   });
   const specks = new THREE.BufferGeometry();
   specks.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 260 * 3 }, (_, i) => (rand() - 0.5) * (i % 3 === 1 ? 9 : 24)), 3));
-  const dust = new THREE.Points(specks, new THREE.PointsMaterial({ map: dotTexture(), color: 0xf2fffb, size: 0.08, transparent: true, opacity: 0.55, depthWrite: false }));
+  const motes = new THREE.PointsMaterial({ map: dotTexture(), color: 0xf2fffb, size: 0.08, transparent: true, opacity: 0.55, depthWrite: false });
+  const dust = new THREE.Points(specks, motes);
   under.add(dust);
   under.visible = false;
   scene.add(under);
@@ -360,6 +382,31 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     return { mesh, v, fish: Array.from({ length: mesh.count }, () => ({ a: a + (rand() - 0.5) * 0.95, d: d + (rand() - 0.5) * 3.2, y: y + (rand() - 0.5) * 1.9, s: 0.75 + rand() * 0.5, p: rand() * 6.3 })) };
   });
   const herd = createHerd(scene, matter, heightAt);
+
+  // ---------- Jour et nuit ----------
+  let dark = false;
+  /** 0 le jour, 1 la nuit : glisse de l'un à l'autre. */
+  let night = 0;
+  /** Lune (cap, hauteur en degrés) : au-dessus de l'île vue du large, au-dessus de la mer vue de la plage. */
+  const MOON: Partial<Record<ZoneId, [number, number]>> = { jardin: [318, 21] };
+  const toMoon = new THREE.Vector3();
+  const toSun = new THREE.Vector3(-60, 90, -30).normalize();
+  const pair = (day: number, dusk: number) => [new THREE.Color(day), new THREE.Color(dusk)] as const;
+  const HUES = {
+    sky: pair(0xeafcff, 0x7f9fe0),
+    earth: pair(0x6fae9f, 0x28405e),
+    sun: pair(0xfff3d6, 0xb9ceff),
+    shallow: pair(0x2fb3c4, 0x0c3a58),
+    deep: pair(0x0d5478, 0x04172b),
+    air: pair(0xc9ebf4, 0x1d3c60),
+    below: pair(0xd8fbff, 0x2f6288),
+    above: pair(0x38b6c9, 0x24568a),
+    abyss: pair(0x1b5f86, 0x07182c),
+    foam: pair(0xffffff, 0x7f9cc8),
+    dust: pair(0xf2fffb, 0x7ff3ff),
+  };
+  const hue = (out: THREE.Color, name: keyof typeof HUES) => out.copy(HUES[name][0]).lerp(HUES[name][1], night);
+  const mid = (day: number, dusk: number) => day + (dusk - day) * night;
 
   // ---------- Vues ----------
   const tags = new Map<string, HTMLElement>();
@@ -405,7 +452,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     dirs = new Map(list.map((s) => [s.id, s.yaw]));
     for (const s of schools) s.mesh.visible = false;
     under.visible = false;
-    herd.visit(null, base, 0, time);
+    herd.visit(null, base, 0, time, dark);
     const v = view();
     yaw = v.yaw;
     tilt = v.tilt;
@@ -437,9 +484,6 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     renderer.setSize(size.w, size.h, false);
   };
 
-  const shallow = new THREE.Color(0x2fb3c4);
-  const deep = new THREE.Color(0x0d5478);
-  const air = new THREE.Color(0xc9ebf4);
   const v3 = new THREE.Vector3();
   const place = () => {
     const half = Math.tan((camera.fov * D) / 2);
@@ -502,7 +546,7 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
         base.copy(flight.to);
         const { then } = flight;
         flight = null;
-        herd.visit(zone, base, yaw, time);
+        herd.visit(zone, base, yaw, time, dark);
         then();
       }
     } else {
@@ -527,24 +571,44 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
       camera.quaternion.copy(aim(yaw, tilt));
     }
 
+    if (night !== (dark ? 1 : 0)) {
+      const was = night;
+      night = clamp(night + ((dark ? 1 : -1) * dt) / (calm ? 0.01 : TUNE.dusk), 0, 1);
+      // Au plus sombre du passage, les animaux du jour laissent la place à ceux de la nuit.
+      if (was < 0.5 !== night < 0.5 && !flight) herd.visit(zone, base, yaw, time, dark);
+    }
+    hue(sky.color, 'sky');
+    hue(sky.groundColor, 'earth');
+    hue(sun.color, 'sun');
+    hue(abyssMat.color, 'abyss');
+    hue(matter.foam.color, 'foam');
+    matter.night.value = night;
+    // Sous l'eau seulement : sur la plage et au large, une lampe gênerait les oiseaux de mer.
+    matter.lamp.value = zone && !STOPS[zone].dry && !flight ? night : 0;
+    const [cap, up] = (zone && MOON[zone]) || [197, 25];
+    toMoon.copy(direction(cap * D, up * D));
+    moon.position.copy(camera.position).addScaledVector(toMoon, 480);
+    sun.position.lerpVectors(toSun, toMoon, night).setY(Math.max(0.55, toSun.y + (toMoon.y - toSun.y) * night)).multiplyScalar(100);
+    matter.moon.opacity = matter.stars.opacity = night;
+
     // Sous l'eau : la brume bleue s'épaissit avec la profondeur.
     const y = camera.position.y;
     if (y < 0) {
-      background.copy(shallow).lerp(deep, clamp(-y / 13, 0, 1));
-      fog.near = 6;
-      fog.far = 46;
-      waterMat.color.set(0xd8fbff);
+      hue(background, 'shallow').lerp(hue(c, 'deep'), clamp(-y / 13, 0, 1));
+      fog.near = mid(6, 4);
+      fog.far = mid(46, 34);
+      hue(waterMat.color, 'below');
       waterMat.opacity = 0.55;
-      sky.intensity = 1.6;
-      sun.intensity = 1.7;
+      sky.intensity = mid(1.6, 0.8);
+      sun.intensity = mid(1.7, 0.6);
     } else {
-      background.copy(air);
+      hue(background, 'air');
       fog.near = 110;
       fog.far = 480;
-      waterMat.color.set(0x38b6c9);
+      hue(waterMat.color, 'above');
       waterMat.opacity = 0.2;
-      sky.intensity = 1.9;
-      sun.intensity = 2;
+      sky.intensity = mid(1.9, 0.85);
+      sun.intensity = mid(2, 0.95);
     }
     fog.color.copy(background);
 
@@ -552,7 +616,9 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     matter.time.value = time;
     matter.above.value = y < 0 ? 0 : 1;
     dome.position.copy(camera.position);
-    dome.visible = y >= 0;
+    stars.position.copy(camera.position);
+    dome.visible = y >= 0 && night < 1;
+    stars.visible = moon.visible = y >= 0 && night > 0;
     rolls.forEach((m, k) => {
       m.position.y = Math.sin(time * 0.9 + k * 2) * 0.12;
       m.scale.y = 0.85 + Math.sin(time * 0.7 + k * 3) * 0.2;
@@ -560,23 +626,31 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
     matter.foam.map!.offset.set(time * 0.03, -time * 0.035);
     if (zone && !STOPS[zone].dry && !flight) {
       under.visible = true;
+      matter.shaft.opacity = mid(0.16, 0.025);
+      // La nuit, les poussières deviennent du plancton qui brille.
+      hue(motes.color, 'dust');
+      motes.size = mid(0.08, 0.1);
+      motes.opacity = mid(0.55, 0.65 + Math.sin(time * 1.7) * 0.3);
+      // Les bancs de poissons de jour rentrent dormir.
+      const awake = clamp(1 - night * 2, 0, 1);
       under.position.set(base.x, Math.min(base.y + 4, -0.2), base.z);
       shafts.forEach((m, i) => (m.scale.x = 0.7 + Math.sin(time * 0.35 + i * 1.9) * 0.45));
       dust.position.set(Math.sin(time * 0.1) * 1.2, -4 + Math.sin(time * 0.17) * 0.6, Math.cos(time * 0.08) * 1.2);
       for (const { mesh, v, fish } of schools) {
-        mesh.visible = true;
+        mesh.visible = awake > 0;
+        if (!awake) continue;
         fish.forEach((f, i) => {
           const a = f.a + time * v;
           dummy.position.set(base.x + Math.sin(a) * f.d, Math.min(base.y + f.y + Math.sin(time * 0.8 + f.p) * 0.25, -0.8), base.z + Math.cos(a) * f.d);
           dummy.rotation.set(0, a + (v > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.sin(time * 0.6 + f.p) * 0.15, 0);
-          dummy.scale.setScalar(f.s);
+          dummy.scale.setScalar(f.s * awake);
           dummy.updateMatrix();
           mesh.setMatrixAt(i, dummy.matrix);
         });
         mesh.instanceMatrix.needsUpdate = true;
       }
     }
-    herd.update(time, camera, yaw);
+    herd.update(time, camera, yaw, night);
     place();
     renderer.render(scene, camera);
   };
@@ -663,6 +737,9 @@ export function createLagoon(canvas: HTMLCanvasElement, calm: boolean, onLost: (
         best = animal.id;
       }
       return best;
+    },
+    night(on) {
+      dark = on;
     },
     pause(next) {
       paused = next;

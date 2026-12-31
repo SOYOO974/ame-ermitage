@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Eye, Fish, Gem, Hand, Lightbulb, Map as MapIcon, Search, Shell, Sprout, Star, TreePalm, TriangleAlert, Waves, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Eye, Fish, Gem, Hand, Lightbulb, Map as MapIcon, Moon, Search, Shell, Sprout, Star, Sun, TreePalm, TriangleAlert, Waves, X, type LucideIcon } from 'lucide-react';
 import './lagoon.css';
 import { infoOf } from './articles';
 import { createLagoon, type LagoonEngine } from './lagoonEngine';
+import { NIGHT_TEXT, nightOf } from './nuit';
 import { slop, tap } from './tap';
 import { ZONES, zoneOf, type ZoneId } from './zones';
 
@@ -34,6 +35,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
   const [state, setState] = useState<'charge' | 'ok' | 'sans3d'>('charge');
   const [stop, setStop] = useState<ZoneId | null>(null);
   const [flying, setFlying] = useState(false);
+  const [night, setNight] = useState(false);
   const [turned, setTurned] = useState(false);
   const [hunt, setHunt] = useState<Hunt | null>(null);
   const asked = useRef<string[]>([]);
@@ -53,6 +55,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
     };
   }, []);
   useEffect(() => engine.current?.pause(paused), [paused, state]);
+  useEffect(() => engine.current?.night(night), [night, state]);
 
   const tag = (id: string) => (el: HTMLElement | null) => {
     const tags = engine.current?.tags;
@@ -156,7 +159,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
     );
 
   return (
-    <div className={`la${searching ? ' is-hunt' : ''}`} role="dialog" aria-modal="true" aria-label="Lagon en 3D" inert={paused}>
+    <div className={`la${searching ? ' is-hunt' : ''}${night ? ' is-night' : ''}`} role="dialog" aria-modal="true" aria-label="Lagon en 3D" inert={paused}>
       <div className="la-view" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <canvas ref={canvas} className="la-canvas" aria-hidden="true" />
         {state === 'charge' && <p className="la-wait">Le lagon arrive…</p>}
@@ -186,8 +189,9 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
           here.articles.map((id) => {
             const name = infoOf(id).name;
             const win = hunt?.found && hunt.id === id;
+            const life = night ? nightOf(id) : null;
             return (
-              <button key={id} ref={tag(id)} type="button" className={`la-bubble${win ? ' is-win' : ''}${mastered.includes(id) ? ' is-known' : ''}`} {...tap(() => touch(id))}>
+              <button key={id} ref={tag(id)} type="button" className={`la-bubble${win ? ' is-win' : ''}${mastered.includes(id) ? ' is-known' : ''}${life?.sleeps && !win ? ' is-asleep' : ''}`} {...tap(() => touch(id))}>
                 <span className="la-photo">
                   <img src={mini(id)} alt="" draggable={false} />
                   {mastered.includes(id) && (
@@ -202,7 +206,10 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
                   )}
                 </span>
                 {/* Pendant la recherche, les noms se cachent : on compare avec la photo. */}
-                <span className={searching ? 'sr-only' : 'la-name'}>{name}</span>
+                <span className={searching ? 'sr-only' : 'la-name'}>
+                  {name}
+                  {life && <small className={life.sleeps ? '' : 'is-awake'}> {life.word}</small>}
+                </span>
               </button>
             );
           })}
@@ -211,7 +218,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
           {!hunt && (
             <div className="la-say">
               <h3>{here ? here.title : 'Le lagon en 3D'}</h3>
-              <p>{here ? here.text : 'Touche un endroit pour y plonger. C’est une maquette, pas une vraie carte.'}</p>
+              <p>{here ? (night ? NIGHT_TEXT[here.id] : here.text) : night ? 'Il fait nuit. Touche un endroit pour voir qui dort et qui sort.' : 'Touche un endroit pour y plonger. C’est une maquette, pas une vraie carte.'}</p>
               <p className="la-seen">
                 <Eye aria-hidden="true" />
                 {here ? `Dans ton carnet : ${seenIn(here.articles)} sur ${here.articles.length}` : `Dans ton carnet : ${seenIn(EVERY)} sur ${EVERY.length}`}
@@ -235,10 +242,16 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
                           : 'Où peut-on trouver ça ? Choisis un endroit.'}
                 </p>
               </div>
-              <button type="button" className="en-btn is-icon" aria-label="Arrêter de chercher" onPointerDownCapture={(e) => e.stopPropagation()} {...tap(() => setHunt(null))}>
+              <button type="button" className="en-btn is-icon" aria-label="Arrêter de chercher" {...tap(() => setHunt(null))}>
                 <X aria-hidden="true" />
               </button>
             </div>
+          )}
+          {state === 'ok' && (
+            <button type="button" className="la-sun" aria-label={night ? 'Passer au jour' : 'Passer à la nuit'} {...tap(() => setNight(!night))}>
+              {night ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              <span>{night ? 'Jour' : 'Nuit'}</span>
+            </button>
           )}
         </div>
         {stop && !flying && !turned && (

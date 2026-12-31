@@ -182,6 +182,61 @@ const shaftTexture = () => texture(128, (u, v) => {
 }, false);
 /** Point flou : poussières en suspension. */
 export const dotTexture = () => texture(32, (u, v) => [1, 1, 1, Math.max(0, 1 - Math.hypot(u - 0.5, v - 0.5) * 2) ** 1.5], false);
+/** Ciel de nuit : étoiles serrées en haut, voile de la Voie lactée. */
+const starTexture = () => drawn(2048, 1024, (g) => {
+  const sky = g.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#071127');
+  sky.addColorStop(0.7, '#10264a');
+  sky.addColorStop(1, '#1d3c60');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, 2048, 1024);
+  g.fillStyle = '#1d3c60';
+  g.fillRect(0, 512, 2048, 512);
+  const r = seeded(1912);
+  const way = (x: number) => 250 + Math.sin((x / 2048) * Math.PI * 2 + 1) * 150;
+  for (let i = 0; i < 260; i++) {
+    const x = r() * 2048;
+    const y = way(x) + (r() - 0.5) * 90;
+    const rad = 24 + r() * 60;
+    const f = g.createRadialGradient(x, y, 0, x, y, rad);
+    f.addColorStop(0, 'rgb(150 180 230 / 0.055)');
+    f.addColorStop(1, 'rgb(150 180 230 / 0)');
+    g.fillStyle = f;
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 2100; i++) {
+    const x = r() * 2048;
+    const y = i % 3 ? r() * 500 : way(x) + (r() - 0.5) * 120;
+    const big = r() ** 9;
+    // L'image est tassée près du zénith : on élargit les étoiles pour qu'elles restent rondes.
+    const wide = Math.min(6, 1 / Math.max(0.12, Math.sin((y / 1024) * Math.PI)));
+    g.fillStyle = `rgb(${i % 5 ? '235 243 255' : '255 232 200'} / ${(0.35 + r() * 0.6) * Math.min(1, (512 - y) / 90)})`;
+    g.beginPath();
+    g.ellipse(x, y, (0.55 + big * 1.8) * wide, 0.55 + big * 1.8, 0, 0, 7);
+    g.fill();
+  }
+});
+/** Pleine lune et son halo. */
+const moonTexture = () => drawn(256, 256, (g) => {
+  const halo = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+  halo.addColorStop(0, 'rgb(190 212 255 / 0.55)');
+  halo.addColorStop(0.4, 'rgb(170 198 250 / 0.16)');
+  halo.addColorStop(1, 'rgb(170 198 250 / 0)');
+  g.fillStyle = halo;
+  g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#f6f3e4';
+  g.beginPath();
+  g.arc(128, 128, 40, 0, 7);
+  g.fill();
+  g.clip();
+  const r = seeded(29);
+  for (let i = 0; i < 16; i++) {
+    g.fillStyle = `rgb(168 170 172 / ${0.14 + r() * 0.2})`;
+    g.beginPath();
+    g.arc(96 + r() * 64, 96 + r() * 64, 3 + r() * 12, 0, 7);
+    g.fill();
+  }
+});
 const skyTexture = () => {
   const t = drawn(1024, 512, (g) => {
     const sky = g.createLinearGradient(0, 0, 0, 256);
@@ -220,6 +275,10 @@ export interface Matter {
   time: { value: number };
   /** 1 quand on regarde depuis la surface ou le ciel : l'eau colore le fond selon sa profondeur. */
   above: { value: number };
+  /** 0 le jour, 1 la nuit. */
+  night: { value: number };
+  /** Lampe du plongeur : éclaire ce qu'il regarde, la nuit sous l'eau seulement. */
+  lamp: { value: number };
   /** Corail, roche, animaux : couleur par sommet, grain, lumière dansante. */
   solid: THREE.MeshLambertMaterial;
   ground: THREE.MeshLambertMaterial;
@@ -234,12 +293,16 @@ export interface Matter {
   foam: THREE.MeshBasicMaterial;
   shaft: THREE.MeshBasicMaterial;
   sky: THREE.MeshBasicMaterial;
+  stars: THREE.MeshBasicMaterial;
+  moon: THREE.SpriteMaterial;
   dispose: () => void;
 }
 
 export function createMatter(): Matter {
   const time = { value: 0 };
   const above = { value: 1 };
+  const night = { value: 0 };
+  const lamp = { value: 0 };
   const caustic = causticTexture();
   const grain = grainTexture();
   const extra: { dispose: () => void }[] = [caustic, grain];
@@ -249,6 +312,8 @@ export function createMatter(): Matter {
     mat.onBeforeCompile = (s) => {
       s.uniforms.uTime = time;
       s.uniforms.uAbove = above;
+      s.uniforms.uNight = night;
+      s.uniforms.uLamp = lamp;
       s.uniforms.uCaustic = { value: caustic };
       s.uniforms.uGrain = { value: grain };
       s.vertexShader = s.vertexShader
@@ -266,7 +331,7 @@ export function createMatter(): Matter {
           vUp = normalize(mat3(place) * objectNormal).y;`,
         );
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uAbove;\nuniform sampler2D uCaustic;\nuniform sampler2D uGrain;\nvarying vec3 vSpot;\nvarying float vUp;')
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uAbove;\nuniform float uNight;\nuniform float uLamp;\nuniform sampler2D uCaustic;\nuniform sampler2D uGrain;\nvarying vec3 vSpot;\nvarying float vUp;')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
@@ -279,9 +344,11 @@ export function createMatter(): Matter {
           `float wetness = smoothstep(0.3, -1.0, vSpot.y) * smoothstep(-24.0, -5.0, vSpot.y);
           vec2 cell = vSpot.xz * 0.17 + vSpot.y * 0.05;
           float glint = min(texture2D(uCaustic, cell + uTime * vec2(0.021, 0.013)).r, texture2D(uCaustic, cell * 0.83 - uTime * vec2(0.016, 0.023) + 0.37).r);
-          outgoingLight += diffuseColor.rgb * vec3(0.95, 1.1, 1.0) * glint * wetness * (0.3 + 0.7 * max(vUp, 0.0)) * (1.5 - uAbove);
+          outgoingLight += diffuseColor.rgb * vec3(0.95, 1.1, 1.0) * glint * wetness * (0.3 + 0.7 * max(vUp, 0.0)) * (1.5 - uAbove) * (1.0 - 0.88 * uNight);
+          float far = length(vViewPosition);
+          outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.82) * smoothstep(0.76, 0.99, vViewPosition.z / far) * exp(-far * 0.085) * uLamp * 1.5;
           float under = max(-vSpot.y, 0.0);
-          outgoingLight = mix(outgoingLight, mix(vec3(0.05, 0.5, 0.55), vec3(0.012, 0.13, 0.26), smoothstep(6.0, 22.0, under)), (1.0 - exp(-under * 0.16)) * uAbove * 0.92);
+          outgoingLight = mix(outgoingLight, mix(vec3(0.05, 0.5, 0.55), vec3(0.012, 0.13, 0.26), smoothstep(6.0, 22.0, under)) * mix(vec3(1.0), vec3(0.16, 0.15, 0.27), uNight), (1.0 - exp(-under * 0.16)) * uAbove * 0.92);
           #include <opaque_fragment>`,
         );
     };
@@ -305,6 +372,8 @@ export function createMatter(): Matter {
   return {
     time,
     above,
+    night,
+    lamp,
     solid: wet(lambert({}), { rough: 0.42, fine: 0.55 }),
     ground: wet(lambert({}), { rough: 0.3, fine: 0.21 }),
     brain: wet(lambert({ map: srgb(brainTexture()) }), { rough: 0.15 }),
@@ -317,6 +386,12 @@ export function createMatter(): Matter {
     foam: basic({ map: keep(foamTexture()), transparent: true, depthWrite: false, side: THREE.DoubleSide }),
     shaft: basic({ map: keep(shaftTexture()), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, opacity: 0.16, fog: false }),
     sky: basic({ map: keep(skyTexture()), side: THREE.BackSide, fog: false, depthWrite: false }),
+    stars: basic({ map: keep(starTexture()), side: THREE.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0 }),
+    moon: (() => {
+      const m = new THREE.SpriteMaterial({ map: keep(moonTexture()), fog: false, depthWrite: false, transparent: true, opacity: 0 });
+      extra.push(m);
+      return m;
+    })(),
     dispose: () => extra.forEach((e) => e.dispose()),
   };
 }
@@ -356,7 +431,7 @@ export const ball = (w: number, h: number, l: number, x: number, y: number, z: n
 export const fuse = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) => (g.index ? g : mergeVertices(g))));
 
 /** Tige ronde le long d'une courbe, effilée, au bout arrondi. `shade` : clarté du pied et du bout. */
-function stem(points: THREE.Vector3[], r0: number, r1: number, sides: number, shade: [number, number]): THREE.BufferGeometry {
+export function stem(points: THREE.Vector3[], r0: number, r1: number, sides: number, shade: [number, number]): THREE.BufferGeometry {
   const pos: number[] = [];
   const col: number[] = [];
   const idx: number[] = [];
@@ -598,6 +673,18 @@ function fishShape(paint: (y: number, z: number, c: THREE.Color) => void, tall: 
   ]);
 }
 
+/** Terrier de crabe : un trou sombre et la butte de sable sortie en creusant. */
+function burrow(): THREE.BufferGeometry {
+  const heap = smooth(new THREE.IcosahedronGeometry(1, 4), (p) => {
+    const k = 0.8 + fbm(p.x * 3 + 5, p.z * 3 + 5, 3) * 0.45;
+    p.set(p.x * 0.42 * k, p.y * 0.17 * k, p.z * 0.34 * k + 0.42);
+  });
+  const hole = new THREE.CircleGeometry(0.17, 18).rotateX(-Math.PI / 2).translate(0, 0.07, 0);
+  const rim = smooth(new THREE.TorusGeometry(0.19, 0.055, 6, 20).rotateX(-Math.PI / 2).translate(0, 0.04, 0));
+  hole.deleteAttribute('uv');
+  return fuse([dye(heap, (_x, y, _z, c) => c.setScalar(0.86 + y * 0.9)), plain(hole, 0x2c2015), dye(rim, (_x, y, _z, c) => c.setScalar(0.72 + y * 2.2))]);
+}
+
 export function createShapes() {
   const white = new THREE.Color(0xf4f7f4);
   const black = new THREE.Color(0x15202a);
@@ -611,6 +698,7 @@ export function createShapes() {
     grass: { near: tuft(1, 9, 0.034, 5, 0), far: tuft(1, 6, 0.045, 3, 0) },
     weed: { near: tuft(2, 7, 0.1, 6, 0.45), far: tuft(2, 5, 0.1, 3, 0.3) },
     sponge: sponge(),
+    burrow: burrow(),
     fan: fan(),
     filao: filao(),
     bush: bush(),

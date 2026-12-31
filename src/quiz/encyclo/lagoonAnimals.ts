@@ -1,8 +1,8 @@
 // Animaux du lagon en 3D, modelés par le code : tortue verte, raie aigle, baleine à bosse, zourite, dauphins à long bec, paille-en-queue,
-// requin-baleine, raie manta.
-// Ils tournent autour du plongeur et entrent dans sa vue à son arrivée. Table `HOME` : qui vit dans quelle escale.
+// requin-baleine, raie manta, crabe fantôme, héron strié, couronne d'épines, oursins diadèmes, pétrel de Barau.
+// Ils tournent autour du plongeur et entrent dans sa vue à son arrivée. Tables `HOME` et `NIGHT` : qui vit dans quelle escale, le jour et la nuit.
 import * as THREE from 'three';
-import { ball, dye, fbm, fuse, plain, seeded, smooth, type Matter } from './lagoonShapes';
+import { ball, dye, fbm, fuse, plain, seeded, smooth, stem, type Matter } from './lagoonShapes';
 import type { ZoneId } from './zones';
 
 /** Nageoire souple et bombée, attachée à l'origine, tendue vers +x et courbée vers l'arrière. */
@@ -33,6 +33,22 @@ function mapFromAbove(g: THREE.BufferGeometry, halfX: number, halfZ: number) {
   return g;
 }
 
+interface Path {
+  radius: number;
+  up: number;
+  speed: number;
+  reach: number;
+  lean: number;
+  level: 'eau' | 'surface' | 'ciel' | 'sol';
+  lead: number;
+  /** Cap fixe (degrés, comme les escales) : l'animal reste là. */
+  spot?: number;
+  /** Pivote sur lui-même : 0 = il avance droit devant, π/2 = il fait face au plongeur. */
+  turn?: number;
+  /** Va-et-vient, à la place de `speed` : angle selon l'heure. */
+  roam?: (time: number) => number;
+}
+
 interface Animal {
   /** Fiche ouverte quand on le touche. */
   id: string;
@@ -41,10 +57,13 @@ interface Animal {
   at?: THREE.Object3D;
   /**
    * Rayon du cercle, hauteur par rapport aux yeux, vitesse (rad/s), demi-longueur (pour le toucher), inclinaison vers le plongeur.
-   * `level` : sous l'eau, à la surface ou dans le ciel. `lead` : angle de départ, en radians avant le centre de la vue.
+   * `level` : sous l'eau, à la surface, dans le ciel, ou posé au sol (`up` : hauteur du corps au-dessus du sol). `lead` : angle de départ, en radians avant le centre de la vue.
    */
-  path: { radius: number; up: number; speed: number; reach: number; lean: number; level: 'eau' | 'surface' | 'ciel'; lead: number };
-  move: (time: number) => void;
+  path: Path;
+  /** Ce qui change la nuit. */
+  nightPath?: Partial<Path>;
+  /** `night` : 0 le jour, 1 la nuit. */
+  move: (time: number, night: number) => void;
 }
 
 function turtle(matter: Matter): Animal {
@@ -147,12 +166,16 @@ function turtle(matter: Matter): Animal {
     id: 'tortue-verte',
     root,
     path: { radius: 6.2, up: 0.1, speed: 0.13, reach: 1.5, lean: 0.38, level: 'eau', lead: -0.35 },
-    move(t) {
-      const beat = Math.sin(t * 1.7);
+    // La nuit, elle se pose au fond et dort.
+    nightPath: { radius: 5.6, up: 0.2, speed: 0, lean: 0, level: 'sol', lead: -0.12, turn: 0.35 },
+    move(t, night) {
+      const rest = night > 0.5;
+      const beat = rest ? -0.35 : Math.sin(t * 1.7);
       front.forEach((m, i) => {
         m.rotation.z = (i ? -1 : 1) * (beat * 0.55 + 0.05);
-        m.rotation.x = Math.cos(t * 1.7) * 0.28;
+        m.rotation.x = rest ? 0.1 : Math.cos(t * 1.7) * 0.28;
       });
+      root.scale.y = rest ? 1 + Math.sin(t * 0.7) * 0.012 : 1;
       back.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * beat * 0.16));
     },
   };
@@ -648,17 +671,26 @@ function spinners(matter: Matter): Animal {
   };
 }
 
-function tropicbird(matter: Matter): Animal {
+/** Oiseau de mer : paille-en-queue le jour, pétrel de Barau (`petrel`) la nuit. */
+function seabird(matter: Matter, petrel: boolean): Animal {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
   const white = new THREE.Color(0xffffff);
+  const slate = new THREE.Color(0x4a525c);
+  const soot = new THREE.Color(0x1b2026);
   const outline: [number, number][] = [[0.01, -0.82], [0.05, -0.7], [0.11, -0.45], [0.165, -0.12], [0.175, 0.12], [0.14, 0.34], [0.112, 0.46], [0.118, 0.58], [0.09, 0.69], [0.035, 0.75], [0.01, 0.76]];
   const curve = new THREE.SplineCurve(outline.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(36).map((v) => new THREE.Vector2(Math.max(v.x, 0.004), v.y));
-  const trunk = dye(smooth(new THREE.LatheGeometry(curve, 24).rotateX(Math.PI / 2)), (_x, _y, _z, c) => c.copy(white));
+  const trunk = dye(smooth(new THREE.LatheGeometry(curve, 24).rotateX(Math.PI / 2)), (x, y, z, c) => {
+    c.copy(white);
+    if (!petrel) return;
+    // Dos gris ardoise, calotte noire, front et ventre blancs.
+    c.lerp(slate, THREE.MathUtils.smoothstep(y + Math.abs(x) * 0.25, 0.02, 0.06) * THREE.MathUtils.smoothstep(-z, -0.62, -0.5));
+    if (z > 0.42 && z < 0.68) c.lerp(soot, THREE.MathUtils.smoothstep(y, 0.0, 0.03));
+  });
   // Trait noir devant et derrière l'œil.
   const eyes = [1, -1].flatMap((s) => [plain(ball(0.02, 0.026, 0.085, s * 0.098, 0.045, 0.61, 4), 0x14181c), plain(ball(0.006, 0.007, 0.007, s * 0.119, 0.056, 0.63, 1), 0xffffff)]);
-  const bill = plain(smooth(new THREE.ConeGeometry(0.042, 0.24, 12, 4).scale(0.7, 1, 1).rotateX(Math.PI / 2), (p) => (p.y -= Math.max(0, p.z) ** 2 * 1.6)).translate(0, -0.005, 0.82), 0xf0a52a);
+  const bill = plain(smooth(new THREE.ConeGeometry(0.042, 0.24, 12, 4).scale(0.7, 1, 1).rotateX(Math.PI / 2), (p) => (p.y -= Math.max(0, p.z) ** 2 * 1.6)).translate(0, -0.005, 0.82), petrel ? 0x14171b : 0xf0a52a);
   body.add(new THREE.Mesh(fuse([trunk, ...eyes, bill]), matter.solid));
 
   // Ailes étroites et pointues : une grille qui bat, comme pour la raie.
@@ -670,14 +702,14 @@ function tropicbird(matter: Matter): Animal {
     const s = p.getX(i);
     const v = p.getZ(i);
     const a = Math.abs(s);
-    const chord = 0.2 * (1 - a ** 2.4) ** 0.8 + 0.006;
+    const chord = (petrel ? 0.235 : 0.2) * (1 - a ** 2.4) ** 0.8 + 0.006;
     // Poignet avancé, main tirée vers l'arrière.
     const lead = 0.17 * Math.sin(Math.min(a / 0.42, 1) * 1.57) - Math.max(0, a - 0.42) ** 1.25 * 0.85;
     return { x: s * 1.32, z: v * chord + lead + 0.02, a, thick: 0.03 * (1 - a) * Math.sqrt(Math.max(0, 1 - v * v)) + 0.003 };
   });
   const plumage = (above: boolean) =>
     painted(1024, 256, (g) => {
-      g.fillStyle = '#ffffff';
+      g.fillStyle = petrel && above ? '#59626d' : '#ffffff';
       g.fillRect(0, 0, 1024, 256);
       for (const s of [-1, 1]) {
         g.save();
@@ -693,7 +725,29 @@ function tropicbird(matter: Matter): Animal {
           g.lineTo(74 + i * 18, 256);
           g.stroke();
         }
-        if (above) {
+        if (petrel) {
+          g.fillStyle = '#1d2329';
+          g.beginPath();
+          if (above) {
+            // Dessus : un grand M sombre d'une aile à l'autre.
+            g.moveTo(30, 256);
+            g.lineTo(120, 256);
+            g.lineTo(250, 110);
+            g.lineTo(512, 120);
+            g.lineTo(512, 0);
+            g.lineTo(250, 0);
+            g.fill();
+          } else {
+            // Dessous : blanc, bordé de noir.
+            g.moveTo(200, 0);
+            g.lineTo(512, 0);
+            g.lineTo(512, 256);
+            g.lineTo(400, 200);
+            g.lineTo(250, 40);
+            g.fill();
+            g.fillRect(60, 236, 452, 20);
+          }
+        } else if (above) {
           g.fillStyle = '#14181c';
           // Barre noire en biais près du corps, puis bout d'aile noir.
           g.beginPath();
@@ -717,17 +771,18 @@ function tropicbird(matter: Matter): Animal {
 
   // Les deux « pailles » : de longues plumes souples.
   const straws = plain(fuse([1, -1].map((s) => plain(smooth(new THREE.CylinderGeometry(0.004, 0.02, 1.75, 5, 18).scale(1, 1, 0.6).rotateX(-Math.PI / 2)).translate(s * 0.022, 0, -1.55), 0xffffff))), 0xffffff);
-  const fan = plain(smooth(new THREE.IcosahedronGeometry(1, 5).scale(0.11, 0.014, 0.26)).translate(0, 0, -0.82), 0xffffff);
+  const fan = plain(smooth(new THREE.IcosahedronGeometry(1, 5).scale(0.11, 0.014, 0.26)).translate(0, 0, -0.82), petrel ? 0x3a4149 : 0xffffff);
   const sp = straws.getAttribute('position');
   const still = Float32Array.from(sp.array);
-  body.add(new THREE.Mesh(straws, matter.solid), new THREE.Mesh(fan, matter.solid));
+  if (!petrel) body.add(new THREE.Mesh(straws, matter.solid));
+  body.add(new THREE.Mesh(fan, matter.solid));
   return {
-    id: 'paille-en-queue',
+    id: petrel ? 'petrel-de-barau' : 'paille-en-queue',
     root,
-    path: { radius: 7.4, up: 2.1, speed: 0.24, reach: 1.2, lean: 0.35, level: 'ciel', lead: -0.6 },
+    path: { radius: petrel ? 7 : 7.4, up: petrel ? 2.5 : 2.1, speed: petrel ? 0.3 : 0.24, reach: 1.2, lean: petrel ? -0.45 : 0.35, level: 'ciel', lead: -0.6 },
     move(t) {
       // Des battements rapides, puis un moment à planer.
-      const beat = THREE.MathUtils.smoothstep(Math.sin(t * 0.8 + 0.6), -0.45, 0.25);
+      const beat = petrel ? THREE.MathUtils.smoothstep(Math.sin(t * 0.7), 0.35, 0.8) * 0.8 : THREE.MathUtils.smoothstep(Math.sin(t * 0.8 + 0.6), -0.45, 0.25);
       rest.forEach((r, i) => {
         const y = r.a ** 1.2 * (0.16 + Math.sin(t * 11 - r.a * 1.1) * 0.52 * beat) - r.a ** 3 * 0.12;
         p.setXYZ(i, r.x * (1 - Math.abs(y) * 0.12), y + r.thick + 0.05, r.z);
@@ -737,6 +792,11 @@ function tropicbird(matter: Matter): Animal {
       top.computeVertexNormals();
       under.computeVertexNormals();
       body.position.y = -Math.sin(t * 11) * 0.045 * beat;
+      if (petrel) {
+        // Grandes glissades penchées, typiques des pétrels.
+        body.rotation.z = Math.sin(t * 0.55) * 0.5;
+        return;
+      }
       for (let i = 0; i < sp.count; i++) {
         const back = Math.max(0, -still[i * 3 + 2] - 0.7);
         const side = Math.sign(still[i * 3]) || 1;
@@ -917,6 +977,7 @@ function manta(matter: Matter): Animal {
     id: 'raie-manta',
     root,
     path: { radius: 10.5, up: 0, speed: 0.12, reach: 2.2, lean: 0.35, level: 'eau', lead: -0.8 },
+    nightPath: { up: 1.6 },
     move(t) {
       rest.forEach((r, i) => {
         const y = Math.sin(t * 1.25 - r.a * 1.4) * r.a ** 1.6 * 0.85;
@@ -930,26 +991,351 @@ function manta(matter: Matter): Animal {
   };
 }
 
-type Kind = 'tortue' | 'raie' | 'baleine' | 'zourite' | 'dauphins' | 'oiseau' | 'requin' | 'manta';
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** Crabe fantôme : il court de côté, s'arrête, porte sa pince à la bouche, repart. `n` : chacun son trajet. */
+function crab(matter: Matter, n: number): Animal {
+  const root = new THREE.Group();
+  root.scale.setScalar([0.85, 0.72, 0.62][n - 1]);
+  const sand = new THREE.Color(0xcdb98e);
+  const speck = new THREE.Color(0x7d6d55);
+  const pale = new THREE.Color(0xf4ecd8);
+  const skin = (x: number, y: number, z: number, c: THREE.Color) => c.copy(sand).lerp(speck, THREE.MathUtils.smoothstep(fbm(x * 9 + 7, z * 9 + y * 5 + 7, 3), 0.42, 0.6) * 0.75);
+  // Carapace presque carrée, bombée, plus étroite derrière.
+  const square = (v: number) => Math.sign(v) * Math.abs(v) ** 0.62;
+  const shell = dye(
+    smooth(new THREE.IcosahedronGeometry(1, 10), (p) => {
+      const back = 1 - Math.max(0, -p.z) * 0.22;
+      p.set(square(p.x) * 0.34 * back, square(p.y) * (p.y > 0 ? 0.17 : 0.15), square(p.z) * 0.27);
+    }),
+    (x, y, z, c) => {
+      skin(x, y, z, c);
+      if (y < -0.02) c.lerp(pale, THREE.MathUtils.smoothstep(-y, 0.02, 0.09));
+      // Face : creux violacés sous les yeux.
+      if (z > 0.2 && y < 0.09 && y > -0.08 && Math.abs(x) > 0.08) c.lerp(speck, 0.55);
+    },
+  );
+  const parts: THREE.BufferGeometry[] = [shell];
+  for (const s of [1, -1]) {
+    // Yeux dressés, avec leur pointe.
+    parts.push(
+      plain(stem([V(s * 0.1, 0.1, 0.22), V(s * 0.13, 0.18, 0.25)], 0.026, 0.026, 7, [1, 1]), 0xe6dcc4),
+      dye(ball(0.052, 0.105, 0.052, s * 0.14, 0.27, 0.255, 4), (_x, y, _z, c) => c.set(0xf3efe2).lerp(speck, THREE.MathUtils.smoothstep(y, 0.3, 0.37) * 0.7)),
+      plain(ball(0.013, 0.06, 0.02, s * 0.145, 0.28, 0.302, 2), 0x14100d),
+      plain(stem([V(s * 0.14, 0.36, 0.255), V(s * 0.145, 0.47, 0.25)], 0.02, 0.008, 6, [1, 1]), 0x4a2c26),
+    );
+  }
+  root.add(new THREE.Mesh(fuse(parts), matter.solid));
+
+  // Pinces : une grande, une petite, tenues devant.
+  const claw = (side: number, size: number) => {
+    const g = new THREE.Group();
+    const arm = dye(stem([V(0, 0, 0), V(side * 0.14, 0.03, 0.08), V(side * 0.13, -0.03, 0.2)], 0.055, 0.06, 8, [1, 1]), skin);
+    const palm = plain(ball(0.085 * size, 0.1 * size, 0.13 * size, side * 0.05, -0.05, 0.28, 5), 0xf6f1e6);
+    const finger = (up: number) => plain(stem([V(side * 0.02, -0.05 + up * 0.035 * size, 0.36), V(side * -0.05, -0.05 + up * 0.06 * size, 0.36 + 0.09 * size), V(side * -0.11, -0.05 + up * 0.012, 0.36 + 0.15 * size)], 0.045 * size, 0.012, 7, [1, 1]), 0xfdfaf2);
+    g.add(new THREE.Mesh(fuse([arm, palm, finger(1), finger(-1)]), matter.solid));
+    g.position.set(side * 0.27, -0.05, 0.18);
+    root.add(g);
+    return g;
+  };
+  const claws = [claw(1, 1.35), claw(-1, 0.9)];
+
+  // Pattes : deux groupes qui avancent à tour de rôle.
+  const GROUND = -0.42;
+  const sets = [0, 1].map((k) => {
+    const legs: THREE.BufferGeometry[] = [];
+    for (const s of [1, -1])
+      for (let i = 0; i < 4; i++) {
+        if ((i + (s > 0 ? 0 : 1)) % 2 !== k) continue;
+        const z = 0.15 - i * 0.12;
+        const out = (0.34 - i * 0.22) * 0.55;
+        const long = [0.94, 1.06, 1, 0.82][i];
+        legs.push(dye(stem([V(s * 0.27, -0.05, z), V(s * 0.45 * long, 0.12, z + out * 0.4), V(s * 0.62 * long, 0.08, z + out * 0.75), V(s * 0.76 * long, -0.14, z + out), V(s * 0.86 * long, GROUND, z + out * 1.15)], 0.058, 0.014, 7, [1, 1]), skin));
+      }
+    const m = new THREE.Mesh(fuse(legs), matter.solid);
+    root.add(m);
+    return m;
+  });
+
+  const PERIOD = 4.6 + n * 0.7;
+  const goal = seeded(n * 613);
+  const goals = Array.from({ length: 64 }, () => (goal() - 0.5) * 1.15);
+  goals[63] = 0.35;
+  const roam = (t: number) => {
+    const k = Math.floor(t / PERIOD);
+    return THREE.MathUtils.lerp(goals[(k + 63) % 64], goals[k % 64], THREE.MathUtils.smoothstep(t / PERIOD - k, 0.02, 0.36));
+  };
+  const radius = [6, 7.4, 6.8][n - 1];
+  return {
+    id: 'crabe-fantome',
+    root,
+    path: { radius, up: 0.4 * root.scale.x, speed: 0, reach: 0.95 * root.scale.x, lean: 0, level: 'sol', lead: [-0.1, 0.75, -0.95][n - 1], turn: Math.PI / 2, roam },
+    move(t) {
+      const run = roam(t) * radius * 7;
+      const pace = Math.min(1, Math.abs(roam(t + 0.05) - roam(t - 0.05)) * 30);
+      sets.forEach((m, i) => {
+        const a = run + i * Math.PI;
+        m.position.x = Math.sin(a) * 0.07 * pace;
+        m.position.y = Math.max(0, Math.cos(a)) * 0.07 * pace;
+      });
+      // À l'arrêt, il mange : une pince puis l'autre.
+      claws.forEach((g, i) => {
+        const bite = (1 - pace) * Math.max(0, Math.sin(t * 3.2 + i * Math.PI));
+        g.rotation.x = -bite * 0.45;
+        g.rotation.y = (i ? 1 : -1) * bite * 0.35;
+      });
+    },
+  };
+}
+
+/** Rocher de basalte, posé avec l'animal qui s'en sert. */
+const boulder = (seed: number, w: number, h: number, l: number) =>
+  dye(
+    smooth(new THREE.IcosahedronGeometry(1, 9), (p) => {
+      const n = 0.72 + fbm(p.x * 1.5 + seed, p.z * 1.5 + p.y + seed, 4) * 0.55;
+      p.set(p.x * w * n, p.y * h * n, p.z * l * n);
+    }),
+    (x, y, z, c) => c.set(0x4b494b).multiplyScalar(0.7 + fbm(x * 3 + seed, z * 3 + y * 2, 4) * 0.75),
+  );
+
+/** Héron strié : immobile sur son rocher, puis un coup de bec. */
+function heron(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const bird = new THREE.Group();
+  bird.position.set(0, 0.62, 0);
+  root.add(new THREE.Mesh(boulder(4.4, 1.05, 0.72, 0.95), matter.solid), bird);
+  const slate = new THREE.Color(0x76878a);
+  const wing = new THREE.Color(0x42524f);
+  const edge = new THREE.Color(0xcfd2bd);
+  const buff = new THREE.Color(0xb7a99a);
+  // Corps penché vers l'avant : dos gris, ventre clair, plumes d'aile bordées de clair.
+  const body = dye(
+    smooth(new THREE.IcosahedronGeometry(1, 12), (p) => {
+      const rear = Math.max(0, -p.z);
+      p.set(p.x * 0.2 * (1 - rear * 0.4), p.y * 0.23 * (1 - rear * 0.45), p.z * 0.44);
+    }),
+    (x, y, z, c) => {
+      c.copy(buff).lerp(slate, THREE.MathUtils.smoothstep(y, -0.09, 0.02));
+      if (Math.abs(x) > 0.075 && z < 0.24 && y > -0.12) {
+        const row = Math.abs(Math.sin((z * 1.15 - y * 1.5) * 17));
+        c.copy(wing).lerp(edge, row < 0.2 ? 0.85 : 0);
+      }
+    },
+  ).rotateX(-0.62).translate(0, 0.55, 0);
+  const tail = plain(ball(0.075, 0.03, 0.19, 0, 0, 0, 4).rotateX(-0.75).translate(0, 0.3, -0.36), 0x3b4a49);
+  const legs = [1, -1].map((s) => plain(stem([V(s * 0.08, 0.42, 0), V(s * 0.09, 0.2, 0.05), V(s * 0.095, 0.015, -0.01)], 0.03, 0.02, 7, [1, 1]), 0xdca03a));
+  const toes = [1, -1].flatMap((s) => [-0.5, 0, 0.5].map((a) => plain(stem([V(s * 0.095, 0.015, 0), V(s * 0.095 + Math.sin(a) * 0.13, 0.008, Math.cos(a) * 0.13)], 0.016, 0.009, 5, [1, 1]), 0xdca03a)));
+  bird.add(new THREE.Mesh(fuse([body, tail, ...legs, ...toes]), matter.solid));
+
+  // Cou, tête et long bec : c'est cette partie qui frappe.
+  const neck = new THREE.Group();
+  neck.position.set(0, 0.74, 0.22);
+  bird.add(neck);
+  const throat = dye(stem([V(0, -0.14, -0.1), V(0, 0.0, 0.03), V(0, 0.12, 0.12), V(0, 0.2, 0.22)], 0.15, 0.085, 14, [1, 1]), (x, y, z, c) => c.copy(slate).lerp(buff, THREE.MathUtils.smoothstep(z - y * 0.7, -0.02, 0.09)).lerp(edge, Math.abs(x) < 0.025 && z > 0.08 ? 0.5 : 0));
+  const cap = new THREE.Color(0x1f2e35);
+  const head = dye(
+    smooth(new THREE.IcosahedronGeometry(1, 8), (p) => p.set(p.x * 0.088, p.y * 0.088 + 0.23, p.z * 0.16 + 0.27)),
+    (_x, y, z, c) => c.copy(buff).lerp(cap, THREE.MathUtils.smoothstep(y, 0.235 - (z - 0.27) * 0.1, 0.262 - (z - 0.27) * 0.1)),
+  );
+  const crest = plain(stem([V(0, 0.29, 0.2), V(0, 0.27, 0.06), V(0, 0.2, -0.08)], 0.045, 0.006, 7, [1, 1]), 0x1f2e35);
+  const bill = dye(smooth(new THREE.ConeGeometry(0.04, 0.44, 12, 4).rotateX(Math.PI / 2)).translate(0, 0.222, 0.62), (_x, y, _z, c) => c.set(y > 0.218 ? 0x2f3331 : 0xb9a24c));
+  const eyes = [1, -1].flatMap((s) => [plain(ball(0.014, 0.026, 0.028, s * 0.078, 0.238, 0.345, 3), 0xf4cf3c), plain(ball(0.007, 0.013, 0.013, s * 0.09, 0.238, 0.35, 2), 0x0b0d0e), plain(ball(0.008, 0.012, 0.06, s * 0.066, 0.224, 0.405, 2), 0xd8c152)]);
+  neck.add(new THREE.Mesh(fuse([throat, head, crest, bill, ...eyes]), matter.solid));
+  const CYCLE = 9;
+  const step = THREE.MathUtils.smoothstep;
+  return {
+    id: 'heron-strie',
+    root,
+    at: neck,
+    path: { radius: 7, up: 0.1, speed: 0, reach: 1.15, lean: 0, level: 'sol', lead: 0, spot: 292, turn: Math.PI + 0.35 },
+    move(t) {
+      const k = t % CYCLE;
+      // Il se tasse, vise, frappe d'un coup, puis se redresse lentement.
+      const aim = step(k, 4.5, 6.4) * (1 - step(k, 6.6, 6.75));
+      const hit = step(k, 6.6, 6.75) * (1 - step(k, 6.95, 7.7));
+      neck.rotation.x = Math.sin(t * 0.5) * 0.04 + aim * 0.2 + hit * 0.95;
+      neck.position.z = 0.22 - aim * 0.07 + hit * 0.16;
+      neck.position.y = 0.74 - aim * 0.05;
+      neck.rotation.y = Math.sin(t * 0.37) * 0.25 * (1 - Math.max(aim, hit));
+      bird.rotation.x = aim * 0.06 + hit * 0.2;
+    },
+  };
+}
+
+/** Couronne d'épines sur un corail : derrière elle, le squelette est tout blanc. */
+function crownOfThorns(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const live = new THREE.Color(0xa9713f);
+  const bare = new THREE.Color(0xf4f1e6);
+  const eaten = (x: number, z: number) => THREE.MathUtils.smoothstep(x + (fbm(x * 2.4 + 9, z * 2.4 + 9, 3) - 0.45) * 1.7, -0.08, 0.1);
+  const [W, H] = [1.45, 0.72];
+  /** Hauteur du corail à cette distance de son centre. */
+  const top = (d: number) => H * Math.sqrt(Math.max(0, 1 - (d / W) ** 2));
+  const mound = dye(smooth(new THREE.IcosahedronGeometry(1, 9).scale(W, H, W)), (x, y, z, c) => c.copy(live).lerp(bare, eaten(x, z)).multiplyScalar(0.6 + 0.35 * Math.max(0, y / H)));
+  const r = seeded(808);
+  const twigs = Array.from({ length: 250 }, (_, i) => {
+    const a = i * 2.4;
+    const d = Math.sqrt((i + 0.5) / 250) * W * 0.97;
+    const [x, z] = [Math.sin(a) * d, Math.cos(a) * d];
+    const y = top(d) - 0.03;
+    const h = 0.12 + r() * 0.08;
+    const n = V(x / W ** 2, y / H ** 2, z / W ** 2).normalize();
+    const g = stem([V(x, y, z), V(x + n.x * h, y + n.y * h, z + n.z * h)], 0.055, 0.032, 5, [0.72, 1.12]);
+    const shade = g.getAttribute('color');
+    const c = live.clone().lerp(bare, eaten(x, z));
+    for (let k = 0; k < shade.count; k++) shade.setXYZ(k, shade.getX(k) * c.r, shade.getX(k) * c.g, shade.getX(k) * c.b);
+    return g;
+  });
+  root.add(new THREE.Mesh(fuse([mound, ...twigs]), matter.solid));
+
+  // L'étoile épouse le corail : chaque point garde son bras et sa distance au centre, la forme est recalculée quand elle bouge.
+  const ARMS = 15;
+  const purple = new THREE.Color(0x6a3fb4);
+  const wine = new THREE.Color(0x8a1f58);
+  const star = new THREE.Group();
+  root.add(star);
+  const bits: THREE.BufferGeometry[] = [];
+  bits.push(dye(smooth(new THREE.IcosahedronGeometry(1, 8), (p) => p.set(p.x * 0.5, p.y * 0.13 + 0.1, p.z * 0.5)), (x, _y, z, c) => c.copy(wine).lerp(purple, THREE.MathUtils.smoothstep(fbm(x * 9 + 3, z * 9 + 3, 3), 0.4, 0.55))));
+  for (let a = 0; a < ARMS; a++) {
+    const t = (a / ARMS) * Math.PI * 2;
+    const long = 1.06 + r() * 0.14;
+    const pts = Array.from({ length: 9 }, (_, i) => V(Math.sin(t) * (0.3 + (long - 0.3) * (i / 8)), 0.09, Math.cos(t) * (0.3 + (long - 0.3) * (i / 8))));
+    bits.push(
+      dye(stem(pts, 0.115, 0.045, 9, [1, 1]), (x, y, z, c) => {
+        const across = Math.abs(x * Math.cos(t) - z * Math.sin(t));
+        c.copy(purple).lerp(wine, THREE.MathUtils.smoothstep(across, 0.03, 0.085)).multiplyScalar(y > 0.09 ? 1.15 : 0.6);
+      }),
+    );
+  }
+  const spike = (x: number, z: number, lean: number, len: number) => {
+    const a = Math.atan2(x, z) + (r() - 0.5) * 1.5;
+    const g = new THREE.ConeGeometry(0.02, len, 5, 1).translate(0, len / 2, 0).rotateX(lean).rotateY(a).translate(x, 0.13, z);
+    g.deleteAttribute('uv');
+    bits.push(dye(g, (px, py, pz, c) => c.set(0x8c86a8).lerp(new THREE.Color(0xd8405a), THREE.MathUtils.smoothstep(Math.hypot(px - x, py - 0.13, pz - z) / len, 0.55, 1))));
+  };
+  for (let i = 0; i < 70; i++) spike(Math.sin(i * 2.4) * Math.sqrt(i / 70) * 0.46, Math.cos(i * 2.4) * Math.sqrt(i / 70) * 0.46, 0.15 + r() * 0.45, 0.2 + r() * 0.07);
+  for (let a = 0; a < ARMS; a++)
+    for (let i = 0; i < 20; i++) {
+      const t = (a / ARMS) * Math.PI * 2 + ((i % 3) - 1) * 0.06;
+      const d = 0.42 + (i / 20) * 0.7;
+      spike(Math.sin(t) * d, Math.cos(t) * d, 0.35 + r() * 0.6, 0.2 + r() * 0.08);
+    }
+  const shape = fuse(bits);
+  const p = shape.getAttribute('position');
+  const still = Float32Array.from(p.array);
+  star.add(new THREE.Mesh(shape, matter.solid));
+  const drape = (t: number, sx: number, sz: number) => {
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [still[i * 3], still[i * 3 + 1], still[i * 3 + 2]];
+      const d = Math.hypot(x, z);
+      const a = Math.atan2(x, z);
+      // Bouts des bras qui se soulèvent l'un après l'autre.
+      const curl = Math.max(0, d - 0.75) * (0.12 + 0.3 * Math.max(0, Math.sin(t * 0.9 + a * 3)));
+      const side = Math.sin(t * 0.6 + a * 5) * Math.max(0, d - 0.5) * 0.09;
+      const nx = x + Math.cos(a) * side;
+      const nz = z - Math.sin(a) * side;
+      p.setXYZ(i, nx, y + 0.17 + top(Math.min(W * 0.93, Math.hypot(nx + sx, nz + sz))) + curl, nz);
+    }
+    p.needsUpdate = true;
+  };
+  return {
+    id: 'acanthaster-couronne-epines',
+    root,
+    path: { radius: 5.6, up: -0.1, speed: 0, reach: 1.4, lean: 0, level: 'sol', lead: 0, spot: 322, turn: Math.PI / 2 },
+    move(t, night) {
+      // Très lente ; un peu plus active la nuit.
+      const go = t * (night ? 0.16 : 0.07);
+      const sx = -0.22 + Math.sin(go) * 0.16;
+      const sz = Math.sin(go * 0.7) * 0.14;
+      star.position.set(sx, 0, sz);
+      drape(t * (night ? 1.5 : 1), sx, sz);
+    },
+  };
+}
+
+/** Trois oursins diadèmes : serrés contre leur rocher le jour, dehors la nuit pour brouter. */
+function urchins(matter: Matter): Animal {
+  const root = new THREE.Group();
+  const stone = new THREE.Mesh(dye(boulder(7.7, 1.15, 0.85, 0.8), (x, y, z, c) => c.set(0xa39684).multiplyScalar(0.62 + fbm(x * 3 + 2, z * 3 + y * 2, 4) * 0.8)), matter.solid);
+  stone.position.set(0, 0.2, -0.75);
+  root.add(stone);
+  const r = seeded(66);
+  const core = [
+    plain(ball(0.25, 0.2, 0.25, 0, 0.24, 0, 5), 0x17141d),
+    // Petit sac clair, au sommet, avec son anneau orange ; cinq points bleus autour.
+    plain(ball(0.055, 0.055, 0.055, 0, 0.47, 0, 3), 0xd9cfd6),
+    plain(ball(0.03, 0.02, 0.03, 0, 0.522, 0, 2), 0xe5672c),
+    ...Array.from({ length: 5 }, (_, i) => plain(ball(0.017, 0.017, 0.017, Math.sin(i * 1.257) * 0.135, 0.42, Math.cos(i * 1.257) * 0.135, 1), 0x58b7ff)),
+  ];
+  const needles = Array.from({ length: 190 }, (_, i) => {
+    // Réparties sur la boule, sauf dessous.
+    const y = 1 - (i / 190) * 1.35;
+    const a = i * 2.39996;
+    const ring = Math.sqrt(Math.max(0, 1 - y * y));
+    const dir = V(Math.sin(a) * ring, y, Math.cos(a) * ring).add(V((r() - 0.5) * 0.24, (r() - 0.5) * 0.2, (r() - 0.5) * 0.24)).normalize();
+    const len = (y < 0 ? 0.4 : 0.72 + r() * 0.38) * (i < 6 ? 0.6 : 1);
+    const from = V(dir.x * 0.2, 0.24 + dir.y * 0.16, dir.z * 0.2);
+    return dye(stem([from, from.clone().addScaledVector(dir, len)], 0.012, 0.003, 3, [1, 1]), (x, yy, z, c) => c.set(0x1b1826).lerp(new THREE.Color(0x625a86), Math.min(1, Math.hypot(x, yy - 0.24, z) * 0.75)));
+  });
+  const shape = fuse([...core, ...needles]);
+  const p = shape.getAttribute('position');
+  const still = Float32Array.from(p.array);
+  const team = [[-0.95, 0.1, 1.05], [0.15, 0.32, 0.9], [1.15, 0, 0.75]].map(([x, z, size], i) => {
+    const m = new THREE.Mesh(shape, matter.solid);
+    m.scale.setScalar(size);
+    root.add(m);
+    return { m, x, z, i };
+  });
+  return {
+    id: 'oursin-diademe',
+    root,
+    path: { radius: 5.9, up: 0, speed: 0, reach: 1.5, lean: 0, level: 'sol', lead: 0, spot: 0, turn: Math.PI / 2 },
+    move(t, night) {
+      for (let i = 0; i < p.count; i++) {
+        const [x, y, z] = [still[i * 3], still[i * 3 + 1], still[i * 3 + 2]];
+        const d = Math.max(0, Math.hypot(x, y - 0.24, z) - 0.27);
+        const a = Math.atan2(x, z);
+        p.setX(i, x + Math.sin(t * 1.5 + a * 4 + y * 6) * d * 0.13);
+        p.setZ(i, z + Math.cos(t * 1.2 + a * 3 - y * 5) * d * 0.13);
+      }
+      p.needsUpdate = true;
+      for (const { m, x, z, i } of team) {
+        const out = night ? 0.45 + Math.sin(t * 0.12 + i * 2) * 0.3 : 0;
+        m.position.set(x * (1 + out * 0.35), 0, z + out);
+        m.rotation.y = i * 2 + t * (night ? 0.05 : 0.01);
+      }
+    },
+  };
+}
+
+type Kind = 'tortue' | 'raie' | 'baleine' | 'zourite' | 'dauphins' | 'oiseau' | 'requin' | 'manta' | 'crabe' | 'crabe2' | 'crabe3' | 'heron' | 'couronne' | 'oursins' | 'petrel';
 /**
  * Animaux de chaque escale. Une ligne = une place : plusieurs noms sur la même ligne se relaient, jamais ensemble.
  * C'est ce qui garde la fluidité : ajouter un nom à une ligne ne coûte rien de plus par image ; ajouter une ligne, si.
  */
 const HOME: Partial<Record<ZoneId, Kind[][]>> = {
+  jardin: [['crabe'], ['heron']],
   herbier: [['tortue']],
   corail: [['raie']],
   habitants: [['raie']],
   tresors: [['zourite']],
   large: [['requin', 'baleine'], ['dauphins', 'manta'], ['oiseau']],
+  alerte: [['couronne'], ['oursins']],
+};
+/** La nuit : seulement les escales qui changent. Le zourite chasse le jour, le paille-en-queue aussi. */
+const NIGHT: typeof HOME = {
+  jardin: [['crabe'], ['crabe2'], ['crabe3']],
+  tresors: [['manta']],
+  large: [['baleine', 'requin'], ['dauphins', 'manta'], ['petrel']],
 };
 /** Temps minimum avant qu'un animal cède sa place (secondes). */
 const STAY = 32;
 
 export interface Herd {
   /** Le plongeur arrive : les animaux de l'escale entrent dans sa vue. `null` : tous s'en vont. */
-  visit: (zone: ZoneId | null, eye: THREE.Vector3, yaw: number, time: number) => void;
+  visit: (zone: ZoneId | null, eye: THREE.Vector3, yaw: number, time: number, dark: boolean) => void;
   /** `yaw` : direction de la vue. Un animal hors de la vue n'est ni calculé ni dessiné. */
-  update: (time: number, camera: THREE.PerspectiveCamera, yaw: number) => void;
+  update: (time: number, camera: THREE.PerspectiveCamera, yaw: number, night: number) => void;
   /** Animaux présents, pour le toucher. */
   current: () => { id: string; at: THREE.Vector3; reach: number; drawn: boolean }[];
 }
@@ -969,7 +1355,14 @@ export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: num
     baleine: whale(matter),
     zourite: octopus(matter),
     dauphins: spinners(matter),
-    oiseau: tropicbird(matter),
+    oiseau: seabird(matter, false),
+    petrel: seabird(matter, true),
+    crabe: crab(matter, 1),
+    crabe2: crab(matter, 2),
+    crabe3: crab(matter, 3),
+    heron: heron(matter),
+    couronne: crownOfThorns(matter),
+    oursins: urchins(matter),
     requin: whaleShark(matter),
     manta: manta(matter),
   };
@@ -978,7 +1371,14 @@ export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: num
     a.root.traverse((o) => (o.frustumCulled = false));
     scene.add(a.root);
   }
+  const sprites: THREE.SpriteMaterial[] = [];
+  for (const a of Object.values(all)) a.root.traverse((o) => void (o instanceof THREE.Sprite && sprites.push(o.material)));
   let places: Place[] = [];
+  let dark = false;
+  const pathOf = (a: Animal): Path => (dark && a.nightPath ? { ...a.path, ...a.nightPath } : a.path);
+  const slope = new THREE.Vector3();
+  const upward = new THREE.Vector3(0, 1, 0);
+  const tip = new THREE.Quaternion();
   let visits = 0;
   /** À l'arrivée, les remplaçants sont dessinés une fois, cachés sous le sol : leur entrée ne fera pas d'à-coup. */
   let warm = false;
@@ -987,25 +1387,30 @@ export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: num
   const matrix = new THREE.Matrix4();
   const bounds = new THREE.Sphere();
   const actor = (s: Place) => s.team[s.turn % s.team.length];
-  const angleOf = (s: Place, time: number) => s.from + (time - s.since) * actor(s).path.speed;
+  const angleOf = (s: Place, time: number) => {
+    const { roam, speed } = pathOf(actor(s));
+    return s.from + (roam ? roam(time - s.since) : (time - s.since) * speed);
+  };
 
   return {
-    visit(zone, at, yaw, time) {
+    visit(zone, at, yaw, time, night) {
+      dark = night;
       for (const s of places) for (const a of s.team) a.root.visible = false;
       eye.copy(at);
       // Droit devant : angle π − yaw. À chaque visite, l'équipe change.
-      places = ((zone && HOME[zone]) || []).map((kinds) => {
+      places = ((zone && ((dark && NIGHT[zone]) || HOME[zone])) || []).map((kinds) => {
         const team = kinds.map((kind) => all[kind]);
         const turn = visits % team.length;
-        return { team, turn, since: time, from: Math.PI - yaw + team[turn].path.lead };
+        return { team, turn, since: time, from: Math.PI - (pathOf(team[turn]).spot === undefined ? yaw : (pathOf(team[turn]).spot! * Math.PI) / 180) + pathOf(team[turn]).lead };
       });
       if (places.some((s) => s.team.length > 1)) {
         visits++;
         warm = true;
       }
     },
-    update(time, camera, yaw) {
+    update(time, camera, yaw, night) {
       if (!places.length) return;
+      for (const m of sprites) m.color.setScalar(1 - night * 0.55);
       if (warm)
         for (const s of places)
           for (const a of s.team) {
@@ -1017,7 +1422,7 @@ export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: num
       const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
       const ahead = Math.PI - yaw;
       /** Angle, depuis le centre de la vue, où un animal est tout juste hors champ. */
-      const edge = ({ path }: Animal) => half + Math.asin(Math.min(1, (path.reach * 1.5) / path.radius)) + 0.08;
+      const edge = (a: Animal, path = pathOf(a)) => half + Math.asin(Math.min(1, (path.reach * 1.5) / path.radius)) + 0.08;
       for (const s of places) {
         if (s.team.length < 2 || time - s.since < STAY) continue;
         const off = angleOf(s, time) - ahead;
@@ -1030,25 +1435,31 @@ export function createHerd(scene: THREE.Scene, matter: Matter, heightAt: (x: num
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (const s of places) {
-        const { root, path, move } = actor(s);
+        const { root, move } = actor(s);
+        const path = pathOf(actor(s));
         const t = time - s.since;
         const a = angleOf(s, time);
         const x = eye.x + Math.sin(a) * path.radius;
         const z = eye.z + Math.cos(a) * path.radius;
         const float = eye.y + path.up + Math.sin(t * 0.5) * 0.35;
-        const y = path.level === 'surface' ? 0 : path.level === 'ciel' ? float : Math.min(Math.max(float, heightAt(x, z) + 1.4), -0.9);
+        const y = path.level === 'surface' ? 0 : path.level === 'ciel' ? float : path.level === 'sol' ? heightAt(x, z) + path.up : Math.min(Math.max(float, heightAt(x, z) + 1.4), -0.9);
         root.position.set(x, y, z);
-        root.rotation.set(0, a + Math.PI / 2, -path.lean, 'YXZ');
+        root.rotation.set(0, a + Math.PI / 2 + (path.turn ?? 0), -path.lean, 'YXZ');
+        if (path.level === 'sol') {
+          // Posé à plat sur la pente.
+          slope.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1, heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
+          root.quaternion.premultiply(tip.setFromUnitVectors(upward, slope));
+        }
         // Assez large pour la queue, le souffle et les sauts.
         bounds.set(root.position, path.reach * 2.8);
         root.visible = frustum.intersectsSphere(bounds);
-        if (root.visible) move(t);
+        if (root.visible) move(t, dark ? 1 : 0);
       }
     },
     current: () =>
       places.map((s) => {
         const a = actor(s);
-        return { id: a.id, at: (a.at ?? a.root).getWorldPosition(new THREE.Vector3()), reach: a.path.reach, drawn: a.root.visible };
+        return { id: a.id, at: (a.at ?? a.root).getWorldPosition(new THREE.Vector3()), reach: pathOf(a).reach, drawn: a.root.visible };
       }),
   };
 }

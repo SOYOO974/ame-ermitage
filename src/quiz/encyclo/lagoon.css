@@ -26,10 +26,19 @@
 .la-bubble i { position: absolute; right: 0; bottom: 4%; z-index: 1; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #06415c; color: #fbd679; }
 .la-bubble i.is-eye { inset: 0 auto auto 0; background: #1f7d52; color: #fff; }
 .la-name { z-index: 1; margin-top: -0.6em; max-width: 9.5em; padding: 0.22em 0.7em; border-radius: 0.8em; background: #06324a; color: #fff; font: 600 1em/1.12 Fredoka, 'Plus Jakarta Sans', sans-serif; text-align: center; text-wrap: balance; }
+.la-name small { display: block; margin-top: 0.12em; font-size: 0.86em; color: #a9cdf0; }
+.la-name .is-awake { color: #fbd679; }
+.is-night .la-photo img { transition: filter 0.8s; }
+.la-bubble.is-asleep img { filter: brightness(0.5) saturate(0.6); }
 .la-bubble.is-win .la-photo { box-shadow: 0 0 0 0.45em #fbd679, 0 0 0 0.9em rgb(251 214 121 / 0.45); animation: la-win 0.7s ease-in-out 3; }
 @keyframes la-win { 50% { transform: scale(1.18); } }
 
-.la-top { position: absolute; left: 1em; right: 1em; top: 0.8em; z-index: 1100; display: flex; pointer-events: none; }
+.la-top { position: absolute; left: 1em; right: 1em; top: 0.8em; z-index: 1100; display: flex; gap: 0.8em; pointer-events: none; }
+.la-sun { flex: none; align-self: flex-start; margin-left: auto; display: inline-flex; align-items: center; gap: 0.45em; min-height: 3em; padding: 0 1.1em 0 0.9em; border-radius: 2em; background: #10264a; color: #fff; font: 600 1.15em/1 Fredoka, 'Plus Jakarta Sans', sans-serif; box-shadow: 0 0 0 0.16em #fff, 0 0.4em 1em rgb(3 28 43 / 0.35); pointer-events: auto; }
+.la-sun svg { color: #fbd679; }
+.la-sun:active { transform: scale(0.95); }
+.is-night .la-sun { background: #fbd679; color: #06324a; }
+.is-night .la-sun svg { color: #a83721; }
 .la-say { max-width: 34em; padding: 0.6em 1.1em; border-radius: 1.2em; background: rgb(6 50 74 / 0.9); color: #fff; }
 .la-say h3 { font-size: 1.5em; line-height: 1.1; }
 .la-say p { font-size: 1.1em; }
@@ -50,14 +59,18 @@
 
 /* En paysage, le bas de l'image est plein d'espèces : l'aide passe en haut. */
 @media (min-aspect-ratio: 1/1) {
-  .la-hint { left: auto; right: 1em; top: 0.9em; bottom: auto; transform: none; animation-name: la-sway-top; }
+  .la-hint { left: auto; right: 1em; top: 5em; bottom: auto; transform: none; animation-name: la-sway-top; }
 }
 @keyframes la-sway-top { 50% { transform: translateX(-0.9em); } }
 @media (max-width: 560px) {
   .la-pin { font-size: 1.05em; }
   .la-say h3 { font-size: 1.3em; }
   .la-say p { font-size: 1.05em; }
-  .la-hunt { gap: 0.6em; padding: 0.5em 0.6em; width: 100%; }
+  .la-hunt { gap: 0.6em; padding: 0.5em 0.6em; flex: 1; min-width: 0; }
+  .la-top { left: 0.6em; right: 0.6em; gap: 0.5em; }
+  .la-sun { min-height: 2.9em; padding: 0 0.9em 0 0.7em; font-size: 1.05em; }
+  .la-hunt ~ .la-sun span { display: none; }
+  .la-hunt ~ .la-sun { padding: 0 0.8em; }
   .la-hunt img { width: 3.8em; height: 3.8em; }
   .is-found .is-icon { display: none; }
   .la-read { flex: 1; }
@@ -65,7 +78,8 @@
 }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .la-pin { min-height: 2.4em; }
-  .la-hint { top: 4.2em; right: 0.5em; }
+  .la-hint { top: 4.4em; right: 0.5em; }
+  .la-sun { min-height: 2.6em; }
   .la-top { top: 0.4em; left: 0.5em; }
   .la-say { max-width: 25em; padding: 0.35em 0.9em; }
   .la-say h3 { font-size: 1.2em; }
