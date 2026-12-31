@@ -1,0 +1,58 @@
+/* Recherche : le champ, les résultats, puis le clavier en bas à hauteur d'enfant. Mêmes unités (em) que encyclo.css. */
+.se { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #f7f5f0; color: #06324a; animation: en-in 0.2s ease-out; }
+.se-field { flex: none; display: flex; align-items: center; gap: 0.7em; padding: 0.7em 1em; background: #06415c; }
+.se-field label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7em; padding: 0 1.2em; border-radius: 2em; background: #fff; box-shadow: 0 0 0 0.2em #fbd679; cursor: text; }
+.se-field label > svg:not(.en-scene) { width: 1.7em; height: 1.7em; color: #0a5d7a; }
+/* user-select : sans lui, Safari refuse d'écrire (le reste de l'encyclopédie le coupe). 16 px au moins, sinon l'iPhone zoome. */
+.se-field input { flex: 1; min-width: 0; height: 2.4em; border: 0; background: none; color: inherit; font: 600 max(16px, 1.6em)/1.2 Fredoka, 'Plus Jakarta Sans', sans-serif; outline: none; box-shadow: none; padding: 0; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+.se-field input:focus { box-shadow: none; outline: none; }
+.se-field input::placeholder { color: #5a7482; opacity: 1; }
+
+.se-results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 1em 1.4em; display: flex; flex-direction: column; gap: 0.9em; }
+.se-results > * { flex: none; }
+.se-say { font-size: 1.3em; line-height: 1.35; font-weight: 700; color: #0a5d7a; }
+.se .ca-list small { display: block; font-size: 0.85em; font-weight: 600; color: #0a5d7a; }
+.se .ca-list span { flex: 1; min-width: 0; }
+.se .is-eye { color: #1f7d52; }
+.se .is-star { color: #c58a00; }
+.se-ideas { display: flex; flex-wrap: wrap; gap: 0.7em; }
+.se-ideas button { min-height: 2.8em; padding: 0 1.2em; border-radius: 2em; background: #d8f3f1; font: 600 1.25em/1 Fredoka, 'Plus Jakarta Sans', sans-serif; touch-action: pan-y; }
+.se-ideas button:active { background: #fbd679; }
+
+.se-keys { flex: none; display: grid; gap: 0.45em; padding: 0.7em 1em 0.2em; background: #06415c; }
+.se-keys > div { display: flex; justify-content: center; gap: 0.45em; }
+.se-keys button { flex: 1 1 0; max-width: 5.4em; min-width: 0; height: 2.6em; display: grid; place-items: center; border-radius: 0.6em; background: #fff; box-shadow: 0 0.16em 0 rgb(0 0 0 / 0.35); font: 600 1.35em/1 Fredoka, 'Plus Jakarta Sans', sans-serif; }
+.se-keys button:active { background: #fbd679; transform: translateY(0.1em); box-shadow: none; }
+.se-keys .is-space { flex-grow: 2.4; max-width: 13em; font-size: 1.2em; height: 2.925em; }
+.se-keys .is-wide { flex-grow: 1.5; max-width: 8em; background: #cfe3ec; }
+.se-toggle { margin-left: auto; }
+
+/* ---------- Le champ dans l'accueil de l'encyclopédie ---------- */
+.en-nav { position: relative; }
+.en-nav .en-find {
+  position: absolute; left: 1em; bottom: calc(100% + 0.4em); flex-direction: row; justify-content: flex-start; gap: 0.6em; width: 19em; min-height: 2.75em; padding: 0 1em;
+  border-radius: 2em; background: #fff; color: #405b69; box-shadow: 0 0 0 0.16em #fbd679, 0 0.3em 0.9em rgb(3 28 43 / 0.35); font-size: 1.1em;
+}
+.en-find > span { white-space: nowrap; }
+.en-find svg:not(.en-scene) { color: #0a5d7a; }
+
+@media (max-aspect-ratio: 1/1) {
+  .en-nav .en-find { position: static; grid-column: 1 / -1; width: auto; min-height: 3em; font-size: 1.1em; }
+  .se-results { padding: 0.8em 1em; }
+}
+@media (max-width: 560px) {
+  .se-field { padding: 0.6em 0.7em; }
+  .se-say { font-size: 1.1em; }
+  .se-ideas button { font-size: 1.1em; }
+}
+/* Téléphone couché : pas de place sous les bulles, le champ devient un bouton de la barre. */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .en-nav { grid-template-columns: repeat(11, 1fr); }
+  .en-nav .en-find { position: static; width: auto; min-height: 2.8em; padding: 0; justify-content: center; font-size: 1em; color: #06324a; box-shadow: none; }
+  .en-nav .en-find > svg:not(.en-scene) { display: block; }
+  .en-nav .en-find > span { display: none; }
+  .se-field { padding: 0.4em 0.8em; }
+  .se-results { padding: 0.6em 1em; gap: 0.5em; }
+}
+/* Clavier du téléphone ouvert : la barre du bas laisse sa place aux résultats. */
+.se[style] .en-bar { display: none; }

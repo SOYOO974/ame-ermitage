@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Box, Check, ChevronLeft, ChevronRight, Eye, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Box, Check, ChevronLeft, ChevronRight, Eye, Fish, Gem, Hand, HeartPulse, Layers, LogOut, Maximize, Minimize, Search, Shell, Sprout, Star, TreePalm, TriangleAlert, Undo2, User, Waves, Wrench, X, type LucideIcon } from 'lucide-react';
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
 import { TimerPill } from '../PlayTimer';
@@ -10,6 +10,7 @@ import { Challenge } from './Challenge';
 import { Loupe } from './Loupe';
 import { Scene } from './Scene';
 import { SchemaView } from './SchemaView';
+import { SearchView } from './Search';
 import { SCHEMAS } from './schemas';
 import { slop, tap } from './tap';
 import { ARTICLE_COUNT, firstPage, pageOf, PAGES, zoneOf, ZONES, type ZoneId } from './zones';
@@ -47,6 +48,8 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
   /** Carnet « Je l'ai vu ». Une fiche ouverte depuis le carnet le recouvre : la fermer y ramène. */
   const [carnetOpen, setCarnetOpen] = useState(false);
   const carnet = useCarnet();
+  /** Recherche : reste en place sous la fiche ouverte, on y revient en la fermant. */
+  const [searchOpen, setSearchOpen] = useState(false);
   const [lagoonOpen, setLagoonOpen] = useState(false);
   const closeLagoon = useCallback(() => setLagoonOpen(false), []);
   const spotted = new Set(carnet.notes.map((n) => n.id));
@@ -70,15 +73,18 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (openId) setTrail((t) => t.slice(0, -1));
-        else setCarnetOpen(false);
+        else {
+          setCarnetOpen(false);
+          setSearchOpen(false);
+        }
       }
-      if (openId || carnetOpen || lagoonOpen) return;
+      if (openId || carnetOpen || lagoonOpen || searchOpen) return;
       if (e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, PAGES.length - 1));
       if (e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openId, carnetOpen, lagoonOpen]);
+  }, [openId, carnetOpen, lagoonOpen, searchOpen]);
 
   // Glisser d'une page à l'autre : le décor suit le doigt (écrit directement dans le style, sans re-rendu).
   const drag = useRef<{ id: number; x: number; dx: number } | null>(null);
@@ -203,6 +209,10 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
       </div>
 
       <nav className="en-nav" aria-label="Escales du lagon">
+        <button type="button" className="en-find" aria-label="Chercher un animal ou une plante" {...tap(() => setSearchOpen(true))}>
+          <Search aria-hidden="true" />
+          <span>Chercher une espèce…</span>
+        </button>
         <button type="button" className="en-nav-exit" {...tap(onClose)}>
           <LogOut aria-hidden="true" />
           <span>Quitter</span>
@@ -244,6 +254,8 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
         </Suspense>
       )}
 
+      {searchOpen && <SearchView mastered={mastered} spotted={spotted} covered={!!openId} onOpen={(id) => setTrail([id])} onClose={() => setSearchOpen(false)} />}
+
       {carnetOpen && !openId && <CarnetView notes={carnet.notes} onOpen={(id) => setTrail([id])} onClose={() => setCarnetOpen(false)} />}
 
       {openId && (
@@ -267,6 +279,7 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
           onCarnet={() => {
             setPage(pageOf(openId));
             setTrail([]);
+            setSearchOpen(false);
             setCarnetOpen(true);
           }}
         />
