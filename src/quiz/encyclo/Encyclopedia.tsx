@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Box, Check, ChevronLeft, ChevronRight,
 import './encyclo.css';
 import { XP_ARTICLE_MASTERED } from '../config';
 import { TimerPill } from '../PlayTimer';
+import { useBack } from './back';
 import { ARTICLES, infoOf, KIND_LABEL, linksOf, type Tab } from './articles';
 import { CarnetView, SightView } from './Carnet';
 import { useCarnet, type Note, type PlaceId } from './notes';
@@ -52,6 +53,15 @@ export default function Encyclopedia({ mastered, remainingMs, onMastered, onClos
   const [searchOpen, setSearchOpen] = useState(false);
   const [lagoonOpen, setLagoonOpen] = useState(false);
   const closeLagoon = useCallback(() => setLagoonOpen(false), []);
+  // Bouton « retour » du téléphone.
+  useBack(1, onClose);
+  useBack(lagoonOpen ? 1 : 0, closeLagoon);
+  useBack(carnetOpen ? 1 : 0, () => setCarnetOpen(false));
+  useBack(searchOpen ? 1 : 0, () => setSearchOpen(false));
+  useBack(trail.length, () => {
+    if (trail.length === 1) setPage(pageOf(trail[0]));
+    setTrail((t) => t.slice(0, -1));
+  });
   const spotted = new Set(carnet.notes.map((n) => n.id));
 
   // La page du jeu ne doit pas défiler derrière l'encyclopédie.
@@ -313,6 +323,9 @@ function Sheet({ id, mastered, canGoBack, onMastered, onBack, onClose, onOpen, o
   const [sighting, setSighting] = useState(false);
   const times = notes.filter((n) => n.id === id).length;
   const [quiz, setQuiz] = useState<'non' | 'oui' | 'relit'>('non');
+  useBack(showSchema ? 1 : 0, () => setShowSchema(false));
+  useBack(sighting ? 1 : 0, () => setSighting(false));
+  useBack(quiz === 'oui' ? 1 : 0, () => setQuiz('non'));
   // Six liens au plus : tout tient à l'écran sans faire défiler.
   const links = linksOf(id).slice(0, 6);
   const tabs = TABS.filter((t) => t.id !== 'sante' || article.good || article.bad);

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Eye, Fish, Gem, Hand, Lightbulb, Map a
 import './lagoon.css';
 import { infoOf } from './articles';
 import { createLagoon, type LagoonEngine } from './lagoonEngine';
+import { useBack } from './back';
 import { NIGHT_TEXT, nightOf } from './nuit';
 import { slop, tap } from './tap';
 import { ZONES, zoneOf, type ZoneId } from './zones';
@@ -70,6 +71,7 @@ export default function Lagoon({ mastered, spotted, paused, onOpen, onClose }: P
     setFlying(true);
     engine.current.go(next, () => setFlying(false));
   }, []);
+  useBack(stop ? 1 : 0, () => go(null));
 
   useEffect(() => {
     if (paused) return;

@@ -26,6 +26,10 @@ const Page = PAGES[path]
 
 if (!Page) loadStoredQuestions()
 
+// Page rechargée pendant que l'encyclopédie était ouverte : ses étapes (encyclo/back.ts) n'existent plus, on les retire de l'historique.
+const stale = (window.history.state as { en?: number } | null)?.en;
+if (stale) window.history.go(-stale);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {Page ? (
