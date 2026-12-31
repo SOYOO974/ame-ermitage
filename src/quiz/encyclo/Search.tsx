@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Delete, Eye, Keyboard, Search as SearchIcon, Star, X } from 'lucide-react';
+import { ArrowLeft, Delete, Eye, Keyboard, Search as SearchIcon, Star, X } from 'lucide-react';
 import './search.css';
 import { ARTICLES, infoOf, KIND_LABEL } from './articles';
 import { search } from './find';
@@ -46,12 +46,12 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
 
   useEffect(() => void results.current?.scrollTo(0, 0), [query]);
 
-  // Clavier du téléphone ouvert : on se range dans la partie encore visible.
-  const [room, setRoom] = useState<{ top: number; height: number } | null>(null);
+  // Clavier du téléphone ouvert : on se range dans la partie encore visible. Des marges, pas une hauteur : l'accueil ne doit jamais dépasser dessous.
+  const [room, setRoom] = useState<{ top: number; under: number } | null>(null);
   useEffect(() => {
     const view = window.visualViewport;
     if (!view) return;
-    const fit = () => setRoom(view.scale === 1 && window.innerHeight - view.height > 80 ? { top: view.offsetTop, height: view.height } : null);
+    const fit = () => setRoom(view.scale === 1 && window.innerHeight - view.height > 80 ? { top: view.offsetTop, under: Math.max(0, window.innerHeight - view.height - view.offsetTop) } : null);
     fit();
     view.addEventListener('resize', fit);
     view.addEventListener('scroll', fit);
@@ -60,6 +60,12 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
       view.removeEventListener('scroll', fit);
     };
   }, []);
+
+  /** Le clavier se range avant de partir. */
+  const leave = () => {
+    field.current?.blur();
+    onClose();
+  };
 
   const card = (id: string) => (
     <li key={id}>
@@ -81,7 +87,7 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
   );
 
   return (
-    <div className="se" role="dialog" aria-modal="true" aria-label="Rechercher dans l’encyclopédie" inert={covered} style={room ? { top: room.top, height: room.height, bottom: 'auto' } : undefined}>
+    <div className={`se${room ? ' is-typing' : ''}`} role="dialog" aria-modal="true" aria-label="Rechercher dans l’encyclopédie" inert={covered} style={{ paddingTop: room?.top, paddingBottom: room?.under }}>
       <form
         className="se-field"
         role="search"
@@ -90,6 +96,10 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
           field.current?.blur();
         }}
       >
+        {/* Toujours visible, même quand le clavier du téléphone cache le bas de l'écran. */}
+        <button type="button" className="en-btn is-icon" aria-label="Sortir de la recherche" {...tap(leave)}>
+          <ArrowLeft aria-hidden="true" />
+        </button>
         <label>
           <SearchIcon aria-hidden="true" />
           <span className="sr-only">Nom d’un animal, d’une plante ou d’une algue</span>
@@ -112,14 +122,16 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
         {query && (
           <button type="button" className="en-btn is-icon" aria-label="Effacer le mot" {...tap(() => {
             setQuery('');
-            field.current?.focus();
+            // On n'ouvre pas le clavier de force : l'élève voulait peut-être seulement effacer.
+            if (document.activeElement === field.current) requestAnimationFrame(() => field.current?.focus());
           })}>
             <X aria-hidden="true" />
           </button>
         )}
       </form>
 
-      <div ref={results} className="se-results">
+      {/* Toucher à côté des fiches range le clavier du téléphone. */}
+      <div ref={results} className="se-results" onClick={(e) => !(e.target as Element).closest('button') && field.current?.blur()}>
         <p className="se-say" aria-live="polite">
           {!asked && 'Écris un mot, ou touche une idée. Les accents ne comptent pas.'}
           {asked && !total && <>Aucune fiche pour « {asked} ». Essaie un mot plus court, ou touche une idée.</>}
@@ -167,7 +179,7 @@ export function SearchView({ mastered, spotted, covered, onOpen, onClose }: Prop
       )}
 
       <div className="en-bar">
-        <button type="button" className="en-btn" {...tap(onClose)}>
+        <button type="button" className="en-btn" {...tap(leave)}>
           <X aria-hidden="true" />
           <span>Fermer</span>
         </button>
